@@ -613,7 +613,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -877,11 +877,32 @@ function saveBankLabels(){
 
 let lastBankChipList = [];
 
+// Кнопки банков: все банки, которыми пользовался за последние полгода (раньше — только «топ-5 за всё время»,
+// из-за чего новый банк не появлялся, пока не обгонит остальные).
+const BANK_CHIPS_DAYS = 180;
+const BANK_CHIPS_MAX = 12;
+
+function bankStats(){
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - BANK_CHIPS_DAYS);
+  const cut = ymd(cutoff);
+  const all = {}, recent = {}, first = {};
+  entries.forEach((e, i)=>{
+    if(!e.bank) return;
+    all[e.bank] = (all[e.bank] || 0) + 1;
+    if(!(e.bank in first)) first[e.bank] = i;
+    if(e.date >= cut) recent[e.bank] = (recent[e.bank] || 0) + 1;
+  });
+  return {all, recent, first};
+}
+function byPopularity(st){
+  // чаще используемые — раньше; при равенстве — тот, кто «старше» (как и было раньше)
+  return (a, b) => ((st.recent[b]||0) - (st.recent[a]||0)) || ((st.all[b]||0) - (st.all[a]||0)) || ((st.first[a] ?? 1e9) - (st.first[b] ?? 1e9));
+}
 function updateBankChips(){
-  const counts = {};
-  entries.forEach(e=>{ if(e.bank) counts[e.bank] = (counts[e.bank]||0) + 1; });
-  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
-  const list = top.length ? top : DEFAULT_BANK_SUGGESTIONS.slice(0,4);
+  const st = bankStats();
+  let list = Object.keys(st.recent).sort(byPopularity(st)).slice(0, BANK_CHIPS_MAX);
+  if(!list.length) list = Object.keys(st.all).sort(byPopularity(st)).slice(0, 5); // все банки давно не использовались — всё равно что-то показать
+  if(!list.length) list = DEFAULT_BANK_SUGGESTIONS.slice(0, 4);
   lastBankChipList = list;
   const chips = list.map(b=>{
     const label = bankLabels[b] || b;
@@ -890,10 +911,19 @@ function updateBankChips(){
   $('bankChips').innerHTML = chips + `<span class="bank-chip" id="editBankLabelsChip" title="Настроить подписи">✏️</span>`;
 }
 
+// Для подписей — все известные банки (а не только те, что сейчас показаны кнопками)
+function allKnownBanks(){
+  const st = bankStats();
+  const set = new Set([...Object.keys(st.all), ...Object.keys(bankLabels)]);
+  const list = [...set].sort(byPopularity(st));
+  return list.length ? list : lastBankChipList.slice();
+}
+
 function renderBankLabelsEditor(){
   const wrap = $('bankLabelsEditor');
-  if(lastBankChipList.length === 0){ wrap.innerHTML = ''; return; }
-  wrap.innerHTML = lastBankChipList.map(b=>`
+  const banks = allKnownBanks();
+  if(banks.length === 0){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = banks.map(b=>`
     <div style="display:flex;align-items:center;gap:6px;">
       <span style="font-size:0.76rem;color:var(--muted);min-width:90px;">${escapeHtml(b)}</span>
       <input type="text" data-bank-label-for="${escapeAttr(b)}" value="${escapeAttr(bankLabels[b] || '')}" placeholder="${escapeAttr(b)}" style="flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 8px;font-size:0.78rem;">
