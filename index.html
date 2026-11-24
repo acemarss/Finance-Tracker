@@ -384,7 +384,7 @@
   .backup-note.warn{border-color:#e0a45866;background:#e0a4581a;color:var(--amber);}
   /* ===== Шапка: кнопка «i» в углу ===== */
   header{position:relative;}
-  h1{padding-right:42px;flex-wrap:wrap;}
+  h1{padding-right:96px;flex-wrap:wrap;}
   .info-btn{position:absolute;top:2px;right:0;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:italic 700 1.05rem Georgia,'Times New Roman',serif;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .info-btn:active,.info-btn:hover{border-color:var(--amber);color:var(--amber);}
   /* ===== Выбор месяца: стрелки по краям, название по центру ===== */
@@ -406,12 +406,68 @@
   .info-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;}
   .info-links a{color:var(--amber);text-decoration:none;border-bottom:1px dotted var(--amber);font-size:0.88rem;}
   .info-ver{margin-top:16px;font-size:0.72rem;color:var(--muted);opacity:0.8;}
+  /* ===== Валюта ===== */
+  .cur-btn{position:absolute;top:2px;right:44px;height:34px;min-width:34px;padding:0 11px;border-radius:17px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:0.95rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;}
+  .cur-btn .cur-caret{font-size:0.6rem;opacity:0.7;}
+  .cur-btn:active,.cur-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .cur-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;margin:0 0 6px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:0.9rem;cursor:pointer;text-align:left;}
+  .cur-row .cur-s{flex:0 0 46px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--amber);}
+  .cur-row .cur-n{flex:1;min-width:0;}
+  .cur-row .cur-c{display:block;color:var(--muted);font-size:0.72rem;}
+  .cur-row .cur-check{flex:0 0 1.2em;color:var(--amber);text-align:center;}
+  .cur-row.active{border-color:var(--amber);background:#e0a4581a;}
+  .cur-custom{margin-top:14px;}
+  .cur-custom .row{display:flex;gap:8px;}
+  /* ===== Комментарии к банкам в кешбеке ===== */
+  .cb-note{display:block;width:100%;margin-top:8px;resize:vertical;min-height:2.8em;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 8px;font-size:0.8rem;font-family:inherit;line-height:1.4;box-sizing:border-box;}
+  .cb-note:focus{outline:none;border-color:var(--amber);}
+  .cb-notes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
+  .cb-notes-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px;}
+  .cb-note-row{font-size:0.8rem;line-height:1.5;color:var(--muted);white-space:pre-wrap;margin-bottom:4px;}
+  .cb-note-row b{color:var(--text);font-weight:600;margin-right:4px;}
+  /* ===== Операции выбранного дня под графиком ===== */
+  .dyn-ops{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
+  .dyn-ops-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px;}
+  .dyn-ops-empty{font-size:0.84rem;color:var(--muted);padding:4px 0;}
+  .dyn-op{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
+  .dyn-op:last-child{border-bottom:none;}
+  .dyn-op-main{flex:1;min-width:0;}
+  .dyn-op-desc{font-size:0.88rem;color:var(--text);overflow-wrap:anywhere;}
+  .dyn-op-meta{font-size:0.74rem;color:var(--muted);margin-top:2px;}
+  .dyn-op-amt{font-size:0.88rem;font-weight:600;white-space:nowrap;}
+  .dyn-op-edit{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 6px;}
+  .dyn-op-edit:hover{color:var(--amber);}
+  /* ===== Кому (на кого трата) ===== */
+  .person-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .person-chip{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:0.78rem;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .person-chip.active{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto;}
+  .seg button{background:none;border:none;color:var(--muted);font-size:0.74rem;padding:5px 10px;cursor:pointer;}
+  .seg button.active{background:var(--amber-soft);color:var(--amber);}
+  .people-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;}
+  .people-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);}
+  .people-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--panel-2);margin:2px 0 10px;}
+  .people-bar span{display:block;height:100%;}
+  .people-legend{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:0.84rem;}
+  .people-legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;}
+  .people-legend .sub{color:var(--muted);font-size:0.76rem;}
+  .people-opt{display:flex;gap:8px;align-items:flex-start;font-size:0.78rem;color:var(--muted);margin-top:10px;line-height:1.4;cursor:pointer;}
+  .people-opt input{width:auto;flex:0 0 auto;margin-top:2px;}
+  .people-hint{font-size:0.76rem;color:var(--muted);margin-top:8px;line-height:1.45;}
+  .pm-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+  .pm-row input[data-pm="emoji"]{width:44px;flex:0 0 44px;text-align:center;}
+  .pm-row input[data-pm="name"]{flex:1;min-width:0;}
+  .pm-self{flex:0 0 auto;font-size:0.7rem;color:var(--amber);border:1px solid #e0a45866;border-radius:10px;padding:2px 7px;white-space:nowrap;}
+  .pm-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 8px;}
+  .pm-del:hover{color:var(--red);}
+  #peopleTitle{margin-bottom:8px;}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
 <button class="info-btn" id="infoBtn" type="button" aria-label="О приложении" title="О приложении">i</button>
+<button class="cur-btn" id="curBtn" type="button" aria-label="Валюта" title="Валюта"><span class="cur-sym">₽</span><span class="cur-caret">▾</span></button>
 <h1>Finance Tracker</h1>
 <div class="sub">Учёт доходов, расходов и кешбека по банкам</div>
 <div class="backup-note" id="backupNote"></div>
@@ -435,8 +491,8 @@
 <label id="descLabel">Описание</label>
 <input id="f-desc" placeholder="Что купил" required="" type="text"/>
 </div>
-<div>
-<label>Сумма, ₽</label>
+<div id="amountField">
+<label>Сумма, <span class="cur-sym">₽</span></label>
 <input id="f-amount" inputmode="decimal" placeholder="0" required="" type="text"/>
 </div>
 <div>
@@ -447,8 +503,9 @@
 <div id="bankLabelsEditor" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
 </div>
 <div id="cashbackField">
-<label>Кешбек, ₽</label>
+<label>Кешбек, <span class="cur-sym">₽</span></label>
 <input id="f-cashback" inputmode="decimal" placeholder="0" type="text"/>
+<div id="personWrap" style="margin-top:10px;"><label id="personLabel">На кого</label><div class="person-chips" id="personChips"></div></div>
 </div>
 <div id="categoryField">
 <label>Категория</label>
@@ -499,6 +556,10 @@
 </div></div></div><div class="section-block grouped-section" id="financeGroup"><button aria-controls="financeGroupContent" aria-expanded="false" class="section-toggle" id="financeGroupToggle" type="button">📊 Финансы <span class="toggle-mark">＋</span></button><div hidden="hidden" id="financeGroupContent"><div class="banks" id="banks"></div><div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">По категориям</div>
 <div id="categoryList"></div>
+</div><div class="section-block" id="peopleSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+<div class="people-title" id="peopleTitle">На кого потрачено</div>
+<div class="people-head"><div class="seg" id="peopleType"><button type="button" data-ptype="expense" class="active">Траты</button><button type="button" data-ptype="income">Доходы</button></div><div class="seg" id="peopleScope"><button type="button" data-scope="month" class="active">Месяц</button><button type="button" data-scope="all">Всё время</button></div></div>
+<div id="peopleBody"></div>
 </div><div class="section-block" id="dynamicsSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">Динамика баланса</div>
 <div class="dyn-readout" id="dynReadout"></div>
@@ -507,6 +568,7 @@
 <div class="dyn-scroll" id="dynamicsScroll"><svg height="200" id="dynamicsChart"></svg></div>
 </div>
 <div class="dyn-caption" id="dynCaption"></div>
+<div class="dyn-ops" id="dynDayOps"></div>
 </div></div></div><div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
 <button class="btn-add" id="downloadBtn" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);" type="button">💾 Save backup</button>
 <label class="btn-add" for="fileInput" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);cursor:pointer;display:inline-flex;align-items:center;">📂 Load backup</label>
@@ -525,6 +587,7 @@
 <th>Дата</th>
 <th>Описание</th>
 <th>Категория</th>
+<th>Кто</th>
 <th>Банк</th>
 <th>Сумма</th>
 <th>Кешбек</th>
@@ -548,6 +611,40 @@
 
 </div>
 <div class="app-footer" id="appFooter"></div>
+<div class="modal" hidden id="peopleModal">
+  <div class="modal-backdrop" id="peopleBackdrop"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Кому">
+    <div class="modal-body">
+      <div class="modal-title">Люди</div>
+      <p class="info-lead">Люди, на которых ты тратишь и от которых получаешь деньги. Первая строка — это ты, её нельзя удалить. Если переименуешь человека, старые записи обновятся сами.</p>
+      <div id="peopleManageList"></div>
+      <div class="cur-custom">
+        <label for="pmNewName">Добавить человека</label>
+        <div class="pm-row"><input type="text" data-pm="emoji" id="pmNewEmoji" placeholder="🙂" aria-label="Значок"><input type="text" data-pm="name" id="pmNewName" maxlength="30" placeholder="Например: Мама" autocomplete="off"><button type="button" class="btn-add" id="pmAddBtn">+</button></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-actions"><button type="button" class="btn-ghost" id="peopleClose">Закрыть</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" hidden id="curModal">
+  <div class="modal-backdrop" id="curBackdrop"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Валюта">
+    <div class="modal-body">
+      <div class="modal-title">Валюта</div>
+      <p class="info-lead">Меняется только знак валюты рядом с суммами. Суммы не пересчитываются, а у уже записанных операций валюта не запоминается — выбирай ту, в которой ведёшь учёт.</p>
+      <div id="curList"></div>
+      <div class="cur-custom">
+        <label for="curCustomInput">Своя валюта (знак или сокращение)</label>
+        <div class="row"><input type="text" id="curCustomInput" maxlength="5" placeholder="например, Ls" autocomplete="off"><button type="button" class="btn-add" id="curCustomBtn">Применить</button></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-actions"><button type="button" class="btn-ghost" id="curClose">Закрыть</button></div>
+    </div>
+  </div>
+</div>
 <div class="modal" hidden id="infoModal">
   <div class="modal-backdrop" id="infoBackdrop"></div>
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="О приложении">
@@ -593,10 +690,11 @@
       </div>
       <div class="modal-grid">
         <div><label>Дата</label><div class="datebox"><input class="date-display" id="e-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"><input type="date" id="e-date" aria-label="Дата"></div></div>
-        <div><label for="e-amount">Сумма, ₽</label><input type="text" inputmode="decimal" id="e-amount" autocomplete="off"></div>
+        <div><label for="e-amount">Сумма, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-amount" autocomplete="off"></div>
         <div class="span2"><label for="e-desc" id="eDescLabel">Описание</label><input type="text" id="e-desc" autocomplete="off"></div>
+        <div class="span2" id="ePersonField"><label id="ePersonLabel">На кого</label><div class="modal-chips" id="ePersonChips"></div></div>
         <div class="span2"><label for="e-bank" id="eBankLabel">Банк</label><input type="text" id="e-bank" list="bankSuggestions" autocomplete="off" placeholder="Название банка"><div class="modal-chips" id="eBankChips"></div></div>
-        <div id="eCashbackField"><label for="e-cashback">Кешбек, ₽</label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0"></div>
+        <div id="eCashbackField"><label for="e-cashback">Кешбек, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0"></div>
         <div id="eCategoryField"><label for="e-category">Категория</label><select id="e-category"></select></div>
         <div class="span2" id="eCatChipsWrap"><div class="modal-chips" id="eCatChips"></div></div>
       </div>
@@ -613,7 +711,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '17';
+const APP_VERSION = '19';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -622,6 +720,45 @@ const APP_AUTHOR = {
     {label: 'Telegram', url: 'https://t.me/acemars_info'}
   ]
 };
+
+// ===== Валюты (только знак рядом с суммами, без пересчёта) =====
+const CURRENCY_KEY = 'finance-currency';
+const CURRENCIES = [
+  {code:'RUB', sym:'₽',   name:'Российский рубль'},
+  {code:'USD', sym:'$',   name:'Доллар США'},
+  {code:'EUR', sym:'€',   name:'Евро'},
+  {code:'KZT', sym:'₸',   name:'Казахстанский тенге'},
+  {code:'BYN', sym:'Br',  name:'Белорусский рубль'},
+  {code:'UAH', sym:'₴',   name:'Украинская гривна'},
+  {code:'GEL', sym:'₾',   name:'Грузинский лари'},
+  {code:'AMD', sym:'֏',   name:'Армянский драм'},
+  {code:'AZN', sym:'₼',   name:'Азербайджанский манат'},
+  {code:'UZS', sym:'сўм', name:'Узбекский сум'},
+  {code:'KGS', sym:'сом', name:'Киргизский сом'},
+  {code:'TRY', sym:'₺',   name:'Турецкая лира'},
+  {code:'CNY', sym:'¥',   name:'Китайский юань'},
+  {code:'GBP', sym:'£',   name:'Фунт стерлингов'}
+];
+let currency = {code:'RUB', sym:'₽'};
+
+// ===== Кому (на кого трата) =====
+const PEOPLE_KEY = 'finance-people';
+const PEOPLE_SCOPE_KEY = 'finance-people-scope';
+const PEOPLE_UNMARKED_KEY = 'finance-people-unmarked-self';
+const PEOPLE_TYPE_KEY = 'finance-people-type';
+const DEFAULT_PEOPLE = [
+  {name:'Я',       emoji:'🙋', self:true},
+  {name:'Девушка', emoji:'❤️'},
+  {name:'Друзья',  emoji:'👥'},
+  {name:'Семья',   emoji:'👨‍👩‍👧'},
+  {name:'Другие',  emoji:'🎁'}
+];
+let peopleList = [];
+let peopleScope = 'month';      // 'month' | 'all'
+let peopleType = 'expense';     // 'expense' | 'income'
+let unmarkedAsSelf = false;     // считать траты без отметки «на себя»
+let currentPerson = '';         // кто выбран в форме новой записи
+let ePerson = '';               // кто выбран в окне редактирования
 
 const STORAGE_KEY = 'finance-entries-all';
 const LEGACY_KEY = 'entries-2026-07';
@@ -671,7 +808,7 @@ function renderBackupNote(){
 function fmt(n){
   let v = Math.round(n*100)/100;
   if(v === 0) v = 0; // убирает «−0,00»
-  return new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v) + ' ₽';
+  return new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v) + ' ' + currency.sym;
 }
 
 function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -713,6 +850,8 @@ function sanitizeEntries(arr){
       entry.cashback = Number(entry.cashback) || 0;
       if(typeof entry.category !== 'string') entry.category = '';
     }
+    if(typeof entry.person === 'string' && entry.person.trim()) entry.person = entry.person.trim().slice(0, 30);
+    else delete entry.person;
     out.push(entry);
   });
   return {entries: out, dropped};
@@ -938,6 +1077,7 @@ function render(){
   renderSummary();
   renderBanks();
   renderCategories();
+  renderPeople();
   renderDynamics();
   renderTable();
 }
@@ -1044,6 +1184,7 @@ function renderCashbackPlan(){
         </div>
         <div class="cb-rates">${pills || ''}</div>
         ${addRow}
+        <textarea class="cb-note" data-role="bank-note" data-bank="${b.id}" rows="2" maxlength="300" placeholder="Добавить комментарий">${escapeHtml(b.note || '')}</textarea>
       </div>`;
     }).join('');
   }
@@ -1054,7 +1195,12 @@ function renderCashbackPlan(){
 function renderCashbackSummary(plan){
   const wrap = $('cbSummaryWrap');
   const withData = plan.filter(b => b.bank && (Number(b.base) > 0 || Object.keys(b.rates||{}).length));
-  if(withData.length === 0){ wrap.innerHTML = ''; return; }
+  // заметки к банкам показываем под подсказкой «какой картой платить» — они нужны именно в момент выбора
+  const noted = plan.filter(b => b.bank && b.note && b.note.trim());
+  const notesHtml = noted.length
+    ? '<div class="cb-notes"><div class="cb-notes-title">Заметки</div>' + noted.map(b => '<div class="cb-note-row"><b>' + escapeHtml(b.bank) + '</b>' + escapeHtml(b.note.trim()) + '</div>').join('') + '</div>'
+    : '';
+  if(withData.length === 0){ wrap.innerHTML = notesHtml; return; }
 
   // бейджи банков: лучший процент подсвечивается зелёным (при равенстве — все лучшие)
   const badgesFor = rates => {
@@ -1085,7 +1231,7 @@ function renderCashbackSummary(plan){
     rows.push('<div class="cb-summary-row"><span class="cb-summary-cat">🌐 Всё остальное <span style="color:var(--muted);font-size:0.72rem;">· без особых условий</span></span>' + badgesFor(baseRates) + '</div>');
   }
 
-  wrap.innerHTML = rows.join('');
+  wrap.innerHTML = rows.join('') + notesHtml;
 }
 
 function renderCategories(){
@@ -1117,6 +1263,7 @@ function renderCategories(){
 const DYN = {DAY_W:26, H:200, padL:12, padR:12, padT:14, padB:28, AXIS_W:42};
 let dynModel = null;
 let dynSelectedDay = null;
+let dynSelKey = null; // для какого месяца выбран день (чтобы после правки записи график не «прыгал»)
 
 function niceStep(rough){
   const exp = Math.floor(Math.log10(rough));
@@ -1165,7 +1312,10 @@ function renderDynamics(){
     series.push({day:d, balance:cum, inc:r2(inc[d]), exp:r2(exp[d])});
   }
   dynModel = {daysInMonth, shown, series};
-  dynSelectedDay = shown || null;
+  const selKey = viewYear + '-' + viewMonth;
+  const keepSel = dynSelKey === selKey && dynSelectedDay && dynSelectedDay <= shown;
+  dynSelKey = selKey;
+  dynSelectedDay = keepSel ? dynSelectedDay : (shown || null);
   drawDynamics();
   requestAnimationFrame(scrollDynamicsToSelected);
 }
@@ -1188,6 +1338,7 @@ function drawDynamics(){
     svg.setAttribute('width', 0);
     $('dynReadout').innerHTML = '<div class="dyn-date">В этом месяце ещё нет операций</div>';
     $('dynCaption').textContent = '';
+    $('dynDayOps').innerHTML = '';
     return;
   }
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 '+W+' '+H);
@@ -1260,6 +1411,7 @@ function drawDynamics(){
   $('dynCaption').innerHTML = maxV !== minV
     ? '<span class="pos">▲ ' + fmt(maxV) + '</span> (' + shortDate(m.series[iMax]) + ') · <span class="neg">▼ ' + fmt(minV) + '</span> (' + shortDate(m.series[iMin]) + ')<br>' + hint
     : hint;
+  renderDayOps(sel.day);
 }
 
 function scrollDynamicsToSelected(){
@@ -1293,7 +1445,7 @@ function renderTable(){
     const monthKey = e.date.slice(0,7);
     if(monthKey !== previousMonth){
       const monthTitle = d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
-      rows.push(`<tr class="month-divider"><td colspan="7">${monthTitle.charAt(0).toLocaleUpperCase('ru-RU')+monthTitle.slice(1)}</td></tr>`);
+      rows.push(`<tr class="month-divider"><td colspan="8">${monthTitle.charAt(0).toLocaleUpperCase('ru-RU')+monthTitle.slice(1)}</td></tr>`);
       previousMonth = monthKey;
     }
     const dateFmt = d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
@@ -1303,6 +1455,7 @@ function renderTable(){
       <td data-label="Дата">${dateFmt}</td>
       <td data-label="Описание">${escapeHtml(e.desc)}</td>
       <td data-label="Категория">${e.category ? categoryLabel(e.category) : '—'}</td>
+      <td data-label="${e.type==='income' ? 'От кого' : 'На кого'}">${e.person ? personLabel(e.person) : '—'}</td>
       <td data-label="Банк"><span class="bank-tag">${escapeHtml(e.bank || '')}</span></td>
       <td data-label="Сумма" class="${amtClass}">${sign}${fmt(e.amount)}</td>
       <td data-label="Кешбек" class="cb">${e.cashback ? '+'+fmt(e.cashback) : '—'}</td>
@@ -1357,6 +1510,7 @@ function syncEditTypeUI(){
   $('eCashbackField').style.display = inc ? 'none' : 'block';
   $('eCategoryField').style.display = inc ? 'none' : 'block';
   $('eCatChipsWrap').style.display = inc ? 'none' : 'block';
+  $('ePersonLabel').textContent = inc ? 'От кого' : 'На кого';
   $('eBankLabel').textContent = inc ? 'Куда пришло' : 'Банк';
   $('eDescLabel').textContent = inc ? 'Источник' : 'Описание';
 }
@@ -1397,6 +1551,7 @@ function openEdit(id){
   $('e-bank').value = e.bank || '';
   $('e-cashback').value = e.cashback ? String(e.cashback).replace('.', ',') : '';
   buildEditCategory(e.type === 'expense' ? (e.category || '') : undefined);
+  buildEditPerson(e.person || '');
   buildEditBankChips();
   syncEditTypeUI();
   $('eHint').textContent = '';
@@ -1432,6 +1587,7 @@ async function saveEdit(){
   e.type = editType; e.date = date; e.desc = desc; e.amount = amount; e.bank = bank;
   if(isExpense){ e.cashback = cashback; e.category = category; }
   else { delete e.cashback; delete e.category; }
+  if(ePerson) e.person = ePerson; else delete e.person;
 
   closeEdit();
   if(JSON.stringify(before) === JSON.stringify(e)) return; // ничего не менялось
@@ -1498,6 +1654,10 @@ function updateFormForType(){
     $('f-category').selectedIndex = 0; // иначе после «Доход → Расход» категория оставалась пустой
   }
   if(typeof syncCategoryChipActive === 'function') syncCategoryChipActive();
+  // «На кого» (расход) / «От кого» (доход): блок переезжает под нужное поле, чтобы не занимать лишнее место
+  const pw = $('personWrap'), host = isIncome ? $('amountField') : $('cashbackField');
+  if(pw && host && pw.parentNode !== host) host.appendChild(pw);
+  $('personLabel').textContent = isIncome ? 'От кого' : 'На кого';
 }
 
 document.querySelectorAll('.type-toggle button').forEach(btn=>{
@@ -1506,11 +1666,18 @@ document.querySelectorAll('.type-toggle button').forEach(btn=>{
     btn.classList.add('active');
     currentType = btn.dataset.type;
     updateFormForType();
+    currentPerson = (currentType === 'income') ? '' : selfPerson().name; // расход — по умолчанию «на себя», доход — без отметки
+    syncPersonChips();
   });
 });
 
 loadCategoryList();
 loadBankLabels();
+loadCurrency();
+applyCurrencyLabels();
+loadPeople();
+currentPerson = selfPerson().name;
+updatePersonChips();
 updateCategorySelect();
 updateFormForType();
 updateCategoryChips();
@@ -1561,6 +1728,7 @@ $('entryForm').addEventListener('submit', async (ev)=>{
     entry.cashback = cashback;
     entry.category = category;
   }
+  if(currentPerson) entry.person = currentPerson; // у расхода — «на кого», у дохода — «от кого»
   entries.push(entry);
 
   await saveEntries();
@@ -1572,6 +1740,8 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   $('f-bank').dispatchEvent(new Event('input'));
   $('f-category').selectedIndex = 0;
   syncCategoryChipActive();
+  currentPerson = (currentType === 'income') ? '' : selfPerson().name; // расход — по умолчанию «на себя», доход — без отметки
+  syncPersonChips();
   $('formHint').textContent = 'Добавлено ✓';
   setTimeout(()=>{ $('formHint').textContent=''; }, 1500);
 });
@@ -1601,7 +1771,9 @@ function makeBackupObject(){
     entries,
     cashbackPlans,
     categories: categoryList,
-    bankLabels
+    bankLabels,
+    currency,
+    people: peopleList
   };
 }
 function parseBackup(raw){
@@ -1629,9 +1801,14 @@ async function applyBackup(raw){
       .map(c => ({name:c.name, emoji: (typeof c.emoji === 'string' && c.emoji) ? c.emoji : '🏷️'}));
   }
   if(data.bankLabels && typeof data.bankLabels === 'object' && !Array.isArray(data.bankLabels)) bankLabels = data.bankLabels;
+  const cur = normalizeCurrency(data.currency);
+  if(cur){ currency = cur; saveCurrency(); applyCurrencyLabels(); }
+  const ppl = normalizePeople(data.people);
+  if(ppl){ peopleList = ppl; savePeople(); }
   await saveEntries(); saveCashbackPlans(); saveCategoryList(); saveBankLabels();
   if(data.exportedAt){ const bd = new Date(data.exportedAt); const cur = getLastBackup(); if(!isNaN(bd) && (!cur || bd > cur)) setLastBackup(bd); }
   refreshCategoryUI(); // раньше после восстановления форма оставалась со старым списком категорий
+  refreshPeopleUI();
   render();
   return clean;
 }
@@ -1903,6 +2080,10 @@ $('cbBankCards').addEventListener('input', (ev)=>{
     b.base = parseNum(t.value) || 0;
     saveCashbackPlans();
     renderCashbackSummary(plan);
+  }else if(t.dataset.role === 'bank-note'){
+    b.note = t.value.slice(0, 300);
+    saveCashbackPlans();
+    renderCashbackSummary(plan);
   }
 });
 
@@ -1997,6 +2178,313 @@ $('infoBtn').addEventListener('click', openInfo);
 $('infoClose').addEventListener('click', closeInfo);
 $('infoBackdrop').addEventListener('click', closeInfo);
 document.addEventListener('keydown', ev=>{ if(ev.key === 'Escape' && !$('infoModal').hidden) closeInfo(); });
+
+// ===== Кому: список адресатов =====
+function normalizePeople(arr){
+  if(!Array.isArray(arr)) return null;
+  const seen = new Set(); const out = [];
+  arr.forEach(p => {
+    if(!p || typeof p.name !== 'string') return;
+    const name = p.name.trim().slice(0, 30);
+    if(!name || seen.has(name)) return;
+    seen.add(name);
+    out.push({name, emoji: firstGrapheme(p.emoji) || '🙂', self: p.self === true});
+  });
+  if(!out.length) return null;
+  const k = Math.max(0, out.findIndex(p => p.self));
+  out.forEach((p, i) => { if(i === k) p.self = true; else delete p.self; });
+  return out;
+}
+function loadPeople(){
+  try{
+    const raw = localStorage.getItem(PEOPLE_KEY);
+    const p = raw ? normalizePeople(JSON.parse(raw)) : null;
+    peopleList = p || JSON.parse(JSON.stringify(DEFAULT_PEOPLE));
+    peopleScope = localStorage.getItem(PEOPLE_SCOPE_KEY) === 'all' ? 'all' : 'month';
+    unmarkedAsSelf = localStorage.getItem(PEOPLE_UNMARKED_KEY) === '1';
+    peopleType = localStorage.getItem(PEOPLE_TYPE_KEY) === 'income' ? 'income' : 'expense';
+  }catch(e){
+    peopleList = JSON.parse(JSON.stringify(DEFAULT_PEOPLE));
+  }
+}
+function savePeople(){ try{ localStorage.setItem(PEOPLE_KEY, JSON.stringify(peopleList)); }catch(e){} }
+function selfPerson(){ return peopleList.find(p => p.self) || peopleList[0]; }
+function personLabel(name){
+  if(!name) return '';
+  const p = peopleList.find(x => x.name === name);
+  return escapeHtml(p ? p.emoji + ' ' + name : name);
+}
+const PERSON_COLORS = ['#6b9bd1','#7fb88a','#b088c9','#d18bc0','#5fc9c0','#e0c458','#d9776b','#9aa5b8'];
+function personColor(name){
+  const p = peopleList.find(x => x.name === name);
+  if(p && p.self) return '#e0a458';
+  const others = peopleList.filter(x => !x.self);
+  const i = others.findIndex(x => x.name === name);
+  return i >= 0 ? PERSON_COLORS[i % PERSON_COLORS.length] : '#8b93a3';
+}
+
+// кнопки в форме новой записи
+function updatePersonChips(){
+  if(currentPerson && !peopleList.some(p => p.name === currentPerson)) currentPerson = (currentType === 'income') ? '' : selfPerson().name;
+  $('personChips').innerHTML = peopleList.map(p =>
+    '<span class="person-chip" data-person="' + escapeAttr(p.name) + '">' + escapeHtml(p.emoji + ' ' + p.name) + '</span>').join('')
+    + '<span class="person-chip" id="editPeopleChip" title="Настроить список">✏️</span>';
+  syncPersonChips();
+}
+function syncPersonChips(){
+  $('personChips').querySelectorAll('.person-chip[data-person]').forEach(c => c.classList.toggle('active', c.dataset.person === currentPerson));
+}
+$('personChips').addEventListener('click', ev => {
+  if(ev.target.closest('#editPeopleChip')){ openPeople(); return; }
+  const c = ev.target.closest('.person-chip[data-person]');
+  if(!c) return;
+  currentPerson = (currentPerson === c.dataset.person) ? '' : c.dataset.person; // повторное нажатие снимает выбор
+  syncPersonChips();
+});
+
+// кнопки в окне редактирования записи
+function syncEditPerson(){
+  $('ePersonChips').querySelectorAll('.person-chip').forEach(c => c.classList.toggle('active', c.dataset.person === ePerson));
+}
+function buildEditPerson(current){ // current: undefined (доход) | '' (не указано) | имя
+  ePerson = (current === undefined) ? selfPerson().name : current;
+  const known = peopleList.map(p => p.name);
+  let html = '<span class="person-chip" data-person="">— не указано</span>';
+  html += peopleList.map(p => '<span class="person-chip" data-person="' + escapeAttr(p.name) + '">' + escapeHtml(p.emoji + ' ' + p.name) + '</span>').join('');
+  if(ePerson && !known.includes(ePerson)) html += '<span class="person-chip" data-person="' + escapeAttr(ePerson) + '">' + escapeHtml(ePerson) + ' (нет в списке)</span>';
+  $('ePersonChips').innerHTML = html;
+  syncEditPerson();
+}
+$('ePersonChips').addEventListener('click', ev => {
+  const c = ev.target.closest('.person-chip');
+  if(!c) return;
+  ePerson = c.dataset.person;
+  syncEditPerson();
+});
+
+// окно настройки списка
+function renderPeopleManage(){
+  $('peopleManageList').innerHTML = peopleList.map((p, i) =>
+    '<div class="pm-row"><input type="text" data-pm="emoji" data-idx="' + i + '" value="' + escapeAttr(p.emoji) + '" aria-label="Значок">'
+    + '<input type="text" data-pm="name" data-idx="' + i + '" value="' + escapeAttr(p.name) + '" maxlength="30" aria-label="Название">'
+    + (p.self ? '<span class="pm-self">это ты</span>' : '<button type="button" class="pm-del" data-pm-del="' + i + '" aria-label="Удалить">✕</button>')
+    + '</div>').join('');
+}
+function openPeople(){
+  renderPeopleManage();
+  $('pmNewEmoji').value = ''; $('pmNewName').value = ''; $('pmNewName').style.borderColor = '';
+  $('peopleModal').hidden = false;
+  $('peopleModal').querySelector('.modal-body').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function closePeople(){ $('peopleModal').hidden = true; document.body.style.overflow = ''; }
+function refreshPeopleUI(){
+  updatePersonChips();
+  if(!$('peopleModal').hidden) renderPeopleManage();
+  renderPeople();
+}
+function renamePersonEverywhere(oldName, newName){
+  entries.forEach(e => { if(e.person === oldName) e.person = newName; });
+  if(currentPerson === oldName) currentPerson = newName;
+  saveEntries();
+}
+$('peopleClose').addEventListener('click', closePeople);
+$('peopleBackdrop').addEventListener('click', closePeople);
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('peopleModal').hidden) closePeople(); });
+$('peopleManageList').addEventListener('change', ev => {
+  const inp = ev.target.closest('input[data-pm]'); if(!inp) return;
+  const p = peopleList[Number(inp.dataset.idx)]; if(!p) return;
+  if(inp.dataset.pm === 'emoji'){
+    p.emoji = firstGrapheme(inp.value) || '🙂'; inp.value = p.emoji;
+  }else{
+    const nn = inp.value.trim().slice(0, 30);
+    if(!nn){ inp.value = p.name; return; }
+    if(nn !== p.name && peopleList.some(x => x.name === nn)){ alert('Такой человек уже есть'); inp.value = p.name; return; }
+    const old = p.name; p.name = nn;
+    if(old !== nn) renamePersonEverywhere(old, nn);
+  }
+  savePeople(); refreshPeopleUI(); render();
+});
+$('peopleManageList').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-pm-del]'); if(!b) return;
+  const p = peopleList[Number(b.dataset.pmDel)];
+  if(!p || p.self) return;
+  peopleList = peopleList.filter(x => x !== p);
+  savePeople(); refreshPeopleUI(); render();
+});
+$('pmAddBtn').addEventListener('click', () => {
+  const name = $('pmNewName').value.trim().slice(0, 30);
+  if(!name){ $('pmNewName').style.borderColor = 'var(--red)'; return; }
+  if(peopleList.some(x => x.name === name)){ $('pmNewName').style.borderColor = 'var(--red)'; return; }
+  peopleList.push({name, emoji: firstGrapheme($('pmNewEmoji').value) || '🙂'});
+  $('pmNewEmoji').value = ''; $('pmNewName').value = ''; $('pmNewName').style.borderColor = '';
+  savePeople(); refreshPeopleUI(); render();
+});
+
+// ===== Аналитика: «На кого потрачено» и «От кого получено» =====
+function renderPeople(){
+  const body = $('peopleBody');
+  const inc = peopleType === 'income';
+  document.querySelectorAll('#peopleScope button').forEach(b => b.classList.toggle('active', b.dataset.scope === peopleScope));
+  document.querySelectorAll('#peopleType button').forEach(b => b.classList.toggle('active', b.dataset.ptype === peopleType));
+  $('peopleTitle').textContent = inc ? 'От кого получено' : 'На кого потрачено';
+  const src = (peopleScope === 'all' ? entries : monthEntries()).filter(e => e.type === peopleType);
+  const total = src.reduce((s, e) => s + e.amount, 0);
+  if(!src.length){
+    body.innerHTML = '<div class="cat-empty">Пока нет ' + (inc ? 'доходов' : 'трат') + (peopleScope === 'month' ? ' за этот месяц' : '') + '</div>';
+    return;
+  }
+  const selfName = selfPerson().name;
+  const totals = {}; let unmarkedRaw = 0, unmarkedCount = 0;
+  src.forEach(e => {
+    if(e.person) totals[e.person] = (totals[e.person] || 0) + e.amount;
+    else { unmarkedRaw += e.amount; unmarkedCount++; }
+  });
+  const merge = !inc && unmarkedAsSelf;          // «без отметки = на себя» работает только для трат
+  const unmarked = merge ? 0 : unmarkedRaw;
+  const selfSum = (totals[selfName] || 0) + (merge ? unmarkedRaw : 0);
+  const othersSum = Object.keys(totals).filter(n => n !== selfName).reduce((s, n) => s + totals[n], 0);
+  const pct = v => total ? v / total * 100 : 0;
+  const p1 = v => pct(v).toFixed(1).replace('.', ',') + '%';
+  const selfLabel = inc ? 'От себя' : 'На себя', othersLabel = inc ? 'От других' : 'Не на себя';
+
+  let html = '<div class="people-bar">'
+    + '<span style="width:' + pct(selfSum) + '%;background:#e0a458"></span>'
+    + '<span style="width:' + pct(othersSum) + '%;background:#6b9bd1"></span>'
+    + (unmarked ? '<span style="width:' + pct(unmarked) + '%;background:#4a5160"></span>' : '')
+    + '</div><div class="people-legend">'
+    + '<div><span class="dot" style="background:#e0a458"></span>' + selfLabel + ' <b>' + fmt(selfSum) + '</b> · ' + p1(selfSum)
+    + ((merge && unmarkedRaw) ? ' <span class="sub">(включая ' + fmt(unmarkedRaw) + ' без отметки)</span>' : '') + '</div>'
+    + '<div><span class="dot" style="background:#6b9bd1"></span>' + othersLabel + ' <b>' + fmt(othersSum) + '</b> · ' + p1(othersSum) + '</div>'
+    + (unmarked ? '<div><span class="dot" style="background:#4a5160"></span>Без отметки <b>' + fmt(unmarked) + '</b> · ' + p1(unmarked) + '</div>' : '')
+    + '</div>';
+
+  // по каждому человеку
+  const rows = Object.keys(totals).map(n => ({name:n, sum:totals[n]}));
+  if(merge && unmarkedRaw){
+    const r = rows.find(x => x.name === selfName);
+    if(r) r.sum += unmarkedRaw; else rows.push({name:selfName, sum:unmarkedRaw});
+  }
+  if(unmarked) rows.push({name:'', sum:unmarked});
+  rows.sort((a, b) => b.sum - a.sum);
+  html += rows.map(r => {
+    const color = r.name ? personColor(r.name) : '#4a5160';
+    return '<div class="cat-row"><div class="cat-top"><span class="cat-name">' + (r.name ? personLabel(r.name) : 'Без отметки') + '</span>'
+      + '<span class="cat-nums"><b>' + fmt(r.sum) + '</b> · ' + p1(r.sum) + '</span></div>'
+      + '<div class="cat-track"><div class="cat-fill" style="width:' + pct(r.sum) + '%;background:' + color + '"></div></div></div>';
+  }).join('');
+
+  if(unmarkedRaw){
+    if(!inc){
+      html += '<label class="people-opt"><input type="checkbox" id="unmarkedSelf"' + (unmarkedAsSelf ? ' checked' : '') + '><span>Траты без отметки «На кого» (' + unmarkedCount + ' шт.) считать тратами на себя</span></label>';
+      if(!unmarkedAsSelf) html += '<div class="people-hint">Старые записи не имеют отметки. Можно отметить их через ✎ в истории или включить галочку выше.</div>';
+    }else{
+      html += '<div class="people-hint">У ' + unmarkedCount + ' доходов нет отметки «От кого». Отметить их можно через ✎ в истории.</div>';
+    }
+  }
+  body.innerHTML = html;
+}
+$('peopleScope').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-scope]'); if(!b) return;
+  peopleScope = b.dataset.scope === 'all' ? 'all' : 'month';
+  try{ localStorage.setItem(PEOPLE_SCOPE_KEY, peopleScope); }catch(e){}
+  renderPeople();
+});
+$('peopleType').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-ptype]'); if(!b) return;
+  peopleType = b.dataset.ptype === 'income' ? 'income' : 'expense';
+  try{ localStorage.setItem(PEOPLE_TYPE_KEY, peopleType); }catch(e){}
+  renderPeople();
+});
+$('peopleBody').addEventListener('change', ev => {
+  if(ev.target.id !== 'unmarkedSelf') return;
+  unmarkedAsSelf = ev.target.checked;
+  try{ localStorage.setItem(PEOPLE_UNMARKED_KEY, unmarkedAsSelf ? '1' : '0'); }catch(e){}
+  renderPeople();
+});
+
+// ===== Операции выбранного дня (под графиком) =====
+function renderDayOps(day){
+  const box = $('dynDayOps');
+  const p2 = n => String(n).padStart(2, '0');
+  const key = viewYear + '-' + p2(viewMonth + 1) + '-' + p2(day);
+  const list = entries.filter(e => e.date === key).reverse(); // новые сверху, как в истории
+  const dateStr = new Date(viewYear, viewMonth, day).toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
+  if(list.length === 0){
+    box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + '</div><div class="dyn-ops-empty">В этот день операций не было</div>';
+    return;
+  }
+  box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + ' · ' + list.length + '</div>' + list.map(e => {
+    const inc = e.type === 'income';
+    const meta = [inc ? 'Доход' : categoryLabel(e.category)];
+    if(e.person) meta.push(personLabel(e.person));
+    if(e.bank) meta.push(escapeHtml(e.bank));
+    if(!inc && e.cashback) meta.push('кешбек ' + fmt(e.cashback));
+    return '<div class="dyn-op">'
+      + '<div class="dyn-op-main"><div class="dyn-op-desc">' + escapeHtml(e.desc || '—') + '</div><div class="dyn-op-meta">' + meta.join(' · ') + '</div></div>'
+      + '<div class="dyn-op-amt ' + (inc ? 'pos' : 'neg') + '">' + (inc ? '+' : '−') + fmt(e.amount) + '</div>'
+      + '<button type="button" class="dyn-op-edit" data-id="' + escapeAttr(e.id) + '" title="Изменить" aria-label="Изменить">✎</button>'
+      + '</div>';
+  }).join('');
+}
+$('dynDayOps').addEventListener('click', ev => {
+  const b = ev.target.closest('.dyn-op-edit');
+  if(b) openEdit(b.dataset.id);
+});
+
+// ===== Валюта =====
+function cleanSym(v){ return String(v == null ? '' : v).replace(/[<>&"'`\\]/g, '').trim().slice(0, 5); }
+function normalizeCurrency(c){
+  if(!c || typeof c !== 'object') return null;
+  const sym = cleanSym(c.sym);
+  if(!sym) return null;
+  return {code: (typeof c.code === 'string' && c.code) ? c.code.slice(0, 8) : 'CUSTOM', sym};
+}
+function loadCurrency(){
+  try{ const raw = localStorage.getItem(CURRENCY_KEY); const c = raw ? normalizeCurrency(JSON.parse(raw)) : null; if(c) currency = c; }
+  catch(e){}
+}
+function saveCurrency(){ try{ localStorage.setItem(CURRENCY_KEY, JSON.stringify(currency)); }catch(e){} }
+function applyCurrencyLabels(){ document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = currency.sym; }); }
+function setCurrency(c){
+  const n = normalizeCurrency(c); if(!n) return;
+  currency = n; saveCurrency(); applyCurrencyLabels(); render();
+}
+function renderCurrencyList(){
+  const rows = [];
+  if(currency.code === 'CUSTOM') rows.push({code:'CUSTOM', sym:currency.sym, name:'Своя валюта'});
+  CURRENCIES.forEach(c => rows.push(c));
+  $('curList').innerHTML = rows.map(c =>
+    '<button type="button" class="cur-row' + (c.code === currency.code ? ' active' : '') + '" data-code="' + escapeAttr(c.code) + '">'
+    + '<span class="cur-s">' + escapeHtml(c.sym) + '</span>'
+    + '<span class="cur-n">' + escapeHtml(c.name) + '<span class="cur-c">' + escapeHtml(c.code) + '</span></span>'
+    + '<span class="cur-check">' + (c.code === currency.code ? '✓' : '') + '</span></button>').join('');
+}
+function openCurrency(){
+  renderCurrencyList();
+  $('curCustomInput').value = ''; $('curCustomInput').style.borderColor = '';
+  $('curModal').hidden = false;
+  $('curModal').querySelector('.modal-body').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function closeCurrency(){ $('curModal').hidden = true; document.body.style.overflow = ''; }
+$('curBtn').addEventListener('click', openCurrency);
+$('curClose').addEventListener('click', closeCurrency);
+$('curBackdrop').addEventListener('click', closeCurrency);
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('curModal').hidden) closeCurrency(); });
+$('curList').addEventListener('click', ev => {
+  const row = ev.target.closest('.cur-row'); if(!row) return;
+  const code = row.dataset.code;
+  const c = code === 'CUSTOM' ? currency : CURRENCIES.find(x => x.code === code);
+  if(c) setCurrency(c);
+  closeCurrency();
+});
+$('curCustomBtn').addEventListener('click', () => {
+  const sym = cleanSym($('curCustomInput').value);
+  if(!sym){ $('curCustomInput').style.borderColor = 'var(--red)'; return; }
+  setCurrency({code:'CUSTOM', sym});
+  closeCurrency();
+});
 
 $('appFooter').textContent = 'Finance Tracker · v' + APP_VERSION + ' · данные хранятся только на этом устройстве';
 renderBackupNote();
