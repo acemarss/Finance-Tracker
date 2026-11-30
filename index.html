@@ -397,6 +397,16 @@
   .modal-sheet{position:relative;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,0.65);overflow:hidden;}
   .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 6px;}
   .modal-footer{flex:0 0 auto;padding:8px 16px 14px;border-top:1px solid var(--line);background:var(--panel);}
+  body.edit-page-locked{position:fixed;top:var(--edit-page-top);left:0;right:0;overflow:hidden;}
+  #editModal{top:var(--edit-view-top,0px);bottom:auto;height:100vh;height:var(--edit-view-height,100dvh);padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));}
+  #editModal .modal-body{overscroll-behavior-y:contain;scroll-padding:10px;}
+  #editModal[data-keyboard]{padding-top:6px;padding-bottom:10px;}
+  #editModal[data-keyboard] .modal-sheet{height:100%;}
+  #editModal[data-keyboard] .modal-footer{padding:6px 12px 8px;}
+  #editModal[data-keyboard] .modal-hint:empty{display:none;}
+  @supports (-webkit-touch-callout:none){
+    #editModal[data-keyboard]{padding-bottom:44px;}
+  }
   .modal-title{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:12px;}
   .modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;align-items:start;}
   .modal-grid .span2{grid-column:1 / -1;}
@@ -505,7 +515,6 @@
   .share-reset{padding:3px 0;background:none;border:0;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;}
   .calculator input{font-size:16px;}
   .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;}
-  .calculator:not(:focus-within) .calc-keys{display:none;}
   .calc-keys button{min-height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--amber);font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;}
   .calc-result{margin-top:4px;color:var(--muted);font-size:0.75rem;}
   .calc-result[hidden]{display:none;}
@@ -905,7 +914,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.7';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -2262,6 +2271,66 @@ function buildEditBankChips(){
   syncEditBankChips();
 }
 
+const editViewport = {
+  frame:0, reveal:false, focusedAt:0, fullHeight:0, width:0,
+  height:0, keyboard:false, pageScroll:0
+};
+
+function revealEditField(){
+  const body = $('editModal').querySelector('.modal-body');
+  const input = document.activeElement;
+  if(!body.contains(input) || !input.matches('input:not([type="hidden"]), select, textarea')) return;
+  const bounds = body.getBoundingClientRect();
+  const calculator = input.closest('.calculator')?.getBoundingClientRect();
+  const target = calculator && calculator.height <= bounds.height - 20
+    ? calculator : input.getBoundingClientRect();
+  if(target.bottom > bounds.bottom - 10) body.scrollTop += target.bottom - bounds.bottom + 10;
+  else if(target.top < bounds.top + 10) body.scrollTop -= bounds.top + 10 - target.top;
+}
+
+function syncEditViewport(reveal){
+  const modal = $('editModal');
+  const viewport = window.visualViewport;
+  const height = viewport ? viewport.height : window.innerHeight;
+  if(height <= 0) return;
+  if(editViewport.width !== window.innerWidth){
+    editViewport.width = window.innerWidth;
+    editViewport.fullHeight = window.innerHeight;
+  }
+  const layoutHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
+  editViewport.fullHeight = Math.max(editViewport.fullHeight, layoutHeight);
+  const keyboard = (!viewport || Math.abs(viewport.scale - 1) < 0.05) && editViewport.fullHeight - height > 95;
+  const justOpened = keyboard && !editViewport.keyboard;
+  const recentFocus = Date.now() - editViewport.focusedAt < 650;
+  const resized = Math.abs(height - editViewport.height) > 3;
+  editViewport.height = height;
+  editViewport.keyboard = keyboard;
+  modal.style.setProperty('--edit-view-top', Math.max(0, viewport?.offsetTop || 0) + 'px');
+  modal.style.setProperty('--edit-view-height', Math.floor(height) + 'px');
+  modal.toggleAttribute('data-keyboard', keyboard);
+  if(reveal || justOpened || (keyboard && recentFocus && resized)) revealEditField();
+}
+
+function scheduleEditViewport(reveal = false){
+  if($('editModal').hidden) return;
+  editViewport.reveal ||= reveal;
+  if(editViewport.frame) return;
+  editViewport.frame = requestAnimationFrame(() => {
+    editViewport.frame = 0;
+    if(!$('editModal').hidden) syncEditViewport(editViewport.reveal);
+    editViewport.reveal = false;
+  });
+}
+
+window.addEventListener('resize', () => scheduleEditViewport());
+window.visualViewport?.addEventListener('resize', () => scheduleEditViewport());
+window.visualViewport?.addEventListener('scroll', () => scheduleEditViewport());
+$('editModal').addEventListener('focusin', ev => {
+  if(!ev.target.matches('input, select, textarea')) return;
+  editViewport.focusedAt = Date.now();
+  scheduleEditViewport(true);
+});
+
 function openEdit(id){
   const e = entries.find(x=>x.id === id);
   if(!e) return;
@@ -2280,13 +2349,31 @@ function openEdit(id){
   buildEditBankChips();
   syncEditTypeUI();
   $('eHint').textContent = '';
-  $('editModal').hidden = false;
-  document.body.style.overflow = 'hidden';
+  editViewport.pageScroll = window.scrollY;
+  editViewport.width = window.innerWidth;
+  editViewport.fullHeight = window.innerHeight;
+  editViewport.height = 0;
+  editViewport.keyboard = false;
+  editViewport.focusedAt = 0;
+  document.body.style.setProperty('--edit-page-top', -editViewport.pageScroll + 'px');
+  document.body.classList.add('edit-page-locked');
+  const modal = $('editModal');
+  modal.hidden = false;
+  modal.querySelector('.modal-body').scrollTop = 0;
+  scheduleEditViewport();
 }
 function closeEdit(){
-  $('editModal').hidden = true;
+  const modal = $('editModal');
+  if(modal.hidden) return;
+  if(modal.contains(document.activeElement)) document.activeElement.blur();
+  modal.hidden = true;
+  if(editViewport.frame) cancelAnimationFrame(editViewport.frame);
+  editViewport.frame = 0;
+  editViewport.reveal = false;
   editingId = null;
-  document.body.style.overflow = '';
+  document.body.classList.remove('edit-page-locked');
+  document.body.style.removeProperty('--edit-page-top');
+  window.scrollTo(0, editViewport.pageScroll);
 }
 
 async function saveEdit(){
@@ -3350,10 +3437,12 @@ function updateAmountPreview(input){
 function insertCalculatorKey(button){
   const input = button.closest('.calculator')?.querySelector('[data-calc-input]');
   if(!input) return;
-  const start = input.selectionStart, end = input.selectionEnd;
+  const focused = input === document.activeElement;
+  const start = focused ? (input.selectionStart ?? input.value.length) : input.value.length;
+  const end = focused ? (input.selectionEnd ?? start) : start;
   const key = button.dataset.calcKey;
   if(input.value.length - (end - start) + key.length > CALC_LENGTH_LIMIT) return;
-  if(input !== document.activeElement) input.focus({preventScroll:true});
+  if(!focused) input.focus({preventScroll:true});
   input.value = input.value.slice(0, start) + key + input.value.slice(end);
   input.setSelectionRange(start + key.length, start + key.length);
   input.dispatchEvent(new Event('input', {bubbles:true}));
@@ -3362,8 +3451,9 @@ function insertCalculatorKey(button){
 function bindCalculatorKeys(container){
   const keyFrom = ev => ev.target.closest?.('[data-calc-key]');
   let tap = null;
+  let handledTouch = null;
   const changedTouch = ev => Array.from(ev.changedTouches).find(touch => touch.identifier === tap?.identifier);
-  const moved = touch => Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 12;
+  const moved = touch => Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 16;
 
   container.addEventListener('touchstart', ev => {
     tap = null;
@@ -3371,12 +3461,10 @@ function bindCalculatorKeys(container){
     if(!button || ev.touches.length !== 1) return;
     const finger = ev.changedTouches[0];
     tap = {button, identifier:finger.identifier, x:finger.clientX, y:finger.clientY};
-    // Клавиатура остаётся открытой, а знак вставляется на touchend один раз.
-    ev.preventDefault();
-  }, {passive:false});
+  }, {passive:true});
   container.addEventListener('touchmove', ev => {
     const finger = changedTouch(ev);
-    if(finger && moved(finger)) tap = null;
+    if(finger && moved(finger)) tap.dragged = true;
   }, {passive:true});
   container.addEventListener('touchcancel', ev => {
     if(changedTouch(ev)) tap = null;
@@ -3385,10 +3473,14 @@ function bindCalculatorKeys(container){
     const finger = changedTouch(ev);
     if(!finger) return;
     const button = tap.button;
-    const activate = !ev.touches.length && !moved(finger);
+    const activate = !ev.touches.length && !tap.dragged && !moved(finger);
     tap = null;
-    ev.preventDefault();
-    if(activate) insertCalculatorKey(button);
+    handledTouch = {button, time:Date.now()};
+    if(activate){
+      // Движение пальца прокручивает окно, короткий тап сохраняет фокус поля.
+      ev.preventDefault();
+      insertCalculatorKey(button);
+    }
   }, {passive:false});
 
   container.addEventListener('mousedown', ev => {
@@ -3396,7 +3488,9 @@ function bindCalculatorKeys(container){
   });
   container.addEventListener('click', ev => {
     const button = keyFrom(ev);
-    if(button) insertCalculatorKey(button);
+    if(!button) return;
+    if(ev.detail > 0 && ev.pointerType !== 'mouse' && button === handledTouch?.button && Date.now() - handledTouch.time < 600) return;
+    insertCalculatorKey(button);
   });
 }
 
