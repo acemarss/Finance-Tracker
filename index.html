@@ -321,7 +321,7 @@
   .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));}
   .tab-bar-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:920px;margin:auto;}
   .tab-bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border:1px solid transparent;border-radius:9px;background:none;color:var(--muted);font:600 0.72rem system-ui,sans-serif;cursor:pointer;}
-  .tab-bar button span{font-size:1.1rem;line-height:1;}
+  .tab-icon{display:block;flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;}
   .tab-bar button[aria-selected="true"]{background:var(--amber-soft);border-color:var(--line);color:var(--amber);}
   .finance-period{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
   .period-options{display:grid;grid-template-columns:repeat(3,1fr) minmax(145px,1.5fr);gap:6px;}
@@ -753,10 +753,29 @@
 </div>
 <nav class="tab-bar" aria-label="Разделы трекера">
   <div class="tab-bar-inner" id="tabBar" role="tablist" aria-label="Разделы">
-    <button type="button" role="tab" id="homeTabButton" aria-controls="homeTab" aria-selected="true"><span aria-hidden="true">📝</span>Главная</button>
-    <button type="button" role="tab" id="cashbackTabButton" aria-controls="cashbackTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">💳</span>Кешбек</button>
-    <button type="button" role="tab" id="financeTabButton" aria-controls="financeTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">📊</span>Финансы</button>
-    <button type="button" role="tab" id="historyTabButton" aria-controls="historyTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">📜</span>История</button>
+    <button type="button" role="tab" id="homeTabButton" aria-controls="homeTab" aria-selected="true">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 10.5 12 3l9 7.5M5.5 8.5V20h13V8.5M10 20v-6h4v6"/>
+      </svg>Главная
+    </button>
+    <button type="button" role="tab" id="cashbackTabButton" aria-controls="cashbackTab" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M10 16V8h3a2 2 0 0 1 0 4H9m0 2.5h4"/>
+      </svg>Кешбек
+    </button>
+    <button type="button" role="tab" id="financeTabButton" aria-controls="financeTab" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="13" width="4" height="7" rx="1"/>
+        <rect x="10" y="9" width="4" height="11" rx="1"/>
+        <rect x="16.5" y="4" width="4" height="16" rx="1"/>
+      </svg>Финансы
+    </button>
+    <button type="button" role="tab" id="historyTabButton" aria-controls="historyTab" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3.5 11a8.5 8.5 0 1 1 2 6.5M3.5 6v5h5M12 7.5V12l3 2"/>
+      </svg>История
+    </button>
   </div>
 </nav>
 <div class="app-footer" id="appFooter"></div>
@@ -865,7 +884,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
