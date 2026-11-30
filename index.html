@@ -325,6 +325,14 @@
   @media(max-width:600px){tr.month-divider td{display:block!important;}}
 
   .subsection-title{font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:10px;}
+  .cb-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .cb-plan-heading .subsection-title{margin:0;}
+  .cb-help-button{flex:0 0 34px;}
+  .cb-help{margin:8px 0 4px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:0.8rem;line-height:1.45;}
+  .cb-help p{margin:0 0 8px;}
+  .cb-help ul{margin:0;padding-left:1.15em;}
+  .cb-help li+li{margin-top:6px;}
+  .cb-help strong{color:var(--text);}
 
   /* ===== График баланса: все дни, прокрутка вбок ===== */
   .dyn-readout{min-height:50px;margin-bottom:8px;}
@@ -373,7 +381,9 @@
 
   /* ===== Поле даты: своя плашка + невидимый нативный input поверх (iOS раздувает <input type=date>) ===== */
   .datebox{position:relative;display:block;}
-  .datebox .date-display{pointer-events:none;text-overflow:ellipsis;}
+  .datebox .date-display,.grid .datebox .date-display{padding-right:30px;pointer-events:none;text-overflow:ellipsis;}
+  .date-icon{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+  .datebox:focus-within .date-icon,.datebox:hover .date-icon{color:var(--amber);}
   .datebox:focus-within .date-display{border-color:var(--amber);}
   .datebox input[type="date"]{position:absolute;top:0;left:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;background:transparent;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;}
   body{padding-bottom:calc(var(--ov-bottom) + 12px);}
@@ -385,8 +395,9 @@
   /* ===== Шапка: кнопка «i» в углу ===== */
   header{position:relative;}
   h1{padding-right:96px;flex-wrap:wrap;}
-  .info-btn{position:absolute;top:2px;right:0;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:italic 700 1.05rem Georgia,'Times New Roman',serif;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-  .info-btn:active,.info-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .info-btn,.cb-help-button{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:italic 700 1.05rem Georgia,'Times New Roman',serif;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .info-btn{position:absolute;top:2px;right:0;}
+  .info-btn:active,.info-btn:hover,.cb-help-button:active,.cb-help-button:hover,.cb-help-button[aria-expanded="true"]{border-color:var(--amber);color:var(--amber);}
   /* ===== Выбор месяца: стрелки по краям, название по центру ===== */
   .month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;}
   .month-nav .btn-add{flex:0 0 auto;min-width:56px;text-align:center;}
@@ -439,8 +450,35 @@
   .dyn-op-edit:hover{color:var(--amber);}
   /* ===== Кому (на кого трата) ===== */
   .person-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-  .person-chip{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:0.78rem;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .person-chip{max-width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:0.78rem;color:var(--muted);cursor:pointer;text-align:left;overflow-wrap:anywhere;}
   .person-chip.active{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);}
+  #cashbackField:not([hidden]) + #personWrap{margin-top:16px;}
+  .cashback-status{margin-top:5px;color:var(--muted);font-size:0.73rem;line-height:1.35;overflow-wrap:anywhere;}
+  .cashback-status:empty{display:none;}
+  .cb-methods{min-width:0;margin:12px 0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:8px;}
+  .cb-methods legend{max-width:100%;padding:0 5px;color:var(--text);font-size:0.78rem;line-height:1.35;}
+  .cb-method-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 12px;}
+  .cb-method-fields label{min-width:0;margin:0;}
+  .cb-method-fields select{display:block;min-width:0;margin-top:4px;background:var(--bg);color-scheme:dark;}
+  .cb-bank-head select,.cb-add-rate select{min-width:0;}
+  @media(pointer:coarse){.cb-methods select{font-size:16px;}}
+  .person-split{margin-top:9px;}
+  .share-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;}
+  .share-field{min-width:0;}
+  .share-field label{margin-bottom:4px;overflow-wrap:anywhere;text-transform:none;}
+  .share-field input,.grid .share-field input{font-size:16px;}
+  .share-field input[aria-invalid="true"]{border-color:var(--red);}
+  .share-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px;font-size:0.75rem;color:var(--muted);}
+  .share-status .invalid{color:var(--red);}
+  .share-reset{padding:3px 0;background:none;border:0;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;}
+  .cat-detail-toggle{display:block;grid-column:1 / -1;width:100%;padding:4px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;}
+  .cat-detail-toggle .cat-track,.cat-detail-toggle .cat-fill{display:block;}
+  .cat-detail-toggle:hover .cat-name,.cat-detail-toggle[aria-expanded="true"] .cat-name{color:var(--amber);}
+  .cat-detail-toggle .cat-top{gap:10px;}
+  .cat-detail-toggle .cat-name{overflow-wrap:anywhere;}
+  .cat-detail-toggle .cat-nums{white-space:nowrap;}
+  .cat-detail-toggle .toggle-mark{display:inline-block;width:1.2em;color:var(--amber);}
+  .cat-details{grid-column:1 / -1;padding:0 8px 4px;border-left:2px solid var(--line);}
   .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto;}
   .seg button{background:none;border:none;color:var(--muted);font-size:0.74rem;padding:5px 10px;cursor:pointer;}
   .seg button.active{background:var(--amber-soft);color:var(--amber);}
@@ -461,6 +499,29 @@
   .pm-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 8px;}
   .pm-del:hover{color:var(--red);}
   #peopleTitle{margin-bottom:8px;}
+  /* ===== v20: окно ✏️ (порядок, рабочие категории, банки) и блок «Работа» ===== */
+  .mgr-row{display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+  .mgr-row input{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:7px 6px;}
+  .mgr-row input[data-f="emoji"]{flex:0 0 38px;width:38px;text-align:center;padding:7px 2px;}
+  .mgr-row input[data-f="name"]{flex:1 1 60px;}
+  .mgr-row input[data-f="label"]{flex:0 0 74px;width:74px;}
+  .mgr-btn{flex:0 0 auto;width:30px;height:36px;padding:0;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer;font-size:0.8rem;line-height:1;}
+  .mgr-btn:disabled{opacity:0.28;cursor:default;}
+  #mgrList{position:relative;}
+  .mgr-handle{flex:0 0 auto;width:34px;height:36px;padding:0;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:grab;font-size:1.25rem;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+  .mgr-handle:active{cursor:grabbing;color:var(--amber);border-color:var(--amber);}
+  .mgr-row.shifting{transition:transform .14s ease;}
+  .mgr-row.dragging{position:relative;z-index:3;transition:none;box-shadow:0 6px 20px rgba(0,0,0,.55);background:var(--panel);border-radius:8px;}
+  .mgr-btn.work{filter:grayscale(1);opacity:0.55;}
+  .mgr-btn.work.on{filter:none;opacity:1;background:var(--amber-soft);border-color:var(--amber);}
+  .mgr-btn.del:hover{color:var(--red);}
+  .work-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+  .work-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:8px;}
+  .work-line{display:flex;justify-content:space-between;gap:10px;font-size:0.86rem;margin-top:6px;}
+  .work-line.total{border-top:1px dashed var(--line);padding-top:7px;margin-top:9px;font-weight:600;}
+  .work-sub{display:flex;justify-content:space-between;gap:10px;font-size:0.76rem;color:var(--muted);padding-left:12px;margin-top:3px;}
+  .cb-bank-head select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 2px 6px 6px;font-size:0.8rem;font-weight:600;text-overflow:ellipsis;}
+  .cb-base-wrap{font-size:0.74rem;gap:3px;}
 </style>
 </head>
 <body>
@@ -485,11 +546,11 @@
 <div class="grid">
 <div>
 <label>Дата</label>
-<div class="datebox"><input class="date-display" id="f-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"/><input id="f-date" required="" type="date" aria-label="Дата"/></div>
+<div class="datebox"><input class="date-display" id="f-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"/><svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg><input id="f-date" required="" type="date" aria-label="Дата"/></div>
 </div>
 <div>
 <label id="descLabel">Описание</label>
-<input id="f-desc" placeholder="Что купил" required="" type="text"/>
+<input id="f-desc" placeholder="Что куплено" required="" type="text"/>
 </div>
 <div id="amountField">
 <label>Сумма, <span class="cur-sym">₽</span></label>
@@ -497,51 +558,46 @@
 </div>
 <div>
 <label id="bankLabel">Банк</label>
-<input autocomplete="off" id="f-bank" list="bankSuggestions" placeholder="Название банка" type="text"/>
-<datalist id="bankSuggestions"></datalist>
+<input id="f-bank" type="hidden"/>
 <div id="bankChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-<div id="bankLabelsEditor" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
 </div>
-<div id="cashbackField">
-<label>Кешбек, <span class="cur-sym">₽</span></label>
-<input id="f-cashback" inputmode="decimal" placeholder="0" type="text"/>
-<div id="personWrap" style="margin-top:10px;"><label id="personLabel">На кого</label><div class="person-chips" id="personChips"></div></div>
+<div>
+  <div id="cashbackField">
+    <label for="f-cashback">Кешбек, <span class="cur-sym">₽</span></label>
+    <input id="f-cashback" inputmode="decimal" placeholder="0" type="text" aria-describedby="f-cashback-status"/>
+    <div id="f-cashback-status" class="cashback-status" role="status"></div>
+  </div>
+  <div id="personWrap" role="group" aria-labelledby="personLabel">
+    <label id="personLabel">На кого</label>
+    <div class="person-chips" id="personChips"></div>
+    <div class="person-split" id="personSplit" hidden></div>
+  </div>
 </div>
 <div id="categoryField">
-<label>Категория</label>
-<select id="f-category">
-<option value="Продукты">🛒 Продукты</option>
-<option value="Фастфуд">🍔 Фастфуд</option>
-<option value="Доставка">📦 Доставка</option>
-<option value="Транспорт">🚌 Транспорт</option>
-<option value="Ж/д билеты">🚃 Ж/д билеты</option>
-<option value="Работа">💼 Работа</option>
-<option value="Ежемесячные">🏠 Ежемесячные</option>
-<option value="Здоровье">❤️‍🩹 Здоровье</option>
-<option value="Красота">💅 Красота</option>
-<option value="Одежда">👕 Одежда</option>
-<option value="Электроника">⚡️ Электроника</option>
-<option value="Товары для дома">🧹 Товары для дома</option>
-<option value="Другое">🎲 Другое</option>
-<option value="Развлечения">👾 Развлечения</option>
-<option value="Цветы">💐 Цветы</option>
-</select>
-<div id="categoryChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-<div id="categoryManagePanel" style="display:none;flex-direction:column;gap:10px;margin-top:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px;">
-<div id="categoryManageList" style="display:flex;flex-direction:column;gap:6px;"></div>
-<div style="display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px;">
-<input id="newCatEmoji" placeholder="🏷️" style="width:44px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 4px;font-size:1rem;" type="text"/>
-<input id="newCatName" placeholder="Новая категория" style="flex:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 8px;font-size:0.82rem;" type="text"/>
-<button id="confirmAddCatBtn" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:0.82rem;" type="button">+</button>
-</div>
-</div>
+  <label for="f-category">Категория</label>
+  <select id="f-category"></select>
+  <div id="categoryChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
 </div>
 </div>
 <div class="submit-row">
 <button class="btn-add" type="submit">Добавить</button>
 <span class="hint" id="formHint"></span>
 </div>
-</form><div class="section-block grouped-section" id="cashbackGroup"><button aria-controls="cashbackGroupContent" aria-expanded="false" class="section-toggle" id="cashbackGroupToggle" type="button">💳 Кешбек по картам <span class="toggle-mark">＋</span></button><div hidden="hidden" id="cashbackGroupContent"><div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;;margin-bottom:10px"><div class="subsection-title">Кешбек банков в этом месяце</div>
+</form><div class="section-block grouped-section" id="cashbackGroup"><button aria-controls="cashbackGroupContent" aria-expanded="false" class="section-toggle" id="cashbackGroupToggle" type="button">💳 Кешбек по картам <span class="toggle-mark">＋</span></button><div hidden="hidden" id="cashbackGroupContent"><div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;;margin-bottom:10px">
+  <div class="cb-plan-heading">
+    <div class="subsection-title">Кешбек банков в этом месяце</div>
+    <button class="cb-help-button" id="cashbackHelpToggle" type="button" aria-controls="cashbackHelp" aria-expanded="false" aria-label="Как пользоваться автоподсчётом кешбека" title="Как пользоваться?">?</button>
+  </div>
+  <div class="cb-help" id="cashbackHelp" hidden>
+    <p>Выбери способ, который использует твой банк. «На всё» применяется к обычному кешбеку на любые покупки. Если для категории задан отдельный процент, трекер применит его и способ авторассчёта «На особые категории».</p>
+    <p><strong>Пример:</strong><br>Возьмём покупку на 590,5&#8239;<span class="cur-sym">₽</span> с кешбеком в 3%.</p>
+    <ul>
+      <li><strong>Вручную:</strong> Кешбек записываешь самостоятельно.</li>
+      <li><strong>Каждые 100:</strong> Процент начисляется только за каждые 100&#8239;<span class="cur-sym">₽</span> в сумме. В нашем случае от 590,5&#8239;<span class="cur-sym">₽</span> и 3% в расчёт идут 500&#8239;<span class="cur-sym">₽</span> и те же 3% значит кешбек 15&#8239;<span class="cur-sym">₽</span>, а не 17&#8239;<span class="cur-sym">₽</span>.</li>
+      <li><strong>До целого вниз:</strong> Процент начисляется на всю сумму, затем дробная часть кешбека отбрасывается. В нашем случае 17&#8239;<span class="cur-sym">₽</span></li>
+      <li><strong>Полностью:</strong> Процент рассчитывается за всю сумму, затем результат округляется до двух знаков после запятой. В нашем случае 3% от 590,5 = 17,715, а значит кешбек будет 17,72&#8239;<span class="cur-sym">₽</span></li>
+    </ul>
+  </div>
 
 <div id="cashbackPlanContent" style="padding-top:12px;;padding-top:8px">
 <div style="display:flex;justify-content:flex-end;align-items:center;margin-bottom:10px;">
@@ -554,7 +610,7 @@
 
 <div id="cbSummaryWrap" style="padding-top:12px;;padding-top:8px"></div>
 </div></div></div><div class="section-block grouped-section" id="financeGroup"><button aria-controls="financeGroupContent" aria-expanded="false" class="section-toggle" id="financeGroupToggle" type="button">📊 Финансы <span class="toggle-mark">＋</span></button><div hidden="hidden" id="financeGroupContent"><div class="banks" id="banks"></div><div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
-<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">По категориям</div>
+<div class="people-head" style="margin-bottom:10px;"><div class="people-title">По категориям</div><div class="seg" id="catType"><button type="button" data-ctype="expense" class="active">Траты</button><button type="button" data-ctype="income">Доходы</button></div></div>
 <div id="categoryList"></div>
 </div><div class="section-block" id="peopleSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div class="people-title" id="peopleTitle">На кого потрачено</div>
@@ -611,20 +667,21 @@
 
 </div>
 <div class="app-footer" id="appFooter"></div>
-<div class="modal" hidden id="peopleModal">
-  <div class="modal-backdrop" id="peopleBackdrop"></div>
-  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Кому">
+<div class="modal" hidden id="mgrModal">
+  <div class="modal-backdrop" id="mgrBackdrop"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Настройка списка">
     <div class="modal-body">
-      <div class="modal-title">Люди</div>
-      <p class="info-lead">Люди, на которых ты тратишь и от которых получаешь деньги. Первая строка — это ты, её нельзя удалить. Если переименуешь человека, старые записи обновятся сами.</p>
-      <div id="peopleManageList"></div>
+      <div class="modal-title" id="mgrTitle"></div>
+      <p class="info-lead" id="mgrLead"></p>
+      <div id="mgrList"></div>
       <div class="cur-custom">
-        <label for="pmNewName">Добавить человека</label>
-        <div class="pm-row"><input type="text" data-pm="emoji" id="pmNewEmoji" placeholder="🙂" aria-label="Значок"><input type="text" data-pm="name" id="pmNewName" maxlength="30" placeholder="Например: Мама" autocomplete="off"><button type="button" class="btn-add" id="pmAddBtn">+</button></div>
+        <label for="mgrNewName" id="mgrAddLabel">Добавить</label>
+        <div class="mgr-row"><input type="text" data-f="emoji" id="mgrNewEmoji" placeholder="🙂" aria-label="Значок"><input type="text" data-f="name" id="mgrNewName" maxlength="40" autocomplete="off"><button type="button" class="btn-add" id="mgrAddBtn">+</button></div>
       </div>
     </div>
     <div class="modal-footer">
-      <div class="modal-actions"><button type="button" class="btn-ghost" id="peopleClose">Закрыть</button></div>
+      <div class="modal-hint" id="mgrHint"></div>
+      <div class="modal-actions"><button type="button" class="btn-ghost" id="mgrClose">Закрыть</button></div>
     </div>
   </div>
 </div>
@@ -661,7 +718,7 @@
 
       <div class="info-h">Как установить</div>
       <p class="info-lead">Открой ссылку на приложение один раз, пока есть интернет, и добавь его на устройство:</p>
-      <div class="info-feature"><span class="info-ico">🍎</span><div><b>iPhone и iPad</b><p>Открой в Safari → «Поделиться» → «На экран Домой». Так iPhone не сотрёт данные, если долго не заходить.</p></div></div>
+      <div class="info-feature"><span class="info-ico">🍎</span><div><b>iPhone и iPad</b><p>Открой в Safari → «Поделиться» → «На экран Домой». Так система не сотрёт данные, если долго не заходить.</p></div></div>
       <div class="info-feature"><span class="info-ico">🤖</span><div><b>Android</b><p>Открой в браузере → «Установить и создать ярлык» → «Установить». Не просто создать ярлык, а именно <strong>установить</strong> как приложение, чтобы сохранялись данные после выхода.</p></div></div>
       <div class="info-feature"><span class="info-ico">🖥️</span><div><b>Компьютер</b><p>Открой в браузере. В Chrome и Edge в адресной строке появится значок установки.</p></div></div>
       <div class="info-note">⚠️ <strong>Не забудь про локальное хранилище (Local Storage).</strong> Именно в нём лежат твои записи: если браузер блокирует данные сайтов или это приватная вкладка, записи не сохранятся. На компьютере проверь, что хранение данных сайтов разрешено.</div>
@@ -689,14 +746,18 @@
         <button type="button" data-etype="income">Доход</button>
       </div>
       <div class="modal-grid">
-        <div><label>Дата</label><div class="datebox"><input class="date-display" id="e-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"><input type="date" id="e-date" aria-label="Дата"></div></div>
+        <div><label>Дата</label><div class="datebox"><input class="date-display" id="e-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"><svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg><input type="date" id="e-date" aria-label="Дата"></div></div>
         <div><label for="e-amount">Сумма, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-amount" autocomplete="off"></div>
         <div class="span2"><label for="e-desc" id="eDescLabel">Описание</label><input type="text" id="e-desc" autocomplete="off"></div>
-        <div class="span2" id="ePersonField"><label id="ePersonLabel">На кого</label><div class="modal-chips" id="ePersonChips"></div></div>
-        <div class="span2"><label for="e-bank" id="eBankLabel">Банк</label><input type="text" id="e-bank" list="bankSuggestions" autocomplete="off" placeholder="Название банка"><div class="modal-chips" id="eBankChips"></div></div>
-        <div id="eCashbackField"><label for="e-cashback">Кешбек, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0"></div>
+        <div class="span2"><label for="e-bank" id="eBankLabel">Банк</label><input type="hidden" id="e-bank"><div class="modal-chips" id="eBankChips"></div></div>
+        <div id="eCashbackField"><label for="e-cashback">Кешбек, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0" aria-describedby="e-cashback-status"><div id="e-cashback-status" class="cashback-status" role="status"></div></div>
         <div id="eCategoryField"><label for="e-category">Категория</label><select id="e-category"></select></div>
         <div class="span2" id="eCatChipsWrap"><div class="modal-chips" id="eCatChips"></div></div>
+        <div class="span2" id="ePersonField" role="group" aria-labelledby="ePersonLabel">
+          <label id="ePersonLabel">На кого</label>
+          <div class="modal-chips" id="ePersonChips"></div>
+          <div class="person-split" id="ePersonSplit" hidden></div>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -711,7 +772,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '19';
+const APP_VERSION = '26';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -740,6 +801,13 @@ const CURRENCIES = [
   {code:'GBP', sym:'£',   name:'Фунт стерлингов'}
 ];
 let currency = {code:'RUB', sym:'₽'};
+const cashbackManual = {f:false, e:true};
+const CASHBACK_RULES = {
+  manual: 'Вручную',
+  blocks: 'Каждые 100',
+  whole: 'До целого вниз',
+  cents: 'Полностью'
+};
 
 // ===== Кому (на кого трата) =====
 const PEOPLE_KEY = 'finance-people';
@@ -747,24 +815,24 @@ const PEOPLE_SCOPE_KEY = 'finance-people-scope';
 const PEOPLE_UNMARKED_KEY = 'finance-people-unmarked-self';
 const PEOPLE_TYPE_KEY = 'finance-people-type';
 const DEFAULT_PEOPLE = [
-  {name:'Я',       emoji:'🙋', self:true},
-  {name:'Девушка', emoji:'❤️'},
-  {name:'Друзья',  emoji:'👥'},
-  {name:'Семья',   emoji:'👨‍👩‍👧'},
-  {name:'Другие',  emoji:'🎁'}
+  {name:'Я',                emoji:'🙂', self:true},
+  {name:'Вторая половинка', emoji:'❤️'},
+  {name:'Друзья',           emoji:'👥'},
+  {name:'Семья',            emoji:'🏡'},
+  {name:'Другие',           emoji:'🎁'}
 ];
 let peopleList = [];
 let peopleScope = 'month';      // 'month' | 'all'
 let peopleType = 'expense';     // 'expense' | 'income'
 let unmarkedAsSelf = false;     // считать траты без отметки «на себя»
-let currentPerson = '';         // кто выбран в форме новой записи
-let ePerson = '';               // кто выбран в окне редактирования
+const newPeopleEditor = {chipsId:'personChips', splitId:'personSplit', amountId:'f-amount', selected:new Map()};
+const editPeopleEditor = {chipsId:'ePersonChips', splitId:'ePersonSplit', amountId:'e-amount', selected:new Map()};
 
 const STORAGE_KEY = 'finance-entries-all';
 const LEGACY_KEY = 'entries-2026-07';
 const CASHBACK_PLAN_KEY = 'finance-cashback-plans';
 let entries = [];
-let cashbackPlans = {}; // { "2026-10": [ {id, bank, base, rates:{category:pct}} ] }
+let cashbackPlans = {}; // { "2026-10": [ {id, bank, base, rates:{category:pct}, baseRule?, categoryRule?} ] }
 let currentType = 'expense';
 
 const now0 = new Date();
@@ -820,13 +888,35 @@ function ymd(d){
 
 // Первый «символ» эмодзи целиком (составные эмодзи вроде ❤️‍🩹 длиннее 4 знаков).
 function firstGrapheme(str){
-  str = (str || '').trim();
+  str = typeof str === 'string' ? str.trim() : '';
   if(!str) return '';
   if(typeof Intl !== 'undefined' && Intl.Segmenter){
     const it = new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(str)[Symbol.iterator]().next();
     return it.done ? '' : it.value.segment;
   }
   return Array.from(str)[0];
+}
+
+function moneyCents(amount){
+  const cents = Math.round(amount * 100);
+  return Number.isSafeInteger(cents) && Math.abs(amount - cents / 100) < 1e-9 ? cents : NaN;
+}
+
+function normalizePersonShares(shares, amount){
+  if(!Array.isArray(shares) || shares.length < 2) return null;
+  const names = new Set();
+  let sum = 0;
+  const out = [];
+  for(const share of shares){
+    if(!share || typeof share.name !== 'string' || !share.name.trim()
+      || names.has(share.name) || !Number.isSafeInteger(share.cents) || share.cents < 0) return null;
+    names.add(share.name);
+    sum += share.cents;
+    const item = {name: share.name, cents: share.cents};
+    if(share.fixed === true) item.fixed = true;
+    out.push(item);
+  }
+  return sum === moneyCents(amount) ? out : null;
 }
 
 // Проверка операций: битая запись не должна «ронять» всё приложение при запуске.
@@ -849,9 +939,14 @@ function sanitizeEntries(arr){
     if(entry.type === 'expense'){
       entry.cashback = Number(entry.cashback) || 0;
       if(typeof entry.category !== 'string') entry.category = '';
+    }else if(typeof entry.category !== 'string' || !entry.category){
+      delete entry.category;   // у дохода категория необязательна
     }
     if(typeof entry.person === 'string' && entry.person.trim()) entry.person = entry.person.trim().slice(0, 30);
     else delete entry.person;
+    const shares = normalizePersonShares(entry.personShares, amount);
+    if(shares){ entry.personShares = shares; delete entry.person; }
+    else delete entry.personShares;
     out.push(entry);
   });
   return {entries: out, dropped};
@@ -863,7 +958,9 @@ const DEFAULT_CATEGORIES = [
   {name:'Доставка', emoji:'📦'},
   {name:'Транспорт', emoji:'🚌'},
   {name:'Ж/д билеты', emoji:'🚃'},
-  {name:'Работа', emoji:'💼'},
+  {name:'Работа', emoji:'💼', work:true},
+  {name:'Сотрудники (ЗП)', emoji:'👷', work:true},
+  {name:'Налоги с дохода', emoji:'🧾', work:true},
   {name:'Ежемесячные', emoji:'🏠'},
   {name:'Здоровье', emoji:'❤️‍🩹'},
   {name:'Красота', emoji:'💅'},
@@ -876,12 +973,190 @@ const DEFAULT_CATEGORIES = [
 ];
 const CATEGORY_LIST_KEY = 'finance-categories';
 let categoryList = [];
+const DEFAULT_INCOME_CATEGORIES = [
+  {name:'Заказчики', emoji:'💼', work:true},
+  {name:'Подарки и помощь', emoji:'🎁'},
+  {name:'Возврат', emoji:'↩️'},
+  {name:'Проценты и кешбек', emoji:'💰'},
+  {name:'Другое', emoji:'🎲'}
+];
+const INCOME_CATEGORY_LIST_KEY = 'finance-income-categories';
+let incomeCategoryList = [];
+
+// ===== Версия данных и миграции (v20) =====
+// Данные в localStorage помечены номером схемы. Всё, что старше 3, один раз приводится к новому виду.
+const SCHEMA_KEY = 'finance-schema';
+const SCHEMA_VERSION = 3;
+const BANK_LIST_KEY = 'finance-banks';
+const PRERESTORE_KEY = 'finance-prerestore';
+let migrationNote = '';     // '' | 'ok' | 'fail'
+
+function plainObj(o){ return !!o && typeof o === 'object' && !Array.isArray(o); }
+
+// Список категорий: не трогаем имена (по ним связаны операции), только отбрасываем мусор и дубли
+function normalizeCats(arr){
+  if(!Array.isArray(arr)) return null;
+  const seen = new Set(), out = [];
+  arr.forEach(c => {
+    if(!c || typeof c.name !== 'string' || !c.name.trim() || seen.has(c.name)) return;
+    seen.add(c.name);
+    const item = {name: c.name, emoji: (typeof c.emoji === 'string' && c.emoji.trim()) ? c.emoji : '🏷️'};
+    if(c.work === true) item.work = true;
+    out.push(item);
+  });
+  return out.length ? out : null;
+}
+
+// Список банков (кнопки): [{name, label?}]. Пустой список — допустим.
+function normalizeBanks(arr){
+  if(!Array.isArray(arr)) return null;
+  const seen = new Set(), out = [];
+  arr.forEach(b => {
+    const name = (typeof b === 'string') ? b : (b && typeof b.name === 'string' ? b.name : '');
+    const n = name.trim();
+    if(!n || seen.has(n)) return;
+    seen.add(n);
+    const item = {name: n};
+    const label = (b && typeof b.label === 'string') ? b.label.trim().slice(0, 30) : '';
+    if(label) item.label = label;
+    out.push(item);
+  });
+  return out;
+}
+function labelsFromBanks(list){
+  const m = Object.create(null);
+  (list || []).forEach(b => { if(b.label) m[b.name] = b.label; });
+  return m;
+}
+const RX_INTEREST = /кешб[еэ]к|накопительн|процент|вклад|депозит|cashback/i;
+const RX_RETURN = /вернул|возврат|компенсац|refund/i;
+
+// Чистая функция: на входе старое состояние, на выходе новое. Ничего не пишет в хранилище.
+// st: {entries, cashbackPlans, categories, incomeCategories, people, bankList (null = собрать из операций), bankLabels}
+function migrateToV3(st){
+  const entries = sanitizeEntries(st.entries).entries;
+
+  // --- категории
+  const cats = normalizeCats(st.categories) || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  const inc = normalizeCats(st.incomeCategories) || JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES));
+  const ensureCat = (list, name, emoji) => {
+    let c = list.find(x => x.name === name);
+    if(!c){ c = {name, emoji}; list.push(c); }
+    c.work = true;
+    return c.name;
+  };
+  const workCat = cats.find(c => c.name.trim().toLowerCase() === 'работа');
+  if(workCat) workCat.work = true;
+
+  // --- люди
+  const people = normalizePeople(st.people);
+  const selfName = (people ? (people.find(p => p.self) || people[0]) : DEFAULT_PEOPLE[0]).name;
+
+  // --- операции
+  entries.forEach(e => {
+    if(e.category) return;
+    const workPerson = e.person && e.person !== selfName && e.person.toLowerCase() === 'работа';
+    if(e.type === 'expense'){
+      if(workPerson) e.category = workCat ? workCat.name : ensureCat(cats, 'Работа', '💼');
+    }else{
+      if(workPerson) e.category = ensureCat(inc, 'Заказчики', '💼');
+      else if(RX_INTEREST.test(e.desc) && inc.some(c => c.name === 'Проценты и кешбек')) e.category = 'Проценты и кешбек';
+      else if(RX_RETURN.test(e.desc) && inc.some(c => c.name === 'Возврат')) e.category = 'Возврат';
+    }
+  });
+
+  const plans = plainObj(st.cashbackPlans) ? JSON.parse(JSON.stringify(st.cashbackPlans)) : {};
+  Object.keys(plans).forEach(k => {
+    plans[k] = Array.isArray(plans[k]) ? plans[k].filter(p => p && typeof p.bank === 'string') : [];
+  });
+  const bankList = normalizeBanks(st.bankList) || banksFromHistory(entries, plans, st.bankLabels);
+  return {state: {entries, cashbackPlans: plans, categories: cats, incomeCategories: inc, people, bankList}};
+}
+
+function banksFromHistory(entries, plans, bankLabels){
+  const counts = new Map();
+  for(const e of entries){
+    if(e.bank) counts.set(e.bank, (counts.get(e.bank) || 0) + 1);
+  }
+  const names = new Set([...counts.keys()].sort((a,b) => counts.get(b) - counts.get(a)));
+  for(const month of Object.values(plans)){
+    if(!Array.isArray(month)) continue;
+    for(const row of month){ if(row && typeof row.bank === 'string' && row.bank.trim()) names.add(row.bank); }
+  }
+  const labels = plainObj(bankLabels) ? bankLabels : {};
+  Object.keys(labels).filter(n => n.trim()).forEach(n => names.add(n));
+  if(!names.size) return DEFAULT_BANK_SUGGESTIONS.map(name => ({name}));
+  return [...names].map(name => {
+    const label = typeof labels[name] === 'string' ? labels[name].trim().slice(0, 30) : '';
+    return label ? {name, label} : {name};
+  });
+}
+
+// Запуск при старте: один раз на устройство. Любая ошибка — данные остаются как были.
+function runMigrations(){
+  let ver = 0;
+  try{ ver = Number(localStorage.getItem(SCHEMA_KEY)) || 0; }catch(e){ return; }
+  if(ver >= SCHEMA_VERSION) return;
+  const rawKeys = [STORAGE_KEY, LEGACY_KEY, CASHBACK_PLAN_KEY, CATEGORY_LIST_KEY, BANK_LABELS_KEY, CURRENCY_KEY, PEOPLE_KEY, INCOME_CATEGORY_LIST_KEY, BANK_LIST_KEY];
+  const raw = {};
+  try{ rawKeys.forEach(k => { raw[k] = localStorage.getItem(k); }); }catch(e){ return; }
+  if(!rawKeys.some(k => raw[k] !== null)){   // чистая установка — переносить нечего
+    try{ localStorage.setItem(SCHEMA_KEY, String(SCHEMA_VERSION)); }catch(e){}
+    return;
+  }
+  const rd = k => { try{ return raw[k] === null ? undefined : JSON.parse(raw[k]); }catch(e){ return undefined; } };
+  const entriesRaw = raw[STORAGE_KEY] !== null ? raw[STORAGE_KEY] : raw[LEGACY_KEY];
+  let parsed;
+  try{
+    parsed = {
+      entries: entriesRaw === null ? [] : JSON.parse(entriesRaw),
+      cashbackPlans: rd(CASHBACK_PLAN_KEY), categories: rd(CATEGORY_LIST_KEY),
+      incomeCategories: rd(INCOME_CATEGORY_LIST_KEY), bankList: rd(BANK_LIST_KEY),
+      bankLabels: rd(BANK_LABELS_KEY), people: rd(PEOPLE_KEY), currency: rd(CURRENCY_KEY)
+    };
+  }catch(e){ migrationNote = 'fail'; return; }   // повреждённые записи не трогаем
+  let res;
+  try{ res = migrateToV3(parsed); }catch(e){ migrationNote = 'fail'; return; }
+  // При ошибке записи возвращаем исходные значения.
+  const s = res.state;
+  const writes = [[STORAGE_KEY, s.entries], [CASHBACK_PLAN_KEY, s.cashbackPlans], [CATEGORY_LIST_KEY, s.categories],
+    [INCOME_CATEGORY_LIST_KEY, s.incomeCategories], [BANK_LIST_KEY, s.bankList], [BANK_LABELS_KEY, labelsFromBanks(s.bankList)]];
+  if(s.people) writes.push([PEOPLE_KEY, s.people]);
+  try{
+    writes.forEach(w => localStorage.setItem(w[0], JSON.stringify(w[1])));
+    localStorage.setItem(SCHEMA_KEY, String(SCHEMA_VERSION));
+  }catch(e){
+    try{
+      rawKeys.forEach(k => { if(raw[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, raw[k]); });
+      localStorage.removeItem(SCHEMA_KEY);
+    }catch(_){}
+    migrationNote = 'fail'; return;
+  }
+  migrationNote = 'ok';
+}
+
+function loadIncomeCategories(){
+  let l = null;
+  try{ const raw = localStorage.getItem(INCOME_CATEGORY_LIST_KEY); if(raw) l = normalizeCats(JSON.parse(raw)); }catch(e){}
+  incomeCategoryList = l || JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES));
+  if(!l) saveIncomeCategories();
+}
+function saveIncomeCategories(){
+  try{ localStorage.setItem(INCOME_CATEGORY_LIST_KEY, JSON.stringify(incomeCategoryList)); }catch(e){}
+}
+function catListOf(type){ return type === 'income' ? incomeCategoryList : categoryList; }
+function isWorkCat(type, name){
+  if(!name) return false;
+  const c = catListOf(type).find(x => x.name === name);
+  return !!(c && c.work);
+}
+function isWorkEntry(e){ return !!e && isWorkCat(e.type, e.category); }
 
 function loadCategoryList(){
   try{
     const raw = localStorage.getItem(CATEGORY_LIST_KEY);
     if(raw){
-      categoryList = JSON.parse(raw);
+      categoryList = normalizeCats(JSON.parse(raw)) || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
     }else{
       categoryList = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       saveCategoryList();
@@ -896,13 +1171,13 @@ function saveCategoryList(){
 function categoryNames(){ return categoryList.map(c=>c.name); }
 
 const categoryColors = ['#e0a458','#c9a24b','#7fb88a','#6b9bd1','#d9776b','#b088c9','#d18bc0','#5fc9c0','#e0c458','#8b93a3','#9aa5b8','#f0b070'];
-function categoryColor(name){
-  const i = categoryList.findIndex(c=>c.name===name);
+function categoryColor(name, type){
+  const i = catListOf(type || 'expense').findIndex(c=>c.name===name);
   return i>=0 ? categoryColors[i % categoryColors.length] : '#8b93a3';
 }
-function categoryLabel(name){
+function categoryLabel(name, type){
   if(!name) return 'Без категории';
-  const found = categoryList.find(c=>c.name===name);
+  const found = catListOf(type || 'expense').find(c=>c.name===name);
   return escapeHtml(found ? found.emoji + ' ' + name : name);
 }
 
@@ -920,13 +1195,18 @@ async function loadEntries(){
     entries = [];
   }
   loadCashbackPlans();
+  if(bankList === null){   // списка банков ещё нет (первый запуск) — собираем из операций
+    bankList = banksFromHistory(entries, cashbackPlans);
+    saveBanks();
+  }
   render();
 }
 
 function loadCashbackPlans(){
   try{
     const raw = localStorage.getItem(CASHBACK_PLAN_KEY);
-    cashbackPlans = raw ? JSON.parse(raw) : {};
+    const saved = raw ? JSON.parse(raw) : null;
+    cashbackPlans = plainObj(saved) ? saved : {};
   }catch(e){
     cashbackPlans = {};
   }
@@ -944,6 +1224,80 @@ function currentPlanList(){
   const key = monthKeyFor(viewYear, viewMonth);
   if(!cashbackPlans[key]) cashbackPlans[key] = [];
   return cashbackPlans[key];
+}
+
+function cashbackRule(plan, key){
+  if(Object.prototype.hasOwnProperty.call(CASHBACK_RULES, plan[key])) return plan[key];
+  const bank = String(plan.bank || '').toLowerCase().replace(/[\s\u002d\u2010-\u2014]/g, '');
+  if(['альфабанк','альфа'].includes(bank)) return 'blocks';
+  if(['тинькофф','тбанк','озон','озонбанк','ozon','ozonбанк','ozonbank'].includes(bank)){
+    return key === 'baseRule' ? 'blocks' : 'whole';
+  }
+  if(['райффайзен','райфайзен','райффайзенбанк','райфайзенбанк'].includes(bank)) return 'cents';
+  return 'manual';
+}
+
+function calculateCashback(amountCents, rate, rule){
+  // Точная дробь от десятичной ставки. Это сохраняет границы вроде 1,125 → 1,13.
+  const [, integer, fraction = '', exponent = '0'] = String(rate).match(/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/);
+  const scale = fraction.length - Number(exponent);
+  const percent = BigInt(integer + fraction) * 10n ** BigInt(Math.max(0, -scale));
+  const denominator = 100n * 10n ** BigInt(Math.max(0, scale));
+  const purchase = BigInt(amountCents);
+  const base = rule === 'blocks' ? purchase / 10000n * 10000n : purchase;
+  const numerator = base * percent;
+  const cents = rule === 'whole'
+    ? numerator / (denominator * 100n) * 100n
+    : (2n * numerator + denominator) / (2n * denominator);
+  return cents <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(cents) : NaN;
+}
+
+function cashbackForExpense(date, amount, bank, category){
+  if(!date || !bank || !category || !Number.isFinite(amount) || amount <= 0) return {};
+  const amountCents = moneyCents(amount);
+  if(!Number.isSafeInteger(amountCents) || amountCents <= 0){
+    return {hint:'Для расчёта укажи сумму с точностью до 2 знаков'};
+  }
+  const month = cashbackPlans[date.slice(0, 7)];
+  const plans = Array.isArray(month) ? month.filter(plan => plan?.bank === bank) : [];
+  if(!plans.length) return {hint:'Для банка нет плана кешбека на месяц покупки'};
+  if(plans.length > 1) return {hint:'Для банка несколько планов. Укажи кешбек вручную'};
+  const plan = plans[0];
+  const special = plan.rates && Object.prototype.hasOwnProperty.call(plan.rates, category);
+  const rawRate = special ? plan.rates[category] : plan.base;
+  const rate = parseNum(rawRate);
+  if(!Number.isFinite(rate) || rate < 0 || (!special && rate === 0)){
+    return {hint:'Для покупки нет ставки кешбека'};
+  }
+  const rule = cashbackRule(plan, special ? 'categoryRule' : 'baseRule');
+  if(rule === 'manual') return {hint:'По настройкам кешбек вводится вручную'};
+  const cents = calculateCashback(amountCents, rate, rule);
+  if(!Number.isSafeInteger(cents)) return {hint:'Кешбек слишком велик для автоподсчёта'};
+  return {cents, hint: rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule]};
+}
+
+function showCashbackStatus(prefix, text){
+  const status = $(prefix + '-cashback-status');
+  if(status.textContent !== text) status.textContent = text;
+}
+
+function syncAutoCashback(prefix){
+  if((prefix === 'f' ? currentType : editType) !== 'expense') return;
+  if(cashbackManual[prefix]){
+    showCashbackStatus(prefix, 'Вручную · очисти поле для автоподсчёта');
+    return;
+  }
+  const result = cashbackForExpense($(prefix + '-date').value, parseNum($(prefix + '-amount').value),
+    $(prefix + '-bank').value, $(prefix + '-category').value);
+  const input = $(prefix + '-cashback');
+  const value = result.cents === undefined ? '' : shareInputValue(result.cents);
+  if(input.value !== value) input.value = value;
+  showCashbackStatus(prefix, result.hint || '');
+}
+
+function resetCashbackModeIfEmpty(prefix){
+  if(!$(prefix + '-cashback').value.trim()) cashbackManual[prefix] = false;
+  syncAutoCashback(prefix);
 }
 
 function prevMonthKey(){
@@ -989,90 +1343,46 @@ function updateMonthLabel(){
   $('monthLabel').textContent = label;
 }
 
-const DEFAULT_BANK_SUGGESTIONS = ['Альфабанк','ВТБ','Озон','Тинькофф'];
+const DEFAULT_BANK_SUGGESTIONS = ['Альфабанк','ВТБ','OZON банк','Райффайзен','Сбербанк','Тинькофф','Яндекс'];
 
-function updateBankSuggestions(){
-  const used = [...new Set(entries.map(e=>e.bank).filter(Boolean))];
-  const planBanks = Object.values(cashbackPlans).flat().map(b=>b.bank).filter(Boolean);
-  const all = [...new Set([...used, ...planBanks, ...DEFAULT_BANK_SUGGESTIONS])].sort();
-  $('bankSuggestions').innerHTML = all.map(b=>`<option value="${escapeAttr(b)}">`).join('');
-  updateBankChips();
-}
+// ===== Банки: список кнопок [{name, label?}] — порядок задаёт сам пользователь (✏️) =====
+const BANK_LABELS_KEY = 'finance-bank-labels';   // старый ключ: подписи кнопок; продолжаем его вести для совместимости
+let bankList = null;   // null — списка ещё нет, соберём из операций
 
-const BANK_LABELS_KEY = 'finance-bank-labels';
-let bankLabels = {};
-
-function loadBankLabels(){
+function loadBanks(){
+  bankList = null;
   try{
-    const raw = localStorage.getItem(BANK_LABELS_KEY);
-    bankLabels = raw ? JSON.parse(raw) : {};
-  }catch(e){
-    bankLabels = {};
-  }
+    const raw = localStorage.getItem(BANK_LIST_KEY);
+    if(raw !== null){ const b = normalizeBanks(JSON.parse(raw)); if(b) bankList = b; }
+  }catch(e){}
 }
-function saveBankLabels(){
-  try{ localStorage.setItem(BANK_LABELS_KEY, JSON.stringify(bankLabels)); }catch(e){}
+function saveBanks(){
+  try{
+    localStorage.setItem(BANK_LIST_KEY, JSON.stringify(bankList || []));
+    localStorage.setItem(BANK_LABELS_KEY, JSON.stringify(labelsFromBanks(bankList || [])));
+  }catch(e){}
+}
+function bankButtonText(name){
+  const b = (bankList || []).find(x => x.name === name);
+  return (b && b.label) ? b.label : name;
 }
 
-let lastBankChipList = [];
-
-// Кнопки банков: все банки, которыми пользовался за последние полгода (раньше — только «топ-5 за всё время»,
-// из-за чего новый банк не появлялся, пока не обгонит остальные).
-const BANK_CHIPS_DAYS = 180;
-const BANK_CHIPS_MAX = 12;
-
-function bankStats(){
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - BANK_CHIPS_DAYS);
-  const cut = ymd(cutoff);
-  const all = {}, recent = {}, first = {};
-  entries.forEach((e, i)=>{
-    if(!e.bank) return;
-    all[e.bank] = (all[e.bank] || 0) + 1;
-    if(!(e.bank in first)) first[e.bank] = i;
-    if(e.date >= cut) recent[e.bank] = (recent[e.bank] || 0) + 1;
-  });
-  return {all, recent, first};
-}
-function byPopularity(st){
-  // чаще используемые — раньше; при равенстве — тот, кто «старше» (как и было раньше)
-  return (a, b) => ((st.recent[b]||0) - (st.recent[a]||0)) || ((st.all[b]||0) - (st.all[a]||0)) || ((st.first[a] ?? 1e9) - (st.first[b] ?? 1e9));
-}
 function updateBankChips(){
-  const st = bankStats();
-  let list = Object.keys(st.recent).sort(byPopularity(st)).slice(0, BANK_CHIPS_MAX);
-  if(!list.length) list = Object.keys(st.all).sort(byPopularity(st)).slice(0, 5); // все банки давно не использовались — всё равно что-то показать
-  if(!list.length) list = DEFAULT_BANK_SUGGESTIONS.slice(0, 4);
-  lastBankChipList = list;
-  const chips = list.map(b=>{
-    const label = bankLabels[b] || b;
-    return `<span class="bank-chip" data-bank="${escapeAttr(b)}">${escapeHtml(label)}</span>`;
-  }).join('');
-  $('bankChips').innerHTML = chips + `<span class="bank-chip" id="editBankLabelsChip" title="Настроить подписи">✏️</span>`;
+  if(!(bankList || []).some(b => b.name === $('f-bank').value)) $('f-bank').value = '';
+  const chips = (bankList || []).map(b =>
+    '<span class="bank-chip" data-bank="' + escapeAttr(b.name) + '">' + escapeHtml(b.label || b.name) + '</span>').join('');
+  $('bankChips').innerHTML = chips + '<span class="bank-chip" id="editBanksChip" title="Настроить банки">✏️</span>';
+  syncBankChipActive();
 }
-
-// Для подписей — все известные банки (а не только те, что сейчас показаны кнопками)
-function allKnownBanks(){
-  const st = bankStats();
-  const set = new Set([...Object.keys(st.all), ...Object.keys(bankLabels)]);
-  const list = [...set].sort(byPopularity(st));
-  return list.length ? list : lastBankChipList.slice();
-}
-
-function renderBankLabelsEditor(){
-  const wrap = $('bankLabelsEditor');
-  const banks = allKnownBanks();
-  if(banks.length === 0){ wrap.innerHTML = ''; return; }
-  wrap.innerHTML = banks.map(b=>`
-    <div style="display:flex;align-items:center;gap:6px;">
-      <span style="font-size:0.76rem;color:var(--muted);min-width:90px;">${escapeHtml(b)}</span>
-      <input type="text" data-bank-label-for="${escapeAttr(b)}" value="${escapeAttr(bankLabels[b] || '')}" placeholder="${escapeAttr(b)}" style="flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 8px;font-size:0.78rem;">
-    </div>
-  `).join('');
+function syncBankChipActive(){
+  const v = $('f-bank').value;
+  $('bankChips').querySelectorAll('.bank-chip[data-bank]').forEach(c => c.classList.toggle('active', c.dataset.bank === v));
+  syncAutoCashback('f');
 }
 
 function render(){
   updateMonthLabel();
-  updateBankSuggestions();
+  updateBankChips();
   renderCashbackPlan();
   renderSummary();
   renderBanks();
@@ -1100,7 +1410,7 @@ function renderSummary(){
 
 function renderBanks(){
   const me = monthEntries();
-  const banks = {};
+  const banks = Object.create(null);
   me.forEach(e=>{
     const key = e.bank || '';
     if(!banks[key]) banks[key] = {spent:0, cashback:0, count:0};
@@ -1124,24 +1434,25 @@ function renderBanks(){
 function updateCategorySelect(){
   const sel = $('f-category');
   const current = sel.value;
-  sel.innerHTML = categoryList.map(c=>
-    `<option value="${escapeAttr(c.name)}">${c.emoji} ${escapeHtml(c.name)}</option>`
+  const list = catListOf(currentType);
+  sel.innerHTML = (currentType === 'income' ? '<option value="">— выбери категорию —</option>' : '')
+    + list.map(c=>
+    `<option value="${escapeAttr(c.name)}">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</option>`
   ).join('');
-  if(categoryNames().includes(current)) sel.value = current;
+  if(list.some(c=>c.name===current)) sel.value = current;
 }
 
 function refreshCategoryUI(){
   updateCategorySelect();
   updateCategoryChips();
   syncCategoryChipActive();
-  if($('categoryManagePanel').style.display === 'flex') renderCategoryManageList();
 }
 
 function updateCategoryChips(){
-  const chips = categoryList.map(c=>
-    `<span class="cat-chip" data-cat="${escapeAttr(c.name)}" title="${escapeAttr(c.name)}">${c.emoji}</span>`
+  const chips = catListOf(currentType).map(c=>
+    `<span class="cat-chip" data-cat="${escapeAttr(c.name)}" title="${escapeAttr(c.name)}">${escapeHtml(c.emoji)}</span>`
   ).join('');
-  $('categoryChips').innerHTML = chips + `<span class="cat-chip" id="addCatChip" title="Добавить категорию">➕</span>`;
+  $('categoryChips').innerHTML = chips + `<span class="cat-chip" id="addCatChip" title="Настроить категории">✏️</span>`;
 }
 
 function syncCategoryChipActive(){
@@ -1149,6 +1460,18 @@ function syncCategoryChipActive(){
   $('categoryChips').querySelectorAll('.cat-chip').forEach(c=>{
     c.classList.toggle('active', c.dataset.cat === val);
   });
+  // у рабочей категории «на кого / от кого» не спрашиваем
+  const pw = $('personWrap');
+  if(pw) pw.style.display = isWorkCat(currentType, val) ? 'none' : '';
+  syncAutoCashback('f');
+}
+
+function bankOptions(cur){
+  const names = (bankList || []).map(x=>x.name);
+  let h = '<option value="">— банк —</option>';
+  if(cur && !names.includes(cur)) h += '<option value="' + escapeAttr(cur) + '" selected>' + escapeHtml(cur) + ' (нет в списке)</option>';
+  h += names.map(n=>'<option value="' + escapeAttr(n) + '"' + (n === cur ? ' selected' : '') + '>' + escapeHtml(n) + '</option>').join('');
+  return h;
 }
 
 function renderCashbackPlan(){
@@ -1159,37 +1482,47 @@ function renderCashbackPlan(){
     cardsEl.innerHTML = '<div class="cb-empty">Пока пусто — добавь банк и его кешбек-категории на этот месяц.</div>';
   }else{
     cardsEl.innerHTML = plan.map(b=>{
+      const id = escapeAttr(String(b.id));
+      const method = (key, label) => '<label>' + label + '<select data-role="' + key + '" data-bank="' + id + '">'
+        + Object.keys(CASHBACK_RULES).map(rule => '<option value="' + rule + '"' +
+          (rule === cashbackRule(b, key) ? ' selected' : '') + '>' + escapeHtml(CASHBACK_RULES[rule]) + '</option>').join('')
+        + '</select></label>';
       const usedCats = Object.keys(b.rates || {});
       const availableCats = categoryNames().filter(c => !usedCats.includes(c));
       const pills = usedCats.map(c => `
         <span class="cb-rate-pill">
-          ${categoryLabel(c)} <b>${b.rates[c]}%</b>
-          <button type="button" data-action="del-rate" data-bank="${b.id}" data-cat="${escapeAttr(c)}">✕</button>
+          ${categoryLabel(c)} <b>${escapeHtml(String(b.rates[c]))}%</b>
+          <button type="button" data-action="del-rate" data-bank="${id}" data-cat="${escapeAttr(c)}">✕</button>
         </span>
       `).join('');
       const addRow = availableCats.length ? `
         <div class="cb-add-rate">
-          <select data-role="cat-select" data-bank="${b.id}">
+          <select data-role="cat-select" data-bank="${id}">
             ${availableCats.map(c=>`<option value="${escapeAttr(c)}">${categoryLabel(c)}</option>`).join('')}
           </select>
-          <input type="text" inputmode="decimal" data-role="cat-pct" data-bank="${b.id}" placeholder="%">
-          <button type="button" data-action="add-rate" data-bank="${b.id}">+</button>
+          <input type="text" inputmode="decimal" data-role="cat-pct" data-bank="${id}" placeholder="%">
+          <button type="button" data-action="add-rate" data-bank="${id}">+</button>
         </div>
       ` : '';
-      return `<div class="cb-bank-card" data-bank-id="${b.id}">
+      return `<div class="cb-bank-card" data-bank-id="${id}">
         <div class="cb-bank-head">
-          <input type="text" data-role="bank-name" data-bank="${b.id}" value="${escapeAttr(b.bank)}" placeholder="Название банка">
-          <span class="cb-base-wrap">на всё <input type="text" inputmode="decimal" data-role="bank-base" data-bank="${b.id}" value="${b.base ?? ''}">%</span>
-          <button type="button" class="cb-del-bank" data-action="del-bank" data-bank="${b.id}">✕</button>
+          <select data-role="bank-name" data-bank="${id}">${bankOptions(b.bank)}</select>
+          <span class="cb-base-wrap">на всё <input type="text" inputmode="decimal" data-role="bank-base" data-bank="${id}" value="${escapeAttr(String(b.base ?? ''))}">%</span>
+          <button type="button" class="cb-del-bank" data-action="del-bank" data-bank="${id}">✕</button>
         </div>
+        <fieldset class="cb-methods">
+          <legend>Условия автоподсчёта кешбека</legend>
+          <div class="cb-method-fields">${method('baseRule', 'На всё')}${method('categoryRule', 'На особые категории')}</div>
+        </fieldset>
         <div class="cb-rates">${pills || ''}</div>
         ${addRow}
-        <textarea class="cb-note" data-role="bank-note" data-bank="${b.id}" rows="2" maxlength="300" placeholder="Добавить комментарий">${escapeHtml(b.note || '')}</textarea>
+        <textarea class="cb-note" data-role="bank-note" data-bank="${id}" rows="2" maxlength="300" placeholder="Добавить комментарий">${escapeHtml(b.note || '')}</textarea>
       </div>`;
     }).join('');
   }
 
   renderCashbackSummary(plan);
+  syncAutoCashback('f');
 }
 
 function renderCashbackSummary(plan){
@@ -1234,30 +1567,64 @@ function renderCashbackSummary(plan){
   wrap.innerHTML = rows.join('') + notesHtml;
 }
 
+let catView = 'expense';   // какие категории показывает аналитика: 'expense' | 'income'
+let openCategory = null;
 function renderCategories(){
-  const me = monthEntries().filter(e=>e.type==='expense');
-  const totals = {};
-  me.forEach(e=>{
-    const c = e.category || 'Без категории';
-    totals[c] = (totals[c]||0) + e.amount;
-  });
-  const totalExpense = Object.values(totals).reduce((a,b)=>a+b,0);
-  const rows = Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  document.querySelectorAll('#catType button').forEach(b => b.classList.toggle('active', b.dataset.ctype === catView));
+  const me = monthEntries().filter(e=>e.type===catView);
+  const month = monthKeyFor(viewYear, viewMonth);
+  const groups = new Map();
+  for(const e of me){
+    const name = e.category || '';
+    if(!groups.has(name)) groups.set(name, {amount:0, operations:[]});
+    const group = groups.get(name);
+    group.amount += e.amount;
+    group.operations.push(e);
+  }
+  if(openCategory && (openCategory.month !== month || openCategory.type !== catView || !groups.has(openCategory.name))){
+    openCategory = null;
+  }
+  const totalSum = me.reduce((sum, e) => sum + e.amount, 0);
+  const rows = [...groups].sort((a,b) => b[1].amount - a[1].amount);
   if(rows.length===0){
-    $('categoryList').innerHTML = '<div class="cat-empty">Пока нет трат за этот месяц</div>';
+    $('categoryList').innerHTML = '<div class="cat-empty">' + (catView === 'income' ? 'Пока нет доходов за этот месяц' : 'Пока нет трат за этот месяц') + '</div>';
     return;
   }
-  $('categoryList').innerHTML = rows.map(([name, amount])=>{
-    const pct = totalExpense ? (amount/totalExpense*100) : 0;
+  $('categoryList').innerHTML = rows.map(([name, {amount, operations}], i)=>{
+    const pct = totalSum ? (amount/totalSum*100) : 0;
+    const open = openCategory?.name === name;
+    const detailsId = 'categoryDetails-' + i;
+    const details = open ? operations.reverse().sort((a,b) => b.date.localeCompare(a.date))
+      .map(e => renderOperationRow(e, true)).join('') : '';
     return `<div class="cat-row">
-      <div class="cat-top">
-        <span class="cat-name">${categoryLabel(name)}</span>
-        <span class="cat-nums"><b>${fmt(amount)}</b> · ${pct.toFixed(1)}%</span>
-      </div>
-      <div class="cat-track"><div class="cat-fill" style="width:${pct}%;background:${categoryColor(name)}"></div></div>
+      <button type="button" class="cat-detail-toggle" data-category="${escapeAttr(name)}"
+        aria-expanded="${open}" aria-controls="${detailsId}">
+        <span class="cat-top">
+          <span class="cat-name"><span class="toggle-mark" aria-hidden="true">${open ? '−' : '+'}</span>${categoryLabel(name, catView)}</span>
+          <span class="cat-nums"><b>${fmt(amount)}</b> · ${pct.toFixed(1)}%</span>
+        </span>
+        <span class="cat-track" aria-hidden="true"><span class="cat-fill" style="width:${pct}%;background:${categoryColor(name, catView)}"></span></span>
+      </button>
+      <div class="cat-details" id="${detailsId}" ${open ? '' : 'hidden'}>${details}</div>
     </div>`;
   }).join('');
 }
+$('categoryList').addEventListener('click', ev => {
+  const edit = ev.target.closest('.dyn-op-edit');
+  if(edit){ openEdit(edit.dataset.id); return; }
+  const toggle = ev.target.closest('.cat-detail-toggle');
+  if(!toggle) return;
+  const name = toggle.dataset.category;
+  openCategory = openCategory?.name === name ? null : {name, month:monthKeyFor(viewYear, viewMonth), type:catView};
+  renderCategories();
+  const replacement = [...$('categoryList').querySelectorAll('[data-category]')].find(b => b.dataset.category === name);
+  if(replacement) replacement.focus({preventScroll:true});
+});
+$('catType').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-ctype]'); if(!b) return;
+  catView = b.dataset.ctype === 'income' ? 'income' : 'expense';
+  renderCategories();
+});
 
 // ===== График баланса: все дни месяца, прокрутка вбок, тап по дню =====
 const DYN = {DAY_W:26, H:200, padL:12, padR:12, padT:14, padB:28, AXIS_W:42};
@@ -1454,12 +1821,12 @@ function renderTable(){
     rows.push(`<tr>
       <td data-label="Дата">${dateFmt}</td>
       <td data-label="Описание">${escapeHtml(e.desc)}</td>
-      <td data-label="Категория">${e.category ? categoryLabel(e.category) : '—'}</td>
-      <td data-label="${e.type==='income' ? 'От кого' : 'На кого'}">${e.person ? personLabel(e.person) : '—'}</td>
+      <td data-label="Категория">${e.category ? categoryLabel(e.category, e.type) : '—'}</td>
+      <td data-label="${e.type==='income' ? 'От кого' : 'На кого'}">${entryPeopleLabel(e, '<br>') || '—'}</td>
       <td data-label="Банк"><span class="bank-tag">${escapeHtml(e.bank || '')}</span></td>
       <td data-label="Сумма" class="${amtClass}">${sign}${fmt(e.amount)}</td>
       <td data-label="Кешбек" class="cb">${e.cashback ? '+'+fmt(e.cashback) : '—'}</td>
-      <td class="row-actions"><button class="edit" data-id="${e.id}" title="Изменить" aria-label="Изменить">✎</button><button class="del" data-id="${e.id}" title="Удалить" aria-label="Удалить">✕</button></td>
+      <td class="row-actions"><button class="edit" data-id="${escapeAttr(e.id)}" title="Изменить" aria-label="Изменить">✎</button><button class="del" data-id="${escapeAttr(e.id)}" title="Удалить" aria-label="Удалить">✕</button></td>
     </tr>`);
   });
   tbody.innerHTML = rows.join('');
@@ -1504,40 +1871,59 @@ function showUndo(entry, idx){
 // ===== Редактирование операции из истории =====
 let editingId = null, editType = 'expense';
 
+const DESCRIPTION_PLACEHOLDERS = {expense:'Что куплено', income:'Зарплата, фриланс…'};
+
 function syncEditTypeUI(){
   const inc = editType === 'income';
   $('editTypeToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.etype === editType));
   $('eCashbackField').style.display = inc ? 'none' : 'block';
-  $('eCategoryField').style.display = inc ? 'none' : 'block';
-  $('eCatChipsWrap').style.display = inc ? 'none' : 'block';
   $('ePersonLabel').textContent = inc ? 'От кого' : 'На кого';
   $('eBankLabel').textContent = inc ? 'Куда пришло' : 'Банк';
   $('eDescLabel').textContent = inc ? 'Источник' : 'Описание';
+  $('e-desc').placeholder = DESCRIPTION_PLACEHOLDERS[editType];
+}
+function canEditPeople(){
+  const category = $('e-category').value;
+  return !isWorkCat(editType, category) ||
+    (editCatOrig.hasPeople && editCatOrig.type === editType && (editCatOrig.cat || '') === category);
+}
+function syncEditWork(){
+  $('ePersonField').style.display = canEditPeople() ? '' : 'none';
 }
 function syncEditCatChips(){
   const v = $('e-category').value;
   $('eCatChips').querySelectorAll('.cat-chip').forEach(c=>c.classList.toggle('active', c.dataset.cat === v));
+  syncEditWork();
+  syncAutoCashback('e');
 }
 function syncEditBankChips(){
   const v = $('e-bank').value;
   $('eBankChips').querySelectorAll('.bank-chip').forEach(c=>c.classList.toggle('active', c.dataset.bank === v));
+  syncAutoCashback('e');
 }
-function buildEditCategory(current){
+let editCatOrig = {type:'expense', cat:''};
+function buildEditCategory(current){   // current: строка | undefined (взять значение по умолчанию)
   const sel = $('e-category');
-  const known = categoryNames();
+  const list = catListOf(editType);
+  const known = list.map(c=>c.name);
   let html = '';
   // Не теряем «особые» значения: пустую категорию и категорию, которой уже нет в списке.
-  if(current === '') html += '<option value="">— без категории —</option>';
-  else if(current && !known.includes(current)) html += '<option value="' + escapeAttr(current) + '">' + escapeHtml(current) + ' (нет в списке)</option>';
-  html += categoryList.map(c=>'<option value="' + escapeAttr(c.name) + '">' + escapeHtml(c.emoji + ' ' + c.name) + '</option>').join('');
+  if(current === '' || editType === 'income') html += '<option value="">— без категории —</option>';
+  if(current && !known.includes(current)) html += '<option value="' + escapeAttr(current) + '">' + escapeHtml(current) + ' (нет в списке)</option>';
+  html += list.map(c=>'<option value="' + escapeAttr(c.name) + '">' + escapeHtml(c.emoji + ' ' + c.name) + '</option>').join('');
   sel.innerHTML = html;
-  sel.value = (current !== undefined && current !== null) ? current : (known[0] || '');
+  sel.value = (current !== undefined && current !== null) ? current : (editType === 'income' ? '' : (known[0] || ''));
   if(sel.selectedIndex < 0) sel.selectedIndex = 0;
-  $('eCatChips').innerHTML = categoryList.map(c=>'<span class="cat-chip" data-cat="' + escapeAttr(c.name) + '" title="' + escapeAttr(c.name) + '">' + escapeHtml(c.emoji) + '</span>').join('');
+  $('eCatChips').innerHTML = list.map(c=>'<span class="cat-chip" data-cat="' + escapeAttr(c.name) + '" title="' + escapeAttr(c.name) + '">' + escapeHtml(c.emoji) + '</span>').join('');
   syncEditCatChips();
 }
 function buildEditBankChips(){
-  $('eBankChips').innerHTML = lastBankChipList.map(b=>'<span class="bank-chip" data-bank="' + escapeAttr(b) + '">' + escapeHtml(bankLabels[b] || b) + '</span>').join('');
+  const cur = $('e-bank').value;
+  const names = (bankList || []).map(b=>b.name);
+  let html = '<span class="bank-chip" data-bank="">— без банка</span>';
+  html += (bankList || []).map(b=>'<span class="bank-chip" data-bank="' + escapeAttr(b.name) + '">' + escapeHtml(b.label || b.name) + '</span>').join('');
+  if(cur && !names.includes(cur)) html += '<span class="bank-chip" data-bank="' + escapeAttr(cur) + '">' + escapeHtml(cur) + ' (нет в списке)</span>';
+  $('eBankChips').innerHTML = html;
   syncEditBankChips();
 }
 
@@ -1549,9 +1935,12 @@ function openEdit(id){
   $('e-desc').value = e.desc || '';
   $('e-amount').value = String(e.amount).replace('.', ',');
   $('e-bank').value = e.bank || '';
-  $('e-cashback').value = e.cashback ? String(e.cashback).replace('.', ',') : '';
-  buildEditCategory(e.type === 'expense' ? (e.category || '') : undefined);
-  buildEditPerson(e.person || '');
+  cashbackManual.e = e.type === 'expense';
+  $('e-cashback').value = cashbackManual.e ? String(e.cashback ?? 0).replace('.', ',') : '';
+  editCatOrig = {type: e.type, cat: e.type === 'expense' ? (e.category || '') : (e.category || undefined),
+    hasPeople: !!(e.person || e.personShares)};
+  buildEditCategory(e.type === 'expense' ? (e.category || '') : (e.category || ''));
+  loadPeopleEditor(e);
   buildEditBankChips();
   syncEditTypeUI();
   $('eHint').textContent = '';
@@ -1573,21 +1962,24 @@ async function saveEdit(){
   const amount = parseNum($('e-amount').value);
   const bank = $('e-bank').value.trim();
   const isExpense = editType === 'expense';
+  if(isExpense) resetCashbackModeIfEmpty('e');
   const cbRaw = $('e-cashback').value.trim();
   const cashback = isExpense ? (cbRaw ? parseNum(cbRaw) : 0) : undefined;
-  const category = isExpense ? $('e-category').value : undefined;
+  const category = $('e-category').value;
 
   if(!date || !desc) return hint('Заполни дату и описание');
-  if(isNaN(amount) || amount <= 0) return hint('Проверь сумму (число больше нуля)');
-  if(isExpense && isNaN(cashback)) return hint('Проверь кешбек — это должно быть число');
+  if(!Number.isFinite(amount) || amount <= 0) return hint('Проверь сумму (число больше нуля)');
+  if(isExpense && !Number.isFinite(cashback)) return hint('Проверь кешбек — это должно быть число');
   // пустая категория допустима только у записи, у которой она и так была пустой
   if(isExpense && !category && !(e.type === 'expense' && !e.category)) return hint('Выбери категорию');
+  const assigned = canEditPeople() ? peopleAssignment(editPeopleEditor, amount) : {};
+  if(assigned.error) return hint(assigned.error);
 
   const before = JSON.parse(JSON.stringify(e));
   e.type = editType; e.date = date; e.desc = desc; e.amount = amount; e.bank = bank;
   if(isExpense){ e.cashback = cashback; e.category = category; }
-  else { delete e.cashback; delete e.category; }
-  if(ePerson) e.person = ePerson; else delete e.person;
+  else { delete e.cashback; if(category) e.category = category; else delete e.category; }
+  setPeopleAssignment(e, assigned);
 
   closeEdit();
   if(JSON.stringify(before) === JSON.stringify(e)) return; // ничего не менялось
@@ -1615,6 +2007,8 @@ $('editTypeToggle').addEventListener('click', ev=>{
   const b = ev.target.closest('button[data-etype]');
   if(!b) return;
   editType = b.dataset.etype;
+  const orig = editCatOrig.type === editType ? editCatOrig.cat : undefined;
+  buildEditCategory(orig);
   syncEditTypeUI();
 });
 $('eCatChips').addEventListener('click', ev=>{
@@ -1630,7 +2024,6 @@ $('eBankChips').addEventListener('click', ev=>{
   $('e-bank').value = c.dataset.bank;
   syncEditBankChips();
 });
-$('e-bank').addEventListener('input', syncEditBankChips);
 
 function escapeHtml(str){
   const d = document.createElement('div');
@@ -1643,41 +2036,42 @@ function escapeAttr(str){
 
 function updateFormForType(){
   const isIncome = currentType === 'income';
-  $('cashbackField').style.display = isIncome ? 'none' : 'block';
-  $('categoryField').style.display = isIncome ? 'none' : 'block';
+  $('cashbackField').hidden = isIncome;
   $('bankLabel').textContent = isIncome ? 'Куда пришло' : 'Банк';
   $('descLabel').textContent = isIncome ? 'Источник' : 'Описание';
-  $('f-desc').placeholder = isIncome ? 'Зарплата, фриланс...' : 'Что купил';
+  $('f-desc').placeholder = DESCRIPTION_PLACEHOLDERS[currentType];
   if(isIncome){
+    cashbackManual.f = false;
     $('f-cashback').value = '';
-  }else if($('f-category').selectedIndex < 0){
-    $('f-category').selectedIndex = 0; // иначе после «Доход → Расход» категория оставалась пустой
+    showCashbackStatus('f', '');
   }
+  if($('f-category').selectedIndex < 0) $('f-category').selectedIndex = 0; // иначе после «Доход → Расход» категория оставалась пустой
   if(typeof syncCategoryChipActive === 'function') syncCategoryChipActive();
-  // «На кого» (расход) / «От кого» (доход): блок переезжает под нужное поле, чтобы не занимать лишнее место
-  const pw = $('personWrap'), host = isIncome ? $('amountField') : $('cashbackField');
-  if(pw && host && pw.parentNode !== host) host.appendChild(pw);
   $('personLabel').textContent = isIncome ? 'От кого' : 'На кого';
 }
 
 document.querySelectorAll('.type-toggle button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
+    if(currentType === btn.dataset.type) return;
     document.querySelectorAll('.type-toggle button').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
     currentType = btn.dataset.type;
+    updateCategorySelect();
+    updateCategoryChips();
+    $('f-category').selectedIndex = 0;
     updateFormForType();
-    currentPerson = (currentType === 'income') ? '' : selfPerson().name; // расход — по умолчанию «на себя», доход — без отметки
-    syncPersonChips();
+    resetNewPeople();
   });
 });
 
+runMigrations();
 loadCategoryList();
-loadBankLabels();
+loadIncomeCategories();
+loadBanks();
 loadCurrency();
 applyCurrencyLabels();
 loadPeople();
-currentPerson = selfPerson().name;
-updatePersonChips();
+resetNewPeople();
 updateCategorySelect();
 updateFormForType();
 updateCategoryChips();
@@ -1698,24 +2092,30 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   const amount = parseNum($('f-amount').value);
   const bank = $('f-bank').value.trim();
   const isExpense = currentType === 'expense';
+  if(isExpense) resetCashbackModeIfEmpty('f');
   const cbRaw = $('f-cashback').value.trim();
   const cashback = isExpense ? (cbRaw ? parseNum(cbRaw) : 0) : undefined;
-  const category = isExpense ? $('f-category').value : undefined;
+  const category = $('f-category').value;
 
   if(!date || !desc){
     $('formHint').textContent = 'Заполни дату и описание';
     return;
   }
-  if(isNaN(amount) || amount <= 0){
+  if(!Number.isFinite(amount) || amount <= 0){
     $('formHint').textContent = 'Проверь сумму (число больше нуля)';
     return;
   }
-  if(isExpense && isNaN(cashback)){
+  if(isExpense && !Number.isFinite(cashback)){
     $('formHint').textContent = 'Проверь кешбек — это должно быть число';
     return;
   }
-  if(isExpense && !category){
+  if(!category){
     $('formHint').textContent = 'Выбери категорию';
+    return;
+  }
+  const assigned = isWorkCat(currentType, category) ? {} : peopleAssignment(newPeopleEditor, amount);
+  if(assigned.error){
+    $('formHint').textContent = assigned.error;
     return;
   }
 
@@ -1724,24 +2124,22 @@ $('entryForm').addEventListener('submit', async (ev)=>{
     type: currentType,
     date, desc, amount, bank
   };
-  if(isExpense){
-    entry.cashback = cashback;
-    entry.category = category;
-  }
-  if(currentPerson) entry.person = currentPerson; // у расхода — «на кого», у дохода — «от кого»
+  entry.category = category;
+  if(isExpense) entry.cashback = cashback;
+  setPeopleAssignment(entry, assigned);
   entries.push(entry);
 
   await saveEntries();
   render();
 
+  cashbackManual.f = false;
   $('entryForm').reset();
   $('f-date').value = date;
   $('f-bank').value = bank;
   $('f-bank').dispatchEvent(new Event('input'));
   $('f-category').selectedIndex = 0;
   syncCategoryChipActive();
-  currentPerson = (currentType === 'income') ? '' : selfPerson().name; // расход — по умолчанию «на себя», доход — без отметки
-  syncPersonChips();
+  resetNewPeople();
   $('formHint').textContent = 'Добавлено ✓';
   setTimeout(()=>{ $('formHint').textContent=''; }, 1500);
 });
@@ -1751,6 +2149,7 @@ $('prevMonth').addEventListener('click', ()=>{
   if(viewMonth < 0){ viewMonth = 11; viewYear--; }
   render();
   $('f-date').value = defaultDateForView();
+  syncAutoCashback('f');
 });
 
 $('nextMonth').addEventListener('click', ()=>{
@@ -1758,6 +2157,7 @@ $('nextMonth').addEventListener('click', ()=>{
   if(viewMonth > 11){ viewMonth = 0; viewYear++; }
   render();
   $('f-date').value = defaultDateForView();
+  syncAutoCashback('f');
 });
 
 // default date to today (or 1st of viewed month if browsing a different month)
@@ -1766,12 +2166,15 @@ $('f-date').value = defaultDateForView();
 function makeBackupObject(){
   return {
     app: 'Finance Tracker',
-    backupVersion: 2,
+    backupVersion: 5,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     entries,
     cashbackPlans,
     categories: categoryList,
-    bankLabels,
+    incomeCategories: incomeCategoryList,
+    banks: bankList || [],
+    bankLabels: labelsFromBanks(bankList || []),   // для старых версий приложения
     currency,
     people: peopleList
   };
@@ -1787,28 +2190,69 @@ function parseBackup(raw){
 // Единый путь восстановления (и из файла, и из текста): проверка → подтверждение → применение → обновление экрана.
 async function applyBackup(raw){
   const data = parseBackup(raw);
+  if(data.entries.some(e => e && Object.prototype.hasOwnProperty.call(e, 'personShares') &&
+    !normalizePersonShares(e.personShares, typeof e.amount === 'string' ? parseNum(e.amount) : e.amount))){
+    throw new Error('В бэкапе есть операция с повреждёнными долями участников');
+  }
   const clean = sanitizeEntries(data.entries);
   let when = '';
   if(data.exportedAt){ const dt = new Date(data.exportedAt); if(!isNaN(dt)) when = ' от ' + dt.toLocaleDateString('ru-RU'); }
   const msg = 'Заменить текущие данные (' + entries.length + ' операций) бэкапом' + when + ' (' + clean.entries.length + ' операций)?'
     + (clean.dropped ? '\nБудет пропущено повреждённых записей: ' + clean.dropped + '.' : '');
   if(!confirm(msg)) return null;
-  entries = clean.entries;
-  if(data.cashbackPlans && typeof data.cashbackPlans === 'object' && !Array.isArray(data.cashbackPlans)) cashbackPlans = data.cashbackPlans;
-  if(Array.isArray(data.categories) && data.categories.length){
-    categoryList = data.categories
-      .filter(c => c && typeof c.name === 'string' && c.name)
-      .map(c => ({name:c.name, emoji: (typeof c.emoji === 'string' && c.emoji) ? c.emoji : '🏷️'}));
+  const isNew = Number(data.schemaVersion) >= 3 || Number(data.backupVersion) >= 3;
+  const st = {
+    entries: clean.entries,
+    cashbackPlans: plainObj(data.cashbackPlans) ? data.cashbackPlans : cashbackPlans,
+    categories: normalizeCats(data.categories) || categoryList,
+    incomeCategories: normalizeCats(data.incomeCategories) || incomeCategoryList,
+    people: normalizePeople(data.people) || peopleList,
+    bankList: normalizeBanks(data.banks),
+    bankLabels: data.bankLabels
+  };
+  const out = isNew
+    ? {...st, bankList:st.bankList || banksFromHistory(st.entries, st.cashbackPlans, st.bankLabels)}
+    : migrateToV3(st).state;
+  const cur = normalizeCurrency(data.currency) || currency;
+  const writes = [
+    [PRERESTORE_KEY, JSON.stringify(makeBackupObject())],
+    [STORAGE_KEY, JSON.stringify(out.entries)],
+    [CASHBACK_PLAN_KEY, JSON.stringify(out.cashbackPlans)],
+    [CATEGORY_LIST_KEY, JSON.stringify(out.categories)],
+    [INCOME_CATEGORY_LIST_KEY, JSON.stringify(out.incomeCategories)],
+    [BANK_LIST_KEY, JSON.stringify(out.bankList)],
+    [BANK_LABELS_KEY, JSON.stringify(labelsFromBanks(out.bankList))],
+    [PEOPLE_KEY, JSON.stringify(out.people)],
+    [CURRENCY_KEY, JSON.stringify(cur)],
+    [SCHEMA_KEY, String(SCHEMA_VERSION)]
+  ];
+  const written = [];
+  try{
+    for(const [key, value] of writes){
+      const previous = localStorage.getItem(key);
+      localStorage.setItem(key, value);
+      written.push([key, previous]);
+    }
+  }catch(e){
+    for(const [key, previous] of written.reverse()){
+      try{
+        if(previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+      }catch(_){}
+    }
+    throw new Error('Не удалось сохранить бэкап в браузере');
   }
-  if(data.bankLabels && typeof data.bankLabels === 'object' && !Array.isArray(data.bankLabels)) bankLabels = data.bankLabels;
-  const cur = normalizeCurrency(data.currency);
-  if(cur){ currency = cur; saveCurrency(); applyCurrencyLabels(); }
-  const ppl = normalizePeople(data.people);
-  if(ppl){ peopleList = ppl; savePeople(); }
-  await saveEntries(); saveCashbackPlans(); saveCategoryList(); saveBankLabels();
-  if(data.exportedAt){ const bd = new Date(data.exportedAt); const cur = getLastBackup(); if(!isNaN(bd) && (!cur || bd > cur)) setLastBackup(bd); }
+  entries = out.entries;
+  cashbackPlans = out.cashbackPlans;
+  categoryList = out.categories;
+  incomeCategoryList = out.incomeCategories;
+  bankList = out.bankList;
+  peopleList = out.people;
+  currency = cur;
+  applyCurrencyLabels();
+  if(data.exportedAt){ const bd = new Date(data.exportedAt); const lb = getLastBackup(); if(!isNaN(bd) && (!lb || bd > lb)) setLastBackup(bd); }
   refreshCategoryUI(); // раньше после восстановления форма оставалась со старым списком категорий
-  refreshPeopleUI();
+  resetNewPeople();
   render();
   return clean;
 }
@@ -1829,13 +2273,11 @@ $('loadBackupBtn').addEventListener('click', async ()=>{
   try{
     const r = await applyBackup(raw);
     if(r) $('backupHint').textContent = 'Восстановлено ✓ (' + entries.length + ' операций)';
-  }catch(e){ $('backupHint').textContent = 'Ошибка разбора: ' + e.message; }
+  }catch(e){ $('backupHint').textContent = 'Не получилось восстановить бэкап: ' + e.message; }
 });
 
 $('downloadBtn').textContent = '💾 Save backup';
-$('downloadBtn').addEventListener('click', async ()=>{
-  const json = JSON.stringify(makeBackupObject(), null, 2);
-  const filename = `finance-tracker-${ymd(new Date())}.json`;
+async function saveBackupFile(json, filename, onSaved){
   const blob = new Blob([json], {type:'application/json;charset=utf-8'});
   // iOS share sheet is more reliable than the download attribute in embedded/local-file viewers.
   try{
@@ -1843,7 +2285,7 @@ $('downloadBtn').addEventListener('click', async ()=>{
       const file = new File([blob], filename, {type:'application/json'});
       if(!navigator.canShare || navigator.canShare({files:[file]})){
         await navigator.share({files:[file], title:'Бэкап Finance Tracker'});
-        setLastBackup(new Date()); // сюда попадаем только если пользователь не отменил
+        if(onSaved) onSaved(); // сюда попадаем только если пользователь не отменил
         return;
       }
     }
@@ -1855,13 +2297,17 @@ $('downloadBtn').addEventListener('click', async ()=>{
     const link = document.createElement('a');
     link.href = url; link.download = filename; link.textContent = '💾 Нажми здесь, чтобы сохранить JSON';
     link.style.cssText = 'display:inline-block;background:var(--amber);color:#1a1206;border-radius:6px;padding:9px 16px;font-size:.85rem;font-weight:600;text-decoration:none;';
-    link.addEventListener('click', ()=>setLastBackup(new Date()));
+    link.addEventListener('click', ()=>{ if(onSaved) onSaved(); });
     wrap.appendChild(link);
     const note = document.createElement('div');
     note.textContent = 'Если загрузка не сработает, открой эту страницу в Safari или используй меню «Поделиться» в приложении.';
     note.style.cssText = 'font-size:.72rem;color:var(--muted);margin-top:6px;';
     wrap.appendChild(note); wrap.style.display = 'block';
+    try{ wrap.scrollIntoView({block:'center'}); }catch(_){}
   }catch(e){ alert('Не удалось создать файл бэкапа. Попробуй открыть HTML в Safari.'); }
+}
+$('downloadBtn').addEventListener('click', ()=>{
+  saveBackupFile(JSON.stringify(makeBackupObject(), null, 2), `finance-tracker-${ymd(new Date())}.json`, ()=>setLastBackup(new Date()));
 });
 
 $('fileInput').addEventListener('change', async (ev)=>{
@@ -1887,154 +2333,270 @@ function bindCollapse(buttonId, contentId, onOpen){
   });
 }
 bindCollapse('cashbackGroupToggle','cashbackGroupContent');
+bindCollapse('cashbackHelpToggle','cashbackHelp');
 // при раскрытии «Финансов» график сам прокручивается к выбранному дню (пока блок скрыт, у него нулевая ширина)
 bindCollapse('financeGroupToggle','financeGroupContent', ()=>requestAnimationFrame(scrollDynamicsToSelected));
 
 $('bankChips').addEventListener('click', (ev)=>{
-  if(ev.target.closest('#editBankLabelsChip')){
-    const editor = $('bankLabelsEditor');
-    const show = editor.style.display === 'none' || !editor.style.display;
-    if(show) renderBankLabelsEditor();
-    editor.style.display = show ? 'flex' : 'none';
-    return;
-  }
-  const chip = ev.target.closest('.bank-chip');
+  if(ev.target.closest('#editBanksChip')){ openMgr('banks'); return; }
+  const chip = ev.target.closest('.bank-chip[data-bank]');
   if(!chip) return;
-  $('f-bank').value = chip.dataset.bank;
-  $('bankChips').querySelectorAll('.bank-chip').forEach(c=>c.classList.remove('active'));
-  chip.classList.add('active');
+  $('f-bank').value = ($('f-bank').value === chip.dataset.bank) ? '' : chip.dataset.bank; // повторное нажатие снимает выбор
+  syncBankChipActive();
 });
+$('f-bank').addEventListener('input', syncBankChipActive);
 
-$('bankLabelsEditor').addEventListener('input', (ev)=>{
-  const input = ev.target.closest('input[data-bank-label-for]');
-  if(!input) return;
-  const bank = input.dataset.bankLabelFor;
-  const val = input.value.trim();
-  if(val){
-    bankLabels[bank] = val;
-  }else{
-    delete bankLabels[bank];
-  }
-  saveBankLabels();
-  updateBankChips(); // refreshes chip text only — editor inputs stay untouched so focus isn't lost
-  $('bankLabelsEditor').style.display = 'flex';
-});
-
-$('f-bank').addEventListener('input', ()=>{
-  $('bankChips').querySelectorAll('.bank-chip').forEach(c=>{
-    c.classList.toggle('active', c.dataset.bank === $('f-bank').value);
-  });
-});
-
-function renderCategoryManageList(){
-  $('categoryManageList').innerHTML = categoryList.map((c,i)=>`
-    <div style="display:flex;align-items:center;gap:6px;" data-cat-row="${escapeAttr(c.name)}">
-      <input type="text" data-cat-field="emoji" data-idx="${i}" value="${escapeAttr(c.emoji)}" style="width:38px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 2px;font-size:0.95rem;">
-      <input type="text" data-cat-field="name" data-idx="${i}" value="${escapeAttr(c.name)}" style="flex:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 8px;font-size:0.8rem;">
-      <button type="button" data-del-cat="${i}" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.95rem;padding:2px 6px;">✕</button>
-    </div>
-  `).join('');
-}
-
-function renameCategoryEverywhere(oldName, newName){
+function renameCategoryEverywhere(oldName, newName, type, merge){
   if(oldName === newName) return;
-  entries.forEach(e=>{ if(e.category === oldName) e.category = newName; });
+  entries.forEach(e=>{ if(e.type === type && e.category === oldName) e.category = newName; });
+  saveEntries();
+  if(type === 'expense'){
+    Object.values(cashbackPlans).flat().forEach(b=>{
+      if(b.rates && Object.prototype.hasOwnProperty.call(b.rates, oldName)){
+        if(!(merge && Object.prototype.hasOwnProperty.call(b.rates, newName))) b.rates[newName] = b.rates[oldName];   // при слиянии у оставшейся категории ставка своя
+        delete b.rates[oldName];
+      }
+    });
+    saveCashbackPlans();
+  }
+}
+function renameBankEverywhere(oldName, newName){
+  if(oldName === newName) return;
+  entries.forEach(e=>{ if(e.bank === oldName) e.bank = newName; });
   saveEntries();
   Object.values(cashbackPlans).flat().forEach(b=>{
-    if(b.rates && Object.prototype.hasOwnProperty.call(b.rates, oldName)){
-      b.rates[newName] = b.rates[oldName];
-      delete b.rates[oldName];
+    if(b && b.bank === oldName){
+      b.baseRule = cashbackRule(b, 'baseRule');
+      b.categoryRule = cashbackRule(b, 'categoryRule');
+      b.bank = newName;
     }
   });
   saveCashbackPlans();
+  if($('f-bank').value === oldName) $('f-bank').value = newName;
 }
 
 $('categoryChips').addEventListener('click', (ev)=>{
-  if(ev.target.closest('#addCatChip')){
-    const panel = $('categoryManagePanel');
-    const show = panel.style.display === 'none' || !panel.style.display;
-    if(show) renderCategoryManageList();
-    panel.style.display = show ? 'flex' : 'none';
-    if(show) $('newCatEmoji').focus();
-    return;
-  }
+  if(ev.target.closest('#addCatChip')){ openMgr(currentType === 'income' ? 'inccat' : 'expcat'); return; }
   const chip = ev.target.closest('.cat-chip');
   if(!chip) return;
   $('f-category').value = chip.dataset.cat;
   syncCategoryChipActive();
 });
-
 $('f-category').addEventListener('change', syncCategoryChipActive);
 
-// edit existing categories: emoji/name change (name change renames everywhere), delete
-$('categoryManageList').addEventListener('change', (ev)=>{
-  const input = ev.target.closest('input[data-cat-field]');
-  if(!input) return;
-  const idx = Number(input.dataset.idx);
-  const cat = categoryList[idx];
-  if(!cat) return;
-  if(input.dataset.catField === 'emoji'){
-    cat.emoji = firstGrapheme(input.value) || '🏷️';
-    input.value = cat.emoji;
-  }else if(input.dataset.catField === 'name'){
-    const newName = input.value.trim();
-    if(!newName){ input.value = cat.name; return; }
-    if(newName !== cat.name && categoryNames().includes(newName)){
-      alert('Такая категория уже есть');
-      input.value = cat.name;
-      return;
+// ===== Единое окно ✏️: категории, люди, банки (порядок ▲▼, переименование, удаление) =====
+const MGR = {
+  expcat: {title:'Категории расходов', emoji:true, work:true, addLabel:'Добавить категорию', ph:'Например: Кафе',
+    lead:'Тяни за ≡ — так меняется порядок кнопок в форме. 💼 — рабочая категория: такие траты не входят в «на себя / не на себя» и показываются отдельным блоком «Работа». Если переименуешь категорию, старые записи и условия кешбека обновятся сами.'},
+  inccat: {title:'Категории доходов', emoji:true, work:true, addLabel:'Добавить категорию', ph:'Например: Подработка',
+    lead:'Тяни за ≡ — так меняется порядок кнопок в форме. 💼 — рабочая категория: такие доходы не входят в «от себя / от других» и показываются в блоке «Работа». Если переименуешь категорию, старые записи обновятся сами.'},
+  people: {title:'Люди', emoji:true, self:true, addLabel:'Добавить человека', ph:'Например, Саша',
+    lead:'Люди, на которых ты тратишь и от которых получаешь деньги. Тяни за ≡, чтобы поменять порядок. Строка с пометкой «ты» — это ты, её нельзя удалить. Если переименуешь человека, старые записи обновятся сами.'},
+  banks: {title:'Банки', label:true, addLabel:'Добавить банк', ph:'Например: Сбербанк',
+    lead:'Банки — это кнопки в форме и в кешбеке. Тяни за ≡, чтобы поменять порядок. Справа можно задать короткую подпись для кнопки (например, «Сбер»). Удаление убирает только кнопку, операции не меняются. Если переименовать банк в уже существующий, они объединятся.'}
+};
+let mgrKind = null;
+
+function mgrArr(){
+  return mgrKind === 'expcat' ? categoryList : mgrKind === 'inccat' ? incomeCategoryList : mgrKind === 'people' ? peopleList : (bankList || (bankList = []));
+}
+function mgrSave(){
+  if(mgrKind === 'expcat') saveCategoryList();
+  else if(mgrKind === 'inccat') saveIncomeCategories();
+  else if(mgrKind === 'people') savePeople();
+  else saveBanks();
+}
+function mgrRefresh(){
+  if(mgrKind === 'expcat' || mgrKind === 'inccat') refreshCategoryUI();
+  else if(mgrKind === 'people') refreshPeopleUI();
+  render();            // обновляет и кнопки банков, и кешбек, и аналитику
+  renderMgr();
+}
+function mgrHint(t){ $('mgrHint').textContent = t || ''; }
+
+function renderMgr(){
+  const cfg = MGR[mgrKind]; if(!cfg) return;
+  const arr = mgrArr();
+  $('mgrList').innerHTML = arr.map((it, i) =>
+    '<div class="mgr-row" data-i="' + i + '">'
+    + '<button type="button" class="mgr-handle" aria-label="Перетащить, чтобы поменять порядок" title="Потяни, чтобы поменять порядок">≡</button>'
+    + (cfg.emoji ? '<input type="text" data-f="emoji" value="' + escapeAttr(it.emoji) + '" aria-label="Значок">' : '')
+    + '<input type="text" data-f="name" value="' + escapeAttr(it.name) + '" maxlength="40" aria-label="Название">'
+    + (cfg.label ? '<input type="text" data-f="label" value="' + escapeAttr(it.label || '') + '" maxlength="12" placeholder="Подпись" aria-label="Подпись на кнопке">' : '')
+    + (cfg.work ? '<button type="button" class="mgr-btn work' + (it.work ? ' on' : '') + '" data-act="work" aria-pressed="' + (it.work ? 'true' : 'false') + '" title="Рабочая категория" aria-label="Рабочая категория">💼</button>' : '')
+    + ((cfg.self && it.self) ? '<span class="pm-self">ты</span>' : '<button type="button" class="mgr-btn del" data-act="del" aria-label="Удалить">✕</button>')
+    + '</div>').join('') || '<div class="cat-empty">Список пуст — добавь первую строку ниже.</div>';
+}
+
+function openMgr(kind){
+  if(!MGR[kind]) return;
+  mgrKind = kind;
+  const cfg = MGR[kind];
+  $('mgrTitle').textContent = cfg.title;
+  $('mgrLead').textContent = cfg.lead;
+  $('mgrAddLabel').textContent = cfg.addLabel;
+  $('mgrNewEmoji').style.display = cfg.emoji ? '' : 'none';
+  $('mgrNewEmoji').value = ''; $('mgrNewName').value = ''; $('mgrNewName').placeholder = cfg.ph;
+  $('mgrNewName').style.borderColor = '';
+  mgrHint('');
+  renderMgr();
+  $('mgrModal').hidden = false;
+  $('mgrModal').querySelector('.modal-body').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function closeMgr(){
+  $('mgrModal').hidden = true; mgrKind = null;
+  document.body.style.overflow = '';
+}
+$('mgrClose').addEventListener('click', closeMgr);
+$('mgrBackdrop').addEventListener('click', closeMgr);
+document.addEventListener('keydown', ev=>{ if(ev.key === 'Escape' && !$('mgrModal').hidden) closeMgr(); });
+
+$('mgrList').addEventListener('click', ev=>{
+  const btn = ev.target.closest('button[data-act]'); if(!btn || btn.disabled) return;
+  const row = btn.closest('.mgr-row'); if(!row) return;
+  const i = Number(row.dataset.i), arr = mgrArr(), it = arr[i];
+  if(!it) return;
+  mgrHint('');
+  const act = btn.dataset.act;
+  if(act === 'work'){
+    if(it.work) delete it.work; else it.work = true;
+  }else if(act === 'del'){
+    if((mgrKind === 'expcat' || mgrKind === 'inccat') && arr.length <= 1){ mgrHint('Нельзя удалить последнюю категорию'); return; }
+    if(mgrKind === 'people' && it.self) return;
+    arr.splice(i, 1);
+  }
+  mgrSave(); mgrRefresh();
+});
+
+$('mgrList').addEventListener('change', ev=>{
+  const inp = ev.target.closest('input[data-f]'); if(!inp) return;
+  const row = inp.closest('.mgr-row'); if(!row) return;
+  const i = Number(row.dataset.i), arr = mgrArr(), it = arr[i];
+  if(!it) return;
+  mgrHint('');
+  const f = inp.dataset.f;
+  if(f === 'emoji'){
+    it.emoji = firstGrapheme(inp.value) || (mgrKind === 'people' ? '🙂' : '🏷️'); inp.value = it.emoji;
+  }else if(f === 'label'){
+    const v = inp.value.trim().slice(0, 12);
+    if(v) it.label = v; else delete it.label;
+    inp.value = v;
+  }else if(f === 'name'){
+    let nn = inp.value.trim();
+    if(mgrKind === 'people') nn = nn.slice(0, 30);
+    if(!nn){ inp.value = it.name; return; }
+    if(nn === it.name){ inp.value = nn; return; }
+    const dup = arr.findIndex((x, j) => j !== i && x.name === nn);
+    if(dup >= 0 && !(mgrKind === 'people' && it.self)){
+      const what = mgrKind === 'banks' ? 'Банк' : mgrKind === 'people' ? 'Человек' : 'Категория';
+      if(!confirm(what + ' «' + nn + '» уже есть. Объединить? Все записи «' + it.name + '» станут «' + nn + '».')){ inp.value = it.name; return; }
+      const old = it.name;
+      if(mgrKind === 'banks'){ renameBankEverywhere(old, nn); if(!arr[dup].label && it.label) arr[dup].label = it.label; }
+      else if(mgrKind === 'people') renamePersonEverywhere(old, nn);
+      else{
+        const type = mgrKind === 'expcat' ? 'expense' : 'income';
+        renameCategoryEverywhere(old, nn, type, true);
+      }
+      arr.splice(i, 1);
+    }else if(dup >= 0){
+      mgrHint('Такой человек уже есть');   // себя нельзя слить с другим человеком
+      inp.value = it.name; return;
+    }else{
+      const old = it.name; it.name = nn;
+      if(mgrKind === 'expcat') renameCategoryEverywhere(old, nn, 'expense');
+      else if(mgrKind === 'inccat') renameCategoryEverywhere(old, nn, 'income');
+      else if(mgrKind === 'people') renamePersonEverywhere(old, nn);
+      else renameBankEverywhere(old, nn);
     }
-    const oldName = cat.name;
-    cat.name = newName;
-    renameCategoryEverywhere(oldName, newName);
-    render(); // refresh table/breakdown/summary to show the renamed category immediately
   }
-  saveCategoryList();
-  updateCategorySelect();
-  updateCategoryChips();
-  syncCategoryChipActive();
+  mgrSave(); mgrRefresh();
 });
 
-$('categoryManageList').addEventListener('click', (ev)=>{
-  const btn = ev.target.closest('button[data-del-cat]');
-  if(!btn) return;
-  if(categoryList.length <= 1){
-    alert('Нельзя удалить последнюю категорию');
-    return;
+function mgrAdd(){
+  const cfg = MGR[mgrKind]; if(!cfg) return;
+  let name = $('mgrNewName').value.trim();
+  if(mgrKind === 'people') name = name.slice(0, 30);
+  const arr = mgrArr();
+  if(!name || arr.some(x => x.name === name)){ $('mgrNewName').style.borderColor = 'var(--red)'; return; }
+  const item = {name};
+  if(cfg.emoji) item.emoji = firstGrapheme($('mgrNewEmoji').value) || (mgrKind === 'people' ? '🙂' : '🏷️');
+  arr.push(item);
+  $('mgrNewEmoji').value = ''; $('mgrNewName').value = ''; $('mgrNewName').style.borderColor = '';
+  mgrHint('');
+  mgrSave(); mgrRefresh();
+  if(mgrKind === 'expcat' || mgrKind === 'inccat'){
+    if((mgrKind === 'expcat') === (currentType === 'expense')){ $('f-category').value = name; syncCategoryChipActive(); }
   }
-  const idx = Number(btn.dataset.delCat);
-  categoryList.splice(idx, 1);
-  saveCategoryList();
-  updateCategorySelect();
-  updateCategoryChips();
-  renderCategoryManageList();
-  syncCategoryChipActive();
-});
+  const body = $('mgrModal').querySelector('.modal-body'); body.scrollTop = body.scrollHeight;
+}
+$('mgrAddBtn').addEventListener('click', mgrAdd);
+$('mgrNewName').addEventListener('keydown', ev=>{ if(ev.key === 'Enter'){ ev.preventDefault(); mgrAdd(); } });
 
-$('confirmAddCatBtn').addEventListener('click', ()=>{
-  const emoji = firstGrapheme($('newCatEmoji').value) || '🏷️';
-  const name = $('newCatName').value.trim();
-  if(!name){
-    $('newCatName').style.borderColor = 'var(--red)';
-    return;
-  }
-  if(categoryNames().includes(name)){
-    $('f-category').value = name;
-    syncCategoryChipActive();
-  }else{
-    categoryList.push({name, emoji});
-    saveCategoryList();
-    updateCategorySelect();
-    updateCategoryChips();
-    renderCategoryManageList();
-    $('f-category').value = name;
-    syncCategoryChipActive();
-  }
-  $('newCatEmoji').value = '';
-  $('newCatName').value = '';
-  $('newCatName').style.borderColor = '';
-});
 
+// ===== Перетаскивание за ручку ≡ (pointer events: работает и пальцем, и мышью) =====
+function mgrMove(from, to){
+  const arr = mgrArr();
+  if(from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return;
+  const it = arr.splice(from, 1)[0]; arr.splice(to, 0, it);
+  mgrSave(); mgrRefresh();
+}
+let mgrDrag = null;
+function mgrDragUpdate(){
+  const d = mgrDrag; if(!d) return;
+  const y = d.clientY - $('mgrList').getBoundingClientRect().top;   // координата внутри списка (учитывает прокрутку)
+  const dy = y - d.startY;
+  d.row.style.transform = 'translateY(' + dy + 'px)';
+  const c = d.rows[d.i].offsetTop + d.rows[d.i].offsetHeight / 2 + dy;
+  let target = 0;
+  d.rows.forEach((r, k) => { if(k !== d.i && r.offsetTop + r.offsetHeight / 2 < c) target++; });
+  d.target = target;
+  d.rows.forEach((r, k) => {
+    if(k === d.i) return;
+    const k0 = k - (k > d.i ? 1 : 0), ni = k0 + (k0 >= target ? 1 : 0);
+    r.style.transform = ni === k ? '' : 'translateY(' + ((ni - k) * d.step) + 'px)';
+  });
+}
+function mgrDragLoop(){
+  const d = mgrDrag; if(!d) return;
+  const body = $('mgrModal').querySelector('.modal-body'), r = body.getBoundingClientRect();
+  const moved = d.clientY - d.startClientY;   // автопрокрутка только если тянем к этому краю (а не просто начали у края)
+  if(d.clientY < r.top + 48 && moved < -6) body.scrollTop -= 10; else if(d.clientY > r.bottom - 48 && moved > 6) body.scrollTop += 10;
+  mgrDragUpdate();
+  d.raf = requestAnimationFrame(mgrDragLoop);
+}
+function mgrDragEnd(cancel){
+  const d = mgrDrag; if(!d) return;
+  mgrDrag = null; cancelAnimationFrame(d.raf);
+  try{ d.h.releasePointerCapture(d.id); }catch(e){}
+  d.rows.forEach(r => { r.style.transform = ''; r.classList.remove('dragging', 'shifting'); });
+  if(!cancel && d.target !== d.i) mgrMove(d.i, d.target);
+}
+$('mgrList').addEventListener('pointerdown', ev=>{
+  const h = ev.target.closest('.mgr-handle'); if(!h || mgrDrag) return;
+  if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+  const list = $('mgrList'), rows = Array.from(list.querySelectorAll('.mgr-row')), row = h.closest('.mgr-row'), i = rows.indexOf(row);
+  if(i < 0) return;
+  ev.preventDefault();
+  const step = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : row.offsetHeight;
+  mgrDrag = {i, rows, row, h, id: ev.pointerId, step, startY: ev.clientY - list.getBoundingClientRect().top, clientY: ev.clientY, startClientY: ev.clientY, target: i, raf: 0};
+  try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+  row.classList.add('dragging');
+  rows.forEach(r => { if(r !== row) r.classList.add('shifting'); });
+  mgrDragLoop();
+});
+$('mgrList').addEventListener('pointermove', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id){ mgrDrag.clientY = ev.clientY; mgrDragUpdate(); } });
+$('mgrList').addEventListener('pointerup', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id) mgrDragEnd(false); });
+$('mgrList').addEventListener('pointercancel', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id) mgrDragEnd(true); });
+// то же с клавиатуры: стрелки на ручке
+$('mgrList').addEventListener('keydown', ev=>{
+  const h = ev.target.closest('.mgr-handle'); if(!h || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return;
+  ev.preventDefault();
+  const rows = Array.from($('mgrList').querySelectorAll('.mgr-row')), i = rows.indexOf(h.closest('.mgr-row')), j = i + (ev.key === 'ArrowUp' ? -1 : 1);
+  if(j < 0 || j >= rows.length) return;
+  mgrMove(i, j);
+  const nh = $('mgrList').querySelectorAll('.mgr-handle')[j]; if(nh) nh.focus();
+});
 $('addBankPlanBtn').addEventListener('click', ()=>{
   const plan = currentPlanList();
   plan.push({
@@ -2065,26 +2627,38 @@ $('copyPrevPlanBtn').addEventListener('click', ()=>{
 });
 
 // delegated events for dynamically rendered bank cards
-$('cbBankCards').addEventListener('input', (ev)=>{
+function onPlanInput(ev){
   const t = ev.target;
   const bankId = t.dataset.bank;
   if(!bankId) return;
   const plan = currentPlanList();
   const b = plan.find(x=>x.id===bankId);
   if(!b) return;
-  if(t.dataset.role === 'bank-name'){
+  const role = t.dataset.role;
+  if(role === 'bank-name'){
     b.bank = t.value;
-    saveCashbackPlans();
-    renderCashbackSummary(plan); // live-update summary without rebuilding inputs (avoids losing focus)
-  }else if(t.dataset.role === 'bank-base'){
-    b.base = parseNum(t.value) || 0;
-    saveCashbackPlans();
-    renderCashbackSummary(plan);
-  }else if(t.dataset.role === 'bank-note'){
+  }else if(role === 'bank-base'){
+    const rate = parseNum(t.value);
+    b.base = Number.isFinite(rate) && rate >= 0 ? rate : '';
+  }else if(role === 'bank-note'){
     b.note = t.value.slice(0, 300);
-    saveCashbackPlans();
-    renderCashbackSummary(plan);
+  }else if((role === 'baseRule' || role === 'categoryRule') && Object.prototype.hasOwnProperty.call(CASHBACK_RULES, t.value)){
+    b[role] = t.value;
+  }else{
+    return;
   }
+  saveCashbackPlans();
+  if(role === 'bank-name') renderCashbackPlan();
+  else {
+    renderCashbackSummary(plan);
+    syncAutoCashback('f');
+  }
+}
+$('cbBankCards').addEventListener('input', ev => {
+  if(ev.target.dataset.role === 'bank-base' || ev.target.dataset.role === 'bank-note') onPlanInput(ev);
+});
+$('cbBankCards').addEventListener('change', ev => {
+  if(['bank-name', 'baseRule', 'categoryRule'].includes(ev.target.dataset.role)) onPlanInput(ev);
 });
 
 $('cbBankCards').addEventListener('click', (ev)=>{
@@ -2112,12 +2686,11 @@ $('cbBankCards').addEventListener('click', (ev)=>{
     const input = card.querySelector('input[data-role="cat-pct"]');
     const cat = select.value;
     const pct = parseNum(input.value);
-    if(!cat || isNaN(pct)){
+    if(!cat || !Number.isFinite(pct) || pct < 0){
       input.style.borderColor = 'var(--red)';
       return;
     }
-    if(!b.rates) b.rates = {};
-    b.rates[cat] = pct;
+    b.rates = {...b.rates, [cat]:pct};
     saveCashbackPlans();
     renderCashbackPlan();
   }
@@ -2149,6 +2722,22 @@ function mirrorDate(inputId, textId){
 }
 mirrorDate('f-date', 'f-date-text');
 mirrorDate('e-date', 'e-date-text');
+for(const prefix of ['f', 'e']){
+  const date = $(prefix + '-date');
+  date.addEventListener('click', () => {
+    if(!window.matchMedia('(pointer:fine)').matches || typeof date.showPicker !== 'function') return;
+    try{ date.showPicker(); }catch(e){} // при необходимости сработает штатный контрол браузера
+  });
+  date.addEventListener('change', () => syncAutoCashback(prefix));
+  date.addEventListener('input', () => syncAutoCashback(prefix));
+  $(prefix + '-amount').addEventListener('input', () => syncAutoCashback(prefix));
+  const field = $(prefix + '-cashback');
+  field.addEventListener('input', () => {
+    cashbackManual[prefix] = true;
+    syncAutoCashback(prefix);
+  });
+  field.addEventListener('blur', () => resetCashbackModeIfEmpty(prefix));
+}
 
 // ===== Окно «О приложении» =====
 function renderAuthor(){
@@ -2223,121 +2812,268 @@ function personColor(name){
   return i >= 0 ? PERSON_COLORS[i % PERSON_COLORS.length] : '#8b93a3';
 }
 
-// кнопки в форме новой записи
-function updatePersonChips(){
-  if(currentPerson && !peopleList.some(p => p.name === currentPerson)) currentPerson = (currentType === 'income') ? '' : selfPerson().name;
-  $('personChips').innerHTML = peopleList.map(p =>
-    '<span class="person-chip" data-person="' + escapeAttr(p.name) + '">' + escapeHtml(p.emoji + ' ' + p.name) + '</span>').join('')
-    + '<span class="person-chip" id="editPeopleChip" title="Настроить список">✏️</span>';
-  syncPersonChips();
+function entryPeopleLabel(entry, separator = ' · '){
+  if(entry.personShares){
+    return entry.personShares.map(share => personLabel(share.name) + ' — ' + fmt(share.cents / 100)).join(separator);
+  }
+  return personLabel(entry.person);
 }
-function syncPersonChips(){
-  $('personChips').querySelectorAll('.person-chip[data-person]').forEach(c => c.classList.toggle('active', c.dataset.person === currentPerson));
-}
-$('personChips').addEventListener('click', ev => {
-  if(ev.target.closest('#editPeopleChip')){ openPeople(); return; }
-  const c = ev.target.closest('.person-chip[data-person]');
-  if(!c) return;
-  currentPerson = (currentPerson === c.dataset.person) ? '' : c.dataset.person; // повторное нажатие снимает выбор
-  syncPersonChips();
-});
 
-// кнопки в окне редактирования записи
-function syncEditPerson(){
-  $('ePersonChips').querySelectorAll('.person-chip').forEach(c => c.classList.toggle('active', c.dataset.person === ePerson));
-}
-function buildEditPerson(current){ // current: undefined (доход) | '' (не указано) | имя
-  ePerson = (current === undefined) ? selfPerson().name : current;
-  const known = peopleList.map(p => p.name);
-  let html = '<span class="person-chip" data-person="">— не указано</span>';
-  html += peopleList.map(p => '<span class="person-chip" data-person="' + escapeAttr(p.name) + '">' + escapeHtml(p.emoji + ' ' + p.name) + '</span>').join('');
-  if(ePerson && !known.includes(ePerson)) html += '<span class="person-chip" data-person="' + escapeAttr(ePerson) + '">' + escapeHtml(ePerson) + ' (нет в списке)</span>';
-  $('ePersonChips').innerHTML = html;
-  syncEditPerson();
-}
-$('ePersonChips').addEventListener('click', ev => {
-  const c = ev.target.closest('.person-chip');
-  if(!c) return;
-  ePerson = c.dataset.person;
-  syncEditPerson();
-});
+// В Map хранятся только выбранные участники. Пустая строка означает автоматическую долю.
+function calculateShares(selected, amount){
+  if(!Number.isFinite(amount) || amount <= 0) return {error:'Введи общую сумму'};
+  const total = moneyCents(amount);
+  if(!Number.isSafeInteger(total)) return {error:'Укажи общую сумму с точностью до двух знаков после запятой'};
 
-// окно настройки списка
-function renderPeopleManage(){
-  $('peopleManageList').innerHTML = peopleList.map((p, i) =>
-    '<div class="pm-row"><input type="text" data-pm="emoji" data-idx="' + i + '" value="' + escapeAttr(p.emoji) + '" aria-label="Значок">'
-    + '<input type="text" data-pm="name" data-idx="' + i + '" value="' + escapeAttr(p.name) + '" maxlength="30" aria-label="Название">'
-    + (p.self ? '<span class="pm-self">это ты</span>' : '<button type="button" class="pm-del" data-pm-del="' + i + '" aria-label="Удалить">✕</button>')
-    + '</div>').join('');
+  const shares = [];
+  let fixedTotal = 0, autoCount = 0;
+  for(const [name, raw] of selected){
+    if(!raw.trim()){
+      shares.push({name, cents:0});
+      autoCount++;
+      continue;
+    }
+    const cents = moneyCents(parseNum(raw));
+    if(!Number.isSafeInteger(cents) || cents < 0){
+      return {error:'Проверь доли. Нужны суммы от нуля, до двух знаков после запятой', invalidName:name};
+    }
+    shares.push({name, cents, fixed:true});
+    fixedTotal += cents;
+  }
+
+  const remaining = total - fixedTotal;
+  if(remaining < 0) return {error:'Доли превышают общую сумму на ' + fmt(-remaining / 100)};
+  if(!autoCount){
+    if(remaining) return {error:'Осталось распределить ' + fmt(remaining / 100) + '. Очисти поле для автоподсчёта'};
+    return {shares};
+  }
+
+  const base = Math.floor(remaining / autoCount);
+  let extra = remaining % autoCount;
+  for(const share of shares){
+    if(share.fixed) continue;
+    share.cents = base;
+    if(extra > 0){ share.cents++; extra--; }
+  }
+  return {shares};
 }
-function openPeople(){
-  renderPeopleManage();
-  $('pmNewEmoji').value = ''; $('pmNewName').value = ''; $('pmNewName').style.borderColor = '';
-  $('peopleModal').hidden = false;
-  $('peopleModal').querySelector('.modal-body').scrollTop = 0;
-  document.body.style.overflow = 'hidden';
+
+function shareInputValue(cents){
+  return String(cents / 100).replace('.', ',');
 }
-function closePeople(){ $('peopleModal').hidden = true; document.body.style.overflow = ''; }
+
+function peopleAssignment(editor, amount){
+  if(editor.selected.size === 0) return {};
+  if(editor.selected.size === 1) return {person:editor.selected.keys().next().value};
+  const result = calculateShares(editor.selected, amount);
+  return result.error ? result : {personShares:result.shares};
+}
+
+function setPeopleAssignment(entry, assignment){
+  if(assignment.personShares) entry.personShares = assignment.personShares;
+  else delete entry.personShares;
+  if(assignment.person) entry.person = assignment.person;
+  else delete entry.person;
+}
+
+function resetNewPeople(){
+  newPeopleEditor.selected.clear();
+  if(currentType === 'expense') newPeopleEditor.selected.set(selfPerson().name, '');
+  renderPeopleEditor(newPeopleEditor);
+}
+
+function loadPeopleEditor(entry){
+  const selected = editPeopleEditor.selected;
+  selected.clear();
+  if(entry.personShares){
+    for(const share of entry.personShares){
+      selected.set(share.name, share.fixed ? shareInputValue(share.cents) : '');
+    }
+    const restored = calculateShares(selected, entry.amount).shares;
+    if(!restored || restored.some((share, i) => share.cents !== entry.personShares[i].cents)){
+      // Импортированное или объединённое распределение может требовать ручных долей.
+      entry.personShares.slice(0, -1).forEach(share => selected.set(share.name, shareInputValue(share.cents)));
+      selected.set(entry.personShares[entry.personShares.length - 1].name, '');
+    }
+  }else if(entry.person){
+    selected.set(entry.person, '');
+  }
+  renderPeopleEditor(editPeopleEditor);
+}
+
+function renderPeopleEditor(editor){
+  const chips = $(editor.chipsId);
+  const edit = editor === editPeopleEditor;
+  const names = new Set(peopleList.map(person => person.name));
+  const known = [...names].map(name => ({name, label:personLabel(name)}));
+  for(const name of editor.selected.keys()){
+    if(!names.has(name)) known.push({name, label:escapeHtml(name) + ' (нет в списке)'});
+  }
+  const emptyButton = edit ? '<button type="button" class="person-chip" data-person="">— не указано</button>' : '';
+  const settingsButton = edit ? '' : '<button type="button" class="person-chip" id="editPeopleChip" aria-label="Настроить список" title="Настроить список">✏️</button>';
+  chips.innerHTML = emptyButton + known.map(({name, label}) =>
+    '<button type="button" class="person-chip" data-person="' + escapeAttr(name) + '">' + label + '</button>').join('') + settingsButton;
+  renderShareFields(editor);
+}
+
+function renderShareFields(editor){
+  $(editor.chipsId).querySelectorAll('[data-person]').forEach(button => {
+    const name = button.dataset.person;
+    const active = name ? editor.selected.has(name) : !editor.selected.size;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const panel = $(editor.splitId);
+  panel.hidden = editor.selected.size < 2;
+  if(panel.hidden){ panel.replaceChildren(); return; }
+  const statusId = editor.splitId + 'Status';
+  const fields = [...editor.selected.keys()].map((name, i) => {
+    const id = editor.splitId + '-' + i;
+    return '<div class="share-field"><label for="' + id + '">' + personLabel(name)
+      + ' · <span class="cur-sym">' + escapeHtml(currency.sym) + '</span></label>'
+      + '<input type="text" id="' + id + '" data-share="' + escapeAttr(name) + '" inputmode="decimal" autocomplete="off"'
+      + ' aria-describedby="' + statusId + '"></div>';
+  });
+  panel.innerHTML = '<div class="share-grid">' + fields.join('') + '</div>'
+    + '<div class="share-status"><button type="button" class="share-reset">Поровну</button>'
+    + '<span id="' + statusId + '" aria-live="polite"></span></div>';
+  updateShareFields(editor);
+}
+
+function updateShareFields(editor, leaving = null){
+  if(editor.selected.size < 2) return;
+  const panel = $(editor.splitId);
+  const result = calculateShares(editor.selected, parseNum($(editor.amountId).value));
+  const amounts = new Map((result.shares || []).map(share => [share.name, share.cents]));
+  for(const input of panel.querySelectorAll('[data-share]')){
+    const name = input.dataset.share;
+    input.setAttribute('aria-invalid', String(result.invalidName === name));
+    if(input === document.activeElement && input !== leaving) continue;
+    const manual = editor.selected.get(name);
+    const value = manual.trim() || !amounts.has(name) ? manual : shareInputValue(amounts.get(name));
+    if(input.value !== value) input.value = value;
+  }
+  const status = $(editor.splitId + 'Status');
+  status.classList.toggle('invalid', !!result.error);
+  const text = result.error || 'Очисти поле, чтобы доля снова считалась автоматически';
+  if(status.textContent !== text) status.textContent = text;
+}
+
+function bindPeopleEditor(editor){
+  const chips = $(editor.chipsId), split = $(editor.splitId);
+  chips.addEventListener('click', ev => {
+    if(ev.target.closest('#editPeopleChip')){ openMgr('people'); return; }
+    const button = ev.target.closest('[data-person]');
+    if(!button) return;
+    const name = button.dataset.person;
+    if(!name) editor.selected.clear();
+    else if(editor.selected.has(name)) editor.selected.delete(name);
+    else editor.selected.set(name, '');
+    renderShareFields(editor);
+  });
+  split.addEventListener('input', ev => {
+    if(!ev.target.matches('[data-share]')) return;
+    editor.selected.set(ev.target.dataset.share, ev.target.value);
+    updateShareFields(editor);
+  });
+  split.addEventListener('focusin', ev => {
+    if(!ev.target.matches('[data-share]')) return;
+    if(!editor.selected.get(ev.target.dataset.share).trim()) ev.target.select();
+  });
+  split.addEventListener('focusout', ev => updateShareFields(editor, ev.target));
+  split.addEventListener('click', ev => {
+    if(!ev.target.closest('.share-reset')) return;
+    for(const name of editor.selected.keys()) editor.selected.set(name, '');
+    updateShareFields(editor);
+  });
+  $(editor.amountId).addEventListener('input', () => updateShareFields(editor));
+}
+
+bindPeopleEditor(newPeopleEditor);
+bindPeopleEditor(editPeopleEditor);
+
 function refreshPeopleUI(){
-  updatePersonChips();
-  if(!$('peopleModal').hidden) renderPeopleManage();
+  for(const name of newPeopleEditor.selected.keys()){
+    if(!peopleList.some(person => person.name === name)) newPeopleEditor.selected.delete(name);
+  }
+  renderPeopleEditor(newPeopleEditor);
   renderPeople();
 }
+
 function renamePersonEverywhere(oldName, newName){
-  entries.forEach(e => { if(e.person === oldName) e.person = newName; });
-  if(currentPerson === oldName) currentPerson = newName;
+  entries.forEach(e => {
+    if(e.person === oldName) e.person = newName;
+    if(!e.personShares || !e.personShares.some(s => s.name === oldName)) return;
+    const combined = new Map();
+    for(const share of e.personShares){
+      const name = share.name === oldName ? newName : share.name;
+      const previous = combined.get(name);
+      const item = {...share, name};
+      if(previous){
+        item.cents += previous.cents;
+        item.fixed = true;
+      }
+      combined.set(name, item);
+    }
+    setPeopleAssignment(e, combined.size === 1 ? {person:newName} : {personShares:[...combined.values()]});
+  });
+  if(newPeopleEditor.selected.has(oldName)){
+    const renamed = new Map();
+    for(const [name, value] of newPeopleEditor.selected){
+      const target = name === oldName ? newName : name;
+      const previous = renamed.get(target);
+      if(previous?.trim() && value.trim()){
+        const cents = moneyCents(parseNum(previous)) + moneyCents(parseNum(value));
+        renamed.set(target, Number.isSafeInteger(cents) ? shareInputValue(cents) : previous);
+      }else{
+        renamed.set(target, value.trim() ? value : previous || '');
+      }
+    }
+    newPeopleEditor.selected = renamed;
+  }
   saveEntries();
 }
-$('peopleClose').addEventListener('click', closePeople);
-$('peopleBackdrop').addEventListener('click', closePeople);
-document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('peopleModal').hidden) closePeople(); });
-$('peopleManageList').addEventListener('change', ev => {
-  const inp = ev.target.closest('input[data-pm]'); if(!inp) return;
-  const p = peopleList[Number(inp.dataset.idx)]; if(!p) return;
-  if(inp.dataset.pm === 'emoji'){
-    p.emoji = firstGrapheme(inp.value) || '🙂'; inp.value = p.emoji;
-  }else{
-    const nn = inp.value.trim().slice(0, 30);
-    if(!nn){ inp.value = p.name; return; }
-    if(nn !== p.name && peopleList.some(x => x.name === nn)){ alert('Такой человек уже есть'); inp.value = p.name; return; }
-    const old = p.name; p.name = nn;
-    if(old !== nn) renamePersonEverywhere(old, nn);
-  }
-  savePeople(); refreshPeopleUI(); render();
-});
-$('peopleManageList').addEventListener('click', ev => {
-  const b = ev.target.closest('button[data-pm-del]'); if(!b) return;
-  const p = peopleList[Number(b.dataset.pmDel)];
-  if(!p || p.self) return;
-  peopleList = peopleList.filter(x => x !== p);
-  savePeople(); refreshPeopleUI(); render();
-});
-$('pmAddBtn').addEventListener('click', () => {
-  const name = $('pmNewName').value.trim().slice(0, 30);
-  if(!name){ $('pmNewName').style.borderColor = 'var(--red)'; return; }
-  if(peopleList.some(x => x.name === name)){ $('pmNewName').style.borderColor = 'var(--red)'; return; }
-  peopleList.push({name, emoji: firstGrapheme($('pmNewEmoji').value) || '🙂'});
-  $('pmNewEmoji').value = ''; $('pmNewName').value = ''; $('pmNewName').style.borderColor = '';
-  savePeople(); refreshPeopleUI(); render();
-});
 
 // ===== Аналитика: «На кого потрачено» и «От кого получено» =====
+function renderWorkBlock(list){
+  if(!list.length) return '';
+  const sum = a => a.reduce((s, e) => s + e.amount, 0);
+  const inc = list.filter(e => e.type === 'income'), exp = list.filter(e => e.type === 'expense');
+  const rows = (arr, type) => {
+    const m = Object.create(null);
+    arr.forEach(e => { const k = e.category || ''; m[k] = (m[k] || 0) + e.amount; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, v]) =>
+      '<div class="work-sub"><span>' + categoryLabel(n, type) + '</span><span>' + fmt(v) + '</span></div>').join('');
+  };
+  const res = sum(inc) - sum(exp);
+  return '<div class="work-block"><div class="work-title">💼 Работа</div>'
+    + (inc.length ? '<div class="work-line"><span>Доход от работы</span><b class="pos">+' + fmt(sum(inc)) + '</b></div>' + rows(inc, 'income') : '')
+    + (exp.length ? '<div class="work-line"><span>Расходы на работу</span><b class="neg">−' + fmt(sum(exp)) + '</b></div>' + rows(exp, 'expense') : '')
+    + '<div class="work-line total"><span>Итого</span><b class="' + (res >= 0 ? 'pos' : 'neg') + '">' + (res >= 0 ? '+' : '−') + fmt(Math.abs(res)) + '</b></div>'
+    + '<div class="people-hint">Рабочие операции не входят в «на себя / не на себя». Какие категории рабочие, настраивается кнопкой 💼 в окне ✏️.</div></div>';
+}
+
 function renderPeople(){
   const body = $('peopleBody');
   const inc = peopleType === 'income';
   document.querySelectorAll('#peopleScope button').forEach(b => b.classList.toggle('active', b.dataset.scope === peopleScope));
   document.querySelectorAll('#peopleType button').forEach(b => b.classList.toggle('active', b.dataset.ptype === peopleType));
   $('peopleTitle').textContent = inc ? 'От кого получено' : 'На кого потрачено';
-  const src = (peopleScope === 'all' ? entries : monthEntries()).filter(e => e.type === peopleType);
+  const scoped = peopleScope === 'all' ? entries : monthEntries();
+  const src = scoped.filter(e => e.type === peopleType && !isWorkEntry(e));   // рабочие — отдельным блоком ниже
+  const workHtml = renderWorkBlock(scoped.filter(isWorkEntry));
   const total = src.reduce((s, e) => s + e.amount, 0);
   if(!src.length){
-    body.innerHTML = '<div class="cat-empty">Пока нет ' + (inc ? 'доходов' : 'трат') + (peopleScope === 'month' ? ' за этот месяц' : '') + '</div>';
+    body.innerHTML = '<div class="cat-empty">Пока нет ' + (inc ? 'доходов' : 'трат') + (peopleScope === 'month' ? ' за этот месяц' : '') + '</div>' + workHtml;
     return;
   }
   const selfName = selfPerson().name;
-  const totals = {}; let unmarkedRaw = 0, unmarkedCount = 0;
+  const totals = Object.create(null);
+  let unmarkedRaw = 0, unmarkedCount = 0;
+  const add = (name, amount) => { totals[name] = (totals[name] || 0) + amount; };
   src.forEach(e => {
-    if(e.person) totals[e.person] = (totals[e.person] || 0) + e.amount;
+    if(e.personShares) e.personShares.forEach(share => add(share.name, share.cents / 100));
+    else if(e.person) add(e.person, e.amount);
     else { unmarkedRaw += e.amount; unmarkedCount++; }
   });
   const merge = !inc && unmarkedAsSelf;          // «без отметки = на себя» работает только для трат
@@ -2382,7 +3118,7 @@ function renderPeople(){
       html += '<div class="people-hint">У ' + unmarkedCount + ' доходов нет отметки «От кого». Отметить их можно через ✎ в истории.</div>';
     }
   }
-  body.innerHTML = html;
+  body.innerHTML = html + workHtml;
 }
 $('peopleScope').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-scope]'); if(!b) return;
@@ -2414,18 +3150,22 @@ function renderDayOps(day){
     box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + '</div><div class="dyn-ops-empty">В этот день операций не было</div>';
     return;
   }
-  box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + ' · ' + list.length + '</div>' + list.map(e => {
-    const inc = e.type === 'income';
-    const meta = [inc ? 'Доход' : categoryLabel(e.category)];
-    if(e.person) meta.push(personLabel(e.person));
-    if(e.bank) meta.push(escapeHtml(e.bank));
-    if(!inc && e.cashback) meta.push('кешбек ' + fmt(e.cashback));
-    return '<div class="dyn-op">'
-      + '<div class="dyn-op-main"><div class="dyn-op-desc">' + escapeHtml(e.desc || '—') + '</div><div class="dyn-op-meta">' + meta.join(' · ') + '</div></div>'
-      + '<div class="dyn-op-amt ' + (inc ? 'pos' : 'neg') + '">' + (inc ? '+' : '−') + fmt(e.amount) + '</div>'
-      + '<button type="button" class="dyn-op-edit" data-id="' + escapeAttr(e.id) + '" title="Изменить" aria-label="Изменить">✎</button>'
-      + '</div>';
-  }).join('');
+  box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + ' · ' + list.length + '</div>' + list.map(e => renderOperationRow(e)).join('');
+}
+function renderOperationRow(e, showDate = false){
+  const inc = e.type === 'income';
+  const meta = [showDate
+    ? new Date(e.date + 'T00:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'})
+    : categoryLabel(e.category, e.type)];
+  const people = entryPeopleLabel(e);
+  if(people) meta.push(people);
+  if(e.bank) meta.push(escapeHtml(e.bank));
+  if(!inc && e.cashback) meta.push('кешбек ' + fmt(e.cashback));
+  return '<div class="dyn-op">'
+    + '<div class="dyn-op-main"><div class="dyn-op-desc">' + escapeHtml(e.desc || '—') + '</div><div class="dyn-op-meta">' + meta.join(' · ') + '</div></div>'
+    + '<div class="dyn-op-amt ' + (inc ? 'pos' : 'neg') + '">' + (inc ? '+' : '−') + fmt(e.amount) + '</div>'
+    + '<button type="button" class="dyn-op-edit" data-id="' + escapeAttr(e.id) + '" title="Изменить" aria-label="Изменить">✎</button>'
+    + '</div>';
 }
 $('dynDayOps').addEventListener('click', ev => {
   const b = ev.target.closest('.dyn-op-edit');
@@ -2490,6 +3230,8 @@ $('appFooter').textContent = 'Finance Tracker · v' + APP_VERSION + ' · дан�
 renderBackupNote();
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderBackupNote(); });
 loadEntries();
+if(migrationNote === 'ok') showToast('Данные обновлены ✓');
+else if(migrationNote === 'fail') showToast('Не удалось обновить данные — они не тронуты');
 
 // ===== Офлайн: сервис-воркер сохраняет приложение в браузере. Из файла (Documents) не включается. =====
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
