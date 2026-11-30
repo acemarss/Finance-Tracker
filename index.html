@@ -515,6 +515,7 @@
   .share-reset{padding:3px 0;background:none;border:0;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;}
   .calculator input{font-size:16px;}
   .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;}
+  #homeTab .calculator:not(:focus-within) .calc-keys{display:none;}
   .calc-keys button{min-height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--amber);font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;}
   .calc-result{margin-top:4px;color:var(--muted);font-size:0.75rem;}
   .calc-result[hidden]{display:none;}
@@ -914,7 +915,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.7';
+const APP_VERSION = '4.8';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
