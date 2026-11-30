@@ -67,9 +67,10 @@
   .card.expense .value{color:var(--red);}
   .card.cashback .value{color:var(--amber);}
   .card.balance .value{color:var(--gold);}
-  .home-balance{margin-bottom:10px;}
+  .home-balance{margin-bottom:10px;text-align:center;}
   .home-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px;}
   .home-summary .value{overflow-wrap:anywhere;}
+  .home-summary .card.cashback .value{color:#aab4c4;}
   @media(min-width:680px){.home-summary{grid-template-columns:repeat(4,minmax(0,1fr));}}
 
   .banks{
@@ -564,7 +565,7 @@
 <button class="btn-add" id="nextMonth" style="padding:8px 16px;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button" aria-label="Следующий месяц">→</button>
 </div>
 <div class="card balance home-balance">
-  <div class="label" id="homeBalanceLabel">Баланс на конец месяца</div>
+  <div class="label" id="homeBalanceLabel">Баланс</div>
   <div class="value" id="homeBalance" aria-live="polite" aria-labelledby="homeBalanceLabel"></div>
 </div>
 <div class="summary home-summary" id="homeSummary"></div>
@@ -760,8 +761,10 @@
     </button>
     <button type="button" role="tab" id="cashbackTabButton" aria-controls="cashbackTab" aria-selected="false" tabindex="-1">
       <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M10 16V8h3a2 2 0 0 1 0 4H9m0 2.5h4"/>
+        <ellipse cx="9" cy="5.5" rx="5.5" ry="2.5"/>
+        <path d="M3.5 5.5v12c0 1.38 2.46 2.5 5.5 2.5h1.5m4-14.5v4.8M3.5 9.5c0 1.38 2.46 2.5 5.5 2.5.6 0 1.16-.05 1.7-.13M3.5 13.5C3.5 14.88 5.96 16 9 16"/>
+        <circle cx="16.25" cy="15.75" r="5.5"/>
+        <path d="M14.3 13.6a2.9 2.9 0 0 1 2-.8"/>
       </svg>Кешбек
     </button>
     <button type="button" role="tab" id="financeTabButton" aria-controls="financeTab" aria-selected="false" tabindex="-1">
@@ -884,7 +887,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.2';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
