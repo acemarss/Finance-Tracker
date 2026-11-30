@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Finance Tracker</title>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
@@ -67,6 +67,10 @@
   .card.expense .value{color:var(--red);}
   .card.cashback .value{color:var(--amber);}
   .card.balance .value{color:var(--gold);}
+  .home-balance{margin-bottom:10px;}
+  .home-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px;}
+  .home-summary .value{overflow-wrap:anywhere;}
+  @media(min-width:680px){.home-summary{grid-template-columns:repeat(4,minmax(0,1fr));}}
 
   .banks{
     display:grid;
@@ -304,7 +308,6 @@
     background:var(--amber-soft);
     border-color:var(--amber);
   }
-  .section-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:transparent;border:0;color:var(--text);font:inherit;font-size:0.84rem;font-weight:700;cursor:pointer;padding:2px 0;}
   .toggle-mark{color:var(--amber);font-size:1.1rem;flex-shrink:0;}
   @media(max-width:600px){
     table thead{display:none;}
@@ -314,11 +317,32 @@
     tbody td::before{content:attr(data-label);color:var(--muted);font-size:0.72rem;}
   }
 
-  .grouped-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;}
-  .grouped-section > [hidden]{display:none!important;}
-  .grouped-section .section-toggle{font-size:0.9rem;}
-  #financeGroupContent{padding-top:14px;}
-  #financeGroupContent > .banks{margin-top:2px;}
+  .tab-title{font-size:1.12rem;margin:0 0 12px;}
+  .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));}
+  .tab-bar-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:920px;margin:auto;}
+  .tab-bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border:1px solid transparent;border-radius:9px;background:none;color:var(--muted);font:600 0.72rem system-ui,sans-serif;cursor:pointer;}
+  .tab-bar button span{font-size:1.1rem;line-height:1;}
+  .tab-bar button[aria-selected="true"]{background:var(--amber-soft);border-color:var(--line);color:var(--amber);}
+  .finance-period{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
+  .period-options{display:grid;grid-template-columns:repeat(3,1fr) minmax(145px,1.5fr);gap:6px;}
+  .period-options button,.period-arrow{min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);color:var(--text);padding:5px 8px;font:inherit;font-size:0.8rem;cursor:pointer;}
+  .period-options button[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);}
+  .period-arrow{color:var(--amber);min-width:44px;}
+  .period-nav{margin-top:8px;}
+  .period-label{flex:1;min-width:0;text-align:center;font-size:0.95rem;font-weight:600;}
+  .period-dates,.range-error{font-size:0.77rem;color:var(--muted);margin-top:8px;}
+  .period-dates:empty,.range-error:empty{display:none;}
+  .range-error{grid-column:1/-1;color:var(--red);margin:0;}
+  .range-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:end;margin-top:12px;}
+  .range-form label{min-width:0;margin:0;}
+  .range-form input{display:block;min-width:0;margin-top:4px;color-scheme:dark;font-size:16px;}
+  .range-form .btn-add{min-height:37px;}
+  @media(max-width:460px){
+    .period-options{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .period-options button:last-child,.range-form .btn-add{grid-column:1/-1;}
+    .range-form{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  .tab-panel[hidden],.range-form[hidden],.period-nav[hidden],.work-section[hidden],.period-dates[hidden],.empty[hidden],.history-section table[hidden]{display:none;}
   .history-section{margin-top:8px;}
   .history-title{font-size:0.95rem;font-weight:700;margin:0 0 12px;color:var(--text);}
   tr.month-divider td{display:table-cell!important;background:var(--panel);color:var(--amber);font-weight:700;border-top:2px solid var(--amber);padding:10px 12px;}
@@ -349,7 +373,7 @@
   #dynamicsChart rect{-webkit-tap-highlight-color:transparent;}
   .dyn-caption{font-size:0.72rem;color:var(--muted);margin-top:8px;line-height:1.5;}
   /* ===== Отмена удаления ===== */
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ov-bottom) - 12px);background:#232936;border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font-size:0.82rem;box-shadow:0 6px 24px #0009;z-index:50;display:flex;gap:14px;align-items:center;max-width:92vw;}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom,0px));background:#232936;border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font-size:0.82rem;box-shadow:0 6px 24px #0009;z-index:50;display:flex;gap:14px;align-items:center;max-width:92vw;}
   .toast[hidden]{display:none;}
   .toast button{background:none;border:none;color:var(--amber);font-weight:700;cursor:pointer;font-size:0.82rem;padding:2px 4px;}
 
@@ -386,11 +410,11 @@
   .datebox:focus-within .date-icon,.datebox:hover .date-icon{color:var(--amber);}
   .datebox:focus-within .date-display{border-color:var(--amber);}
   .datebox input[type="date"]{position:absolute;top:0;left:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;background:transparent;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;}
-  body{padding-bottom:calc(var(--ov-bottom) + 12px);}
+  body{padding:max(24px,calc(env(safe-area-inset-top,0px) + 10px)) max(16px,env(safe-area-inset-right,0px)) max(var(--ov-bottom),calc(66px + env(safe-area-inset-bottom,0px))) max(16px,env(safe-area-inset-left,0px));}
   .toast{width:max-content;max-width:calc(100vw - 24px);}
   .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .app-footer{max-width:920px;margin:22px auto 0;text-align:center;color:var(--muted);font-size:0.72rem;opacity:0.75;}
-  .backup-note{margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:0.78rem;line-height:1.45;}
+  .backup-note{margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:0.78rem;line-height:1.45;}
   .backup-note.warn{border-color:#e0a45866;background:#e0a4581a;color:var(--amber);}
   /* ===== Шапка: кнопка «i» в углу ===== */
   header{position:relative;}
@@ -515,8 +539,7 @@
   .mgr-btn.work{filter:grayscale(1);opacity:0.55;}
   .mgr-btn.work.on{filter:none;opacity:1;background:var(--amber-soft);border-color:var(--amber);}
   .mgr-btn.del:hover{color:var(--red);}
-  .work-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
-  .work-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:8px;}
+  .work-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
   .work-line{display:flex;justify-content:space-between;gap:10px;font-size:0.86rem;margin-top:6px;}
   .work-line.total{border-top:1px dashed var(--line);padding-top:7px;margin-top:9px;font-weight:600;}
   .work-sub{display:flex;justify-content:space-between;gap:10px;font-size:0.76rem;color:var(--muted);padding-left:12px;margin-top:3px;}
@@ -531,13 +554,21 @@
 <button class="cur-btn" id="curBtn" type="button" aria-label="Валюта" title="Валюта"><span class="cur-sym">₽</span><span class="cur-caret">▾</span></button>
 <h1>Finance Tracker</h1>
 <div class="sub">Учёт доходов, расходов и кешбека по банкам</div>
-<div class="backup-note" id="backupNote"></div>
 </header>
+<main>
+<section class="tab-panel" id="homeTab" role="tabpanel" aria-labelledby="homeTabButton">
+<div class="backup-note" id="backupNote"></div>
 <div class="month-nav">
-<button class="btn-add" id="prevMonth" style="padding:8px 16px;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button">←</button>
+<button class="btn-add" id="prevMonth" style="padding:8px 16px;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button" aria-label="Предыдущий месяц">←</button>
 <div id="monthLabel" style="font-weight:600;font-size:1.05rem;text-align:center;"></div>
-<button class="btn-add" id="nextMonth" style="padding:8px 16px;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button">→</button>
-</div><div class="summary" id="summary"></div><form id="entryForm">
+<button class="btn-add" id="nextMonth" style="padding:8px 16px;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button" aria-label="Следующий месяц">→</button>
+</div>
+<div class="card balance home-balance">
+  <div class="label" id="homeBalanceLabel">Баланс на конец месяца</div>
+  <div class="value" id="homeBalance" aria-live="polite" aria-labelledby="homeBalanceLabel"></div>
+</div>
+<div class="summary home-summary" id="homeSummary"></div>
+<form id="entryForm">
 <div class="form-title">Новая запись</div>
 <div class="type-toggle">
 <button class="active" data-type="expense" type="button">Расход</button>
@@ -583,7 +614,47 @@
 <button class="btn-add" type="submit">Добавить</button>
 <span class="hint" id="formHint"></span>
 </div>
-</form><div class="section-block grouped-section" id="cashbackGroup"><button aria-controls="cashbackGroupContent" aria-expanded="false" class="section-toggle" id="cashbackGroupToggle" type="button">💳 Кешбек по картам <span class="toggle-mark">＋</span></button><div hidden="hidden" id="cashbackGroupContent"><div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;;margin-bottom:10px">
+</form>
+<section aria-label="Резервные копии">
+<div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+<button class="btn-add" id="downloadBtn" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);" type="button">💾 Save backup</button>
+<label class="btn-add" for="fileInput" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);cursor:pointer;display:inline-flex;align-items:center;">📂 Load backup</label>
+<input accept=".json,application/json" id="fileInput" style="display:none;" type="file"/>
+</div><div id="fileBackupStatus" class="hint" role="status"></div><div id="downloadLinkWrap" style="display:none;margin-bottom:10px;"></div><div style="margin-bottom:16px;">
+<button class="del" id="exportBtn" style="border:none;background:none;color:var(--muted);font-size:0.78rem;text-decoration:underline;cursor:pointer;padding:0;" type="button">📝 Text backup</button>
+</div><div id="backupPanel" style="display:none;margin-bottom:16px;">
+<textarea id="backupText" placeholder="Вставь сюда скопированный JSON" style="width:100%;min-height:120px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:10px;font-size:0.8rem;font-family:monospace;"></textarea>
+<div style="display:flex;gap:10px;margin-top:8px;">
+<button class="btn-add" id="loadBackupBtn" type="button">Загрузить в трекер</button>
+<span class="hint" id="backupHint"></span>
+</div>
+</div>
+</section>
+<section class="history-section" aria-labelledby="homeOperationsTitle">
+  <h2 class="history-title" id="homeOperationsTitle">Операции за месяц</h2>
+  <table aria-labelledby="homeOperationsTitle"><thead>
+<tr>
+<th>Дата</th>
+<th>Описание</th>
+<th>Категория</th>
+<th>Кто</th>
+<th>Банк</th>
+<th>Сумма</th>
+<th>Кешбек</th>
+<th></th>
+</tr>
+</thead><tbody id="homeTbody"></tbody></table>
+  <div class="empty" id="homeEmptyState" hidden>За выбранный месяц операций пока нет.</div>
+</section>
+</section>
+<section class="tab-panel" id="cashbackTab" role="tabpanel" aria-labelledby="cashbackTabButton" hidden>
+<h2 class="tab-title">Кешбек по картам</h2>
+<div class="month-nav period-nav" id="cashbackNavigation">
+  <button class="period-arrow" id="cashbackPrev" type="button" aria-label="Предыдущий месяц">←</button>
+  <div class="period-label" id="cashbackPeriodLabel" aria-live="polite"></div>
+  <button class="period-arrow" id="cashbackNext" type="button" aria-label="Следующий месяц">→</button>
+</div>
+<div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;;margin-bottom:10px">
   <div class="cb-plan-heading">
     <div class="subsection-title">Кешбек банков в этом месяце</div>
     <button class="cb-help-button" id="cashbackHelpToggle" type="button" aria-controls="cashbackHelp" aria-expanded="false" aria-label="Как пользоваться автоподсчётом кешбека" title="Как пользоваться?">?</button>
@@ -609,14 +680,47 @@
 </div><div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;;margin-bottom:10px"><div class="subsection-title">Какой картой платить</div>
 
 <div id="cbSummaryWrap" style="padding-top:12px;;padding-top:8px"></div>
-</div></div></div><div class="section-block grouped-section" id="financeGroup"><button aria-controls="financeGroupContent" aria-expanded="false" class="section-toggle" id="financeGroupToggle" type="button">📊 Финансы <span class="toggle-mark">＋</span></button><div hidden="hidden" id="financeGroupContent"><div class="banks" id="banks"></div><div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+</div>
+</section>
+<section class="tab-panel" id="financeTab" role="tabpanel" aria-labelledby="financeTabButton" hidden>
+<h2 class="tab-title">Финансы</h2>
+<div class="finance-period">
+  <div class="period-options" id="financePeriodOptions" role="group" aria-label="Период финансов">
+    <button type="button" data-period="month" aria-pressed="true">Месяц</button>
+    <button type="button" data-period="year" aria-pressed="false">Год</button>
+    <button type="button" data-period="all" aria-pressed="false">Всё время</button>
+    <button type="button" data-period="custom" aria-pressed="false">Выбрать промежуток</button>
+  </div>
+  <div class="month-nav period-nav" id="financeNavigation">
+  <button class="period-arrow" id="financePrev" type="button" aria-label="Предыдущий период">←</button>
+  <div class="period-label" id="financePeriodLabel" aria-live="polite"></div>
+  <button class="period-arrow" id="financeNext" type="button" aria-label="Следующий период">→</button>
+</div>
+  <form class="range-form" id="financeRangeForm" hidden>
+    <label>С <input id="financeRangeStart" type="date" required></label>
+    <label>По <input id="financeRangeEnd" type="date" required></label>
+    <button class="btn-add" type="submit">Применить</button>
+    <div class="range-error" id="financeRangeError" role="status"></div>
+  </form>
+  <div class="period-dates" id="financeDates" aria-live="polite"></div>
+</div>
+<div class="summary" id="summary"></div>
+<div class="banks" id="banks"></div><div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div class="people-head" style="margin-bottom:10px;"><div class="people-title">По категориям</div><div class="seg" id="catType"><button type="button" data-ctype="expense" class="active">Траты</button><button type="button" data-ctype="income">Доходы</button></div></div>
 <div id="categoryList"></div>
 </div><div class="section-block" id="peopleSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div class="people-title" id="peopleTitle">На кого потрачено</div>
-<div class="people-head"><div class="seg" id="peopleType"><button type="button" data-ptype="expense" class="active">Траты</button><button type="button" data-ptype="income">Доходы</button></div><div class="seg" id="peopleScope"><button type="button" data-scope="month" class="active">Месяц</button><button type="button" data-scope="all">Всё время</button></div></div>
+<div class="people-head"><div class="seg" id="peopleType"><button type="button" data-ptype="expense" class="active">Траты</button><button type="button" data-ptype="income">Доходы</button></div></div>
 <div id="peopleBody"></div>
-</div><div class="section-block" id="dynamicsSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+</div>
+<section class="section-block work-section" id="workSection" aria-labelledby="workTitle" hidden>
+  <div class="people-head">
+    <div class="people-title" id="workTitle">💼 Работа</div>
+  </div>
+  <div id="workBody"></div>
+  <div class="people-hint">Рабочие операции не входят в разбивку по людям. Рабочие категории отмечаются значком 💼 в настройках категорий.</div>
+</section>
+<div class="section-block" id="dynamicsSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">Динамика баланса</div>
 <div class="dyn-readout" id="dynReadout"></div>
 <div class="dyn-chart">
@@ -625,19 +729,11 @@
 </div>
 <div class="dyn-caption" id="dynCaption"></div>
 <div class="dyn-ops" id="dynDayOps"></div>
-</div></div></div><div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-<button class="btn-add" id="downloadBtn" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);" type="button">💾 Save backup</button>
-<label class="btn-add" for="fileInput" style="background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);cursor:pointer;display:inline-flex;align-items:center;">📂 Load backup</label>
-<input accept=".json,application/json" id="fileInput" style="display:none;" type="file"/>
-</div><div id="downloadLinkWrap" style="display:none;margin-bottom:10px;"></div><div style="margin-bottom:16px;">
-<button class="del" id="exportBtn" style="border:none;background:none;color:var(--muted);font-size:0.78rem;text-decoration:underline;cursor:pointer;padding:0;" type="button">📝 Text backup</button>
-</div><div id="backupPanel" style="display:none;margin-bottom:16px;">
-<textarea id="backupText" placeholder="Вставь сюда скопированный JSON" style="width:100%;min-height:120px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:10px;font-size:0.8rem;font-family:monospace;"></textarea>
-<div style="display:flex;gap:10px;margin-top:8px;">
-<button class="btn-add" id="loadBackupBtn" type="button">Загрузить в трекер</button>
-<span class="hint" id="backupHint"></span>
 </div>
-</div><div class="history-section" id="historySection"><div class="history-title">📜 История операций</div><table>
+</section>
+<section class="tab-panel" id="historyTab" role="tabpanel" aria-labelledby="historyTabButton" hidden>
+<h2 class="tab-title" id="historyTitle">История операций</h2>
+<div class="history-section" id="historySection"><table aria-labelledby="historyTitle">
 <thead>
 <tr>
 <th>Дата</th>
@@ -651,21 +747,18 @@
 </tr>
 </thead>
 <tbody id="tbody"></tbody>
-</table><div class="empty" id="emptyState" style="display:none;">Пока пусто. Добавь первую запись выше.</div></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
+</table><div class="empty" id="emptyState" hidden>Пока пусто. Добавь запись на главной.</div></div>
+</section>
+</main>
 </div>
+<nav class="tab-bar" aria-label="Разделы трекера">
+  <div class="tab-bar-inner" id="tabBar" role="tablist" aria-label="Разделы">
+    <button type="button" role="tab" id="homeTabButton" aria-controls="homeTab" aria-selected="true"><span aria-hidden="true">📝</span>Главная</button>
+    <button type="button" role="tab" id="cashbackTabButton" aria-controls="cashbackTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">💳</span>Кешбек</button>
+    <button type="button" role="tab" id="financeTabButton" aria-controls="financeTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">📊</span>Финансы</button>
+    <button type="button" role="tab" id="historyTabButton" aria-controls="historyTab" aria-selected="false" tabindex="-1"><span aria-hidden="true">📜</span>История</button>
+  </div>
+</nav>
 <div class="app-footer" id="appFooter"></div>
 <div class="modal" hidden id="mgrModal">
   <div class="modal-backdrop" id="mgrBackdrop"></div>
@@ -724,7 +817,7 @@
       <div class="info-note">⚠️ <strong>Не забудь про локальное хранилище (Local Storage).</strong> Именно в нём лежат твои записи: если браузер блокирует данные сайтов или это приватная вкладка, записи не сохранятся. На компьютере проверь, что хранение данных сайтов разрешено.</div>
 
       <div class="info-h">Береги данные</div>
-      <div class="info-feature"><span class="info-ico">🛟</span><div><b>Делай бэкапы</b><p>Раз в неделю-две нажимай «💾 Save backup» и сохраняй файл, тогда ничего не потеряется при смене телефона или очистке браузера. Вернуть данные можно кнопкой «📂 Load backup». Окно вверху экрана напомнит, когда бэкап создавался в последний раз.</p></div></div>
+      <div class="info-feature"><span class="info-ico">🛟</span><div><b>Делай бэкапы</b><p>На главной можно сохранить копию через «💾 Save backup» и восстановить данные через «📂 Load backup». Там же указана дата последнего бэкапа.</p></div></div>
       <div id="infoAuthor" hidden>
         <div class="info-h">Автор</div>
         <div id="infoAuthorBody"></div>
@@ -772,7 +865,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '26';
+const APP_VERSION = '4.0';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -811,7 +904,6 @@ const CASHBACK_RULES = {
 
 // ===== Кому (на кого трата) =====
 const PEOPLE_KEY = 'finance-people';
-const PEOPLE_SCOPE_KEY = 'finance-people-scope';
 const PEOPLE_UNMARKED_KEY = 'finance-people-unmarked-self';
 const PEOPLE_TYPE_KEY = 'finance-people-type';
 const DEFAULT_PEOPLE = [
@@ -822,7 +914,6 @@ const DEFAULT_PEOPLE = [
   {name:'Другие',           emoji:'🎁'}
 ];
 let peopleList = [];
-let peopleScope = 'month';      // 'month' | 'all'
 let peopleType = 'expense';     // 'expense' | 'income'
 let unmarkedAsSelf = false;     // считать траты без отметки «на себя»
 const newPeopleEditor = {chipsId:'personChips', splitId:'personSplit', amountId:'f-amount', selected:new Map()};
@@ -838,6 +929,10 @@ let currentType = 'expense';
 const now0 = new Date();
 let viewYear = now0.getFullYear();
 let viewMonth = now0.getMonth(); // 0-indexed
+let cashbackYear = viewYear, cashbackMonth = viewMonth;
+let financeYear = viewYear, financeMonth = viewMonth;
+let financeMode = 'month', financeCustom = null, financeReport = null;
+let activeTab = 'homeTab';
 
 const $ = id => document.getElementById(id);
 
@@ -974,7 +1069,7 @@ const DEFAULT_CATEGORIES = [
 const CATEGORY_LIST_KEY = 'finance-categories';
 let categoryList = [];
 const DEFAULT_INCOME_CATEGORIES = [
-  {name:'Заказчики', emoji:'💼', work:true},
+  {name:'Работа', emoji:'💼', work:true},
   {name:'Подарки и помощь', emoji:'🎁'},
   {name:'Возврат', emoji:'↩️'},
   {name:'Проценты и кешбек', emoji:'💰'},
@@ -983,10 +1078,9 @@ const DEFAULT_INCOME_CATEGORIES = [
 const INCOME_CATEGORY_LIST_KEY = 'finance-income-categories';
 let incomeCategoryList = [];
 
-// ===== Версия данных и миграции (v20) =====
-// Данные в localStorage помечены номером схемы. Всё, что старше 3, один раз приводится к новому виду.
+// ===== Версия данных и миграции =====
 const SCHEMA_KEY = 'finance-schema';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const BANK_LIST_KEY = 'finance-banks';
 const PRERESTORE_KEY = 'finance-prerestore';
 let migrationNote = '';     // '' | 'ok' | 'fail'
@@ -1028,8 +1122,22 @@ function labelsFromBanks(list){
   (list || []).forEach(b => { if(b.label) m[b.name] = b.label; });
   return m;
 }
-const RX_INTEREST = /кешб[еэ]к|накопительн|процент|вклад|депозит|cashback/i;
-const RX_RETURN = /вернул|возврат|компенсац|refund/i;
+function renameDefaultWorkIncome(state){
+  const list = state.incomeCategories;
+  const oldName = 'Заказчики';
+  const newName = DEFAULT_INCOME_CATEGORIES[0].name;
+  if(!list || list.length !== DEFAULT_INCOME_CATEGORIES.length || !Array.isArray(state.entries)) return false;
+  // Переименование касается только прежнего стандартного набора, независимо от порядка.
+  const isOldDefault = DEFAULT_INCOME_CATEGORIES.every((category, index) =>
+    list.some(item => item.name === (index === 0 ? oldName : category.name)
+      && item.emoji === category.emoji && item.work === category.work));
+  if(!isOldDefault || state.entries.some(e => e?.type === 'income' && e.category === newName)) return false;
+  list.find(item => item.name === oldName).name = newName;
+  for(const e of state.entries){
+    if(e?.type === 'income' && e.category === oldName) e.category = newName;
+  }
+  return true;
+}
 
 // Чистая функция: на входе старое состояние, на выходе новое. Ничего не пишет в хранилище.
 // st: {entries, cashbackPlans, categories, incomeCategories, people, bankList (null = собрать из операций), bankLabels}
@@ -1054,15 +1162,9 @@ function migrateToV3(st){
 
   // --- операции
   entries.forEach(e => {
-    if(e.category) return;
+    if(e.type !== 'expense' || e.category) return;
     const workPerson = e.person && e.person !== selfName && e.person.toLowerCase() === 'работа';
-    if(e.type === 'expense'){
-      if(workPerson) e.category = workCat ? workCat.name : ensureCat(cats, 'Работа', '💼');
-    }else{
-      if(workPerson) e.category = ensureCat(inc, 'Заказчики', '💼');
-      else if(RX_INTEREST.test(e.desc) && inc.some(c => c.name === 'Проценты и кешбек')) e.category = 'Проценты и кешбек';
-      else if(RX_RETURN.test(e.desc) && inc.some(c => c.name === 'Возврат')) e.category = 'Возврат';
-    }
+    if(workPerson) e.category = workCat ? workCat.name : ensureCat(cats, 'Работа', '💼');
   });
 
   const plans = plainObj(st.cashbackPlans) ? JSON.parse(JSON.stringify(st.cashbackPlans)) : {};
@@ -1094,8 +1196,9 @@ function banksFromHistory(entries, plans, bankLabels){
 
 // Запуск при старте: один раз на устройство. Любая ошибка — данные остаются как были.
 function runMigrations(){
-  let ver = 0;
-  try{ ver = Number(localStorage.getItem(SCHEMA_KEY)) || 0; }catch(e){ return; }
+  let previousVersion;
+  try{ previousVersion = localStorage.getItem(SCHEMA_KEY); }catch(e){ return; }
+  const ver = Number(previousVersion) || 0;
   if(ver >= SCHEMA_VERSION) return;
   const rawKeys = [STORAGE_KEY, LEGACY_KEY, CASHBACK_PLAN_KEY, CATEGORY_LIST_KEY, BANK_LABELS_KEY, CURRENCY_KEY, PEOPLE_KEY, INCOME_CATEGORY_LIST_KEY, BANK_LIST_KEY];
   const raw = {};
@@ -1115,24 +1218,36 @@ function runMigrations(){
       bankLabels: rd(BANK_LABELS_KEY), people: rd(PEOPLE_KEY), currency: rd(CURRENCY_KEY)
     };
   }catch(e){ migrationNote = 'fail'; return; }   // повреждённые записи не трогаем
-  let res;
-  try{ res = migrateToV3(parsed); }catch(e){ migrationNote = 'fail'; return; }
-  // При ошибке записи возвращаем исходные значения.
-  const s = res.state;
-  const writes = [[STORAGE_KEY, s.entries], [CASHBACK_PLAN_KEY, s.cashbackPlans], [CATEGORY_LIST_KEY, s.categories],
-    [INCOME_CATEGORY_LIST_KEY, s.incomeCategories], [BANK_LIST_KEY, s.bankList], [BANK_LABELS_KEY, labelsFromBanks(s.bankList)]];
-  if(s.people) writes.push([PEOPLE_KEY, s.people]);
+  let writes;
   try{
-    writes.forEach(w => localStorage.setItem(w[0], JSON.stringify(w[1])));
+    if(ver >= 3){
+      const state = {...parsed, incomeCategories:normalizeCats(parsed.incomeCategories)};
+      writes = renameDefaultWorkIncome(state)
+        ? [[STORAGE_KEY, state.entries], [INCOME_CATEGORY_LIST_KEY, state.incomeCategories]]
+        : [];
+    }else{
+      const state = migrateToV3(parsed).state;
+      renameDefaultWorkIncome(state);
+      writes = [[STORAGE_KEY, state.entries], [CASHBACK_PLAN_KEY, state.cashbackPlans], [CATEGORY_LIST_KEY, state.categories],
+        [INCOME_CATEGORY_LIST_KEY, state.incomeCategories], [BANK_LIST_KEY, state.bankList], [BANK_LABELS_KEY, labelsFromBanks(state.bankList)]];
+      if(state.people) writes.push([PEOPLE_KEY, state.people]);
+    }
+  }catch(e){ migrationNote = 'fail'; return; }
+  // При ошибке записи возвращаем исходные значения.
+  const written = [];
+  try{
+    for(const [key, value] of writes){
+      localStorage.setItem(key, JSON.stringify(value));
+      written.push(key);
+    }
     localStorage.setItem(SCHEMA_KEY, String(SCHEMA_VERSION));
   }catch(e){
-    try{
-      rawKeys.forEach(k => { if(raw[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, raw[k]); });
-      localStorage.removeItem(SCHEMA_KEY);
-    }catch(_){}
+    for(const key of written.reverse()){
+      try{ if(raw[key] === null) localStorage.removeItem(key); else localStorage.setItem(key, raw[key]); }catch(_){}
+    }
     migrationNote = 'fail'; return;
   }
-  migrationNote = 'ok';
+  if(writes.length) migrationNote = 'ok';
 }
 
 function loadIncomeCategories(){
@@ -1218,10 +1333,10 @@ function saveCashbackPlans(){
   }catch(e){}
 }
 
-function monthKeyFor(y,m){ return y + '-' + String(m+1).padStart(2,'0'); }
+function monthKeyFor(y,m){ return String(y).padStart(4,'0') + '-' + String(m+1).padStart(2,'0'); }
 
 function currentPlanList(){
-  const key = monthKeyFor(viewYear, viewMonth);
+  const key = monthKeyFor(cashbackYear, cashbackMonth);
   if(!cashbackPlans[key]) cashbackPlans[key] = [];
   return cashbackPlans[key];
 }
@@ -1300,12 +1415,6 @@ function resetCashbackModeIfEmpty(prefix){
   syncAutoCashback(prefix);
 }
 
-function prevMonthKey(){
-  let y = viewYear, m = viewMonth - 1;
-  if(m < 0){ m = 11; y--; }
-  return monthKeyFor(y,m);
-}
-
 async function saveEntries(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
@@ -1314,33 +1423,147 @@ async function saveEntries(){
   }
 }
 
-function monthEntries(){
-  return entries.filter(e=>{
-    const d = new Date(e.date+'T00:00:00');
-    return d.getFullYear()===viewYear && d.getMonth()===viewMonth;
-  });
+function dateAtUTC(year, month, day){
+  const date = new Date(0);
+  date.setUTCFullYear(year, month, day);
+  return date;
 }
 
-function carryoverBalance(){
-  const monthStart = new Date(viewYear, viewMonth, 1);
-  return entries.reduce((s,e)=>{
-    const d = new Date(e.date+'T00:00:00');
-    if(d < monthStart) return s + (e.type==='income' ? e.amount : -e.amount);
-    return s;
-  }, 0);
+function utcKey(date){
+  return date.toISOString().slice(0, 10);
+}
+
+function monthBounds(year, month){
+  return {start:utcKey(dateAtUTC(year, month, 1)), end:utcKey(dateAtUTC(year, month + 1, 0))};
+}
+
+function dateFromKey(key){
+  return new Date(key + 'T00:00:00Z');
+}
+
+function validDateKey(key){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(key) || key.startsWith('0000')) return false;
+  const date = dateFromKey(key);
+  return Number.isFinite(date.getTime()) && utcKey(date) === key;
+}
+
+function entriesBetween(start, end){
+  if(!start || !end) return [];
+  return entries.filter(e => e.date >= start && e.date <= end);
+}
+
+function carryoverBalance(start){
+  if(!start) return 0;
+  return entries.reduce((sum, e) => e.date < start ? sum + (e.type === 'income' ? e.amount : -e.amount) : sum, 0);
+}
+
+function monthTitle(year, month){
+  const label = dateAtUTC(year, month, 1).toLocaleDateString('ru-RU', {month:'long', year:'numeric', timeZone:'UTC'});
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function dateTitle(key){
+  return dateFromKey(key).toLocaleDateString('ru-RU', {dateStyle:'short', timeZone:'UTC'});
+}
+
+function financeBounds(){
+  if(financeMode === 'month') return {...monthBounds(financeYear, financeMonth), label:monthTitle(financeYear, financeMonth)};
+  if(financeMode === 'year'){
+    return {start:monthBounds(financeYear, 0).start, end:monthBounds(financeYear, 11).end, label:financeYear + ' г.'};
+  }
+  if(financeMode === 'custom') return {...financeCustom, label:''};
+  let start = '', end = '';
+  for(const e of entries){
+    if(!start || e.date < start) start = e.date;
+    if(!end || e.date > end) end = e.date;
+  }
+  return {start, end, label:'Всё время'};
+}
+
+function shiftMonth(year, month, delta){
+  const date = dateAtUTC(year, month + delta, 1);
+  const nextYear = date.getUTCFullYear();
+  return nextYear < 1 || nextYear > 9999 ? [year, month] : [nextYear, date.getUTCMonth()];
+}
+
+function renderFinance(){
+  const bounds = financeBounds();
+  financeReport = {...bounds, items:entriesBetween(bounds.start, bounds.end),
+    carry:carryoverBalance(bounds.start), key:financeMode + '/' + bounds.start + '/' + bounds.end};
+  $('financePeriodOptions').querySelectorAll('[data-period]').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.period === financeMode)));
+  $('financeNavigation').hidden = financeMode !== 'month' && financeMode !== 'year';
+  $('financePeriodLabel').textContent = bounds.label;
+  $('financeRangeForm').hidden = financeMode !== 'custom';
+  $('financeDates').textContent = (financeMode === 'custom' || financeMode === 'all') && bounds.start
+    ? dateTitle(bounds.start) + ' — ' + dateTitle(bounds.end)
+    : '';
+  renderSummary();
+  renderBanks();
+  renderCategories();
+  renderPeople();
+  renderWork();
+  renderDynamics();
+}
+
+$('financePeriodOptions').addEventListener('click', ev => {
+  const button = ev.target.closest('[data-period]');
+  if(!button || button.dataset.period === financeMode) return;
+  if(button.dataset.period === 'custom'){
+    const bounds = financeBounds();
+    if(!financeCustom){
+      const fallback = monthBounds(financeYear, financeMonth);
+      financeCustom = {start:bounds.start || fallback.start, end:bounds.end || fallback.end};
+    }
+    $('financeRangeStart').value = financeCustom.start;
+    $('financeRangeEnd').value = financeCustom.end;
+    $('financeRangeError').textContent = '';
+  }
+  financeMode = button.dataset.period;
+  renderFinance();
+});
+
+$('financeRangeForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const start = $('financeRangeStart').value;
+  const end = $('financeRangeEnd').value;
+  if(!validDateKey(start) || !validDateKey(end) || start > end){
+    $('financeRangeError').textContent = 'Укажи даты по порядку: сначала начало, затем конец.';
+    return;
+  }
+  $('financeRangeError').textContent = '';
+  financeCustom = {start, end};
+  renderFinance();
+});
+
+for(const delta of [-1, 1]){
+  const direction = delta < 0 ? 'Prev' : 'Next';
+  $('finance' + direction).addEventListener('click', () => {
+    if(financeMode === 'year') financeYear = Math.max(1, Math.min(9999, financeYear + delta));
+    else [financeYear, financeMonth] = shiftMonth(financeYear, financeMonth, delta);
+    renderFinance();
+  });
+  $('cashback' + direction).addEventListener('click', () => {
+    [cashbackYear, cashbackMonth] = shiftMonth(cashbackYear, cashbackMonth, delta);
+    renderCashbackPlan();
+  });
 }
 
 function defaultDateForView(){
   const n = new Date();
   if(viewYear===n.getFullYear() && viewMonth===n.getMonth()) return ymd(n);
-  return ymd(new Date(viewYear, viewMonth, 1));
+  return monthBounds(viewYear, viewMonth).start;
 }
 
-function updateMonthLabel(){
-  const d = new Date(viewYear, viewMonth, 1);
-  let label = d.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
-  label = label.charAt(0).toUpperCase() + label.slice(1);
-  $('monthLabel').textContent = label;
+function renderHomeMonth(){
+  $('monthLabel').textContent = monthTitle(viewYear, viewMonth);
+  const {start, end} = monthBounds(viewYear, viewMonth);
+  const items = entriesBetween(start, end);
+  const carry = carryoverBalance(start);
+  const totals = summarizePeriod(items, carry);
+  $('homeBalance').textContent = fmt(totals.endBalance);
+  $('homeSummary').innerHTML = summaryCards(totals, carry, 'месяц');
+  renderTable($('homeTbody'), $('homeEmptyState'), items, false);
 }
 
 const DEFAULT_BANK_SUGGESTIONS = ['Альфабанк','ВТБ','OZON банк','Райффайзен','Сбербанк','Тинькофф','Яндекс'];
@@ -1381,40 +1604,49 @@ function syncBankChipActive(){
 }
 
 function render(){
-  updateMonthLabel();
+  renderHomeMonth();
   updateBankChips();
   renderCashbackPlan();
-  renderSummary();
-  renderBanks();
-  renderCategories();
-  renderPeople();
-  renderDynamics();
-  renderTable();
+  renderFinance();
+  if(activeTab === 'historyTab') renderHistory();
+}
+
+function summarizePeriod(items, carry){
+  let income = 0, expense = 0, cashback = 0;
+  for(const entry of items){
+    if(entry.type === 'income') income += entry.amount;
+    else expense += entry.amount;
+    cashback += entry.cashback || 0;
+  }
+  return {income, expense, cashback, endBalance:carry + income - expense};
+}
+
+function summaryCards({income, expense, cashback}, carry, period){
+  const carryLabel = period === 'месяц' ? 'Перенесено с прошлого месяца' : 'Баланс до начала периода';
+  return `
+    <div class="card"><div class="label">${carryLabel}</div><div class="value" style="color:${carry >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(carry)}</div></div>
+    <div class="card income"><div class="label">Доход за ${period}</div><div class="value">${fmt(income)}</div></div>
+    <div class="card expense"><div class="label">Расход за ${period}</div><div class="value">${fmt(expense)}</div></div>
+    <div class="card cashback"><div class="label">Кешбек за ${period}</div><div class="value">${fmt(cashback)}</div></div>
+  `;
 }
 
 function renderSummary(){
-  const me = monthEntries();
-  const income = me.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
-  const expense = me.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
-  const cashback = me.reduce((s,e)=>s+(e.cashback||0),0);
-  const carry = carryoverBalance();
-  const endBalance = carry + income - expense;
-  $('summary').innerHTML = `
-    <div class="card"><div class="label">Перенесено с пред. месяца</div><div class="value" style="color:${carry>=0?'var(--green)':'var(--red)'}">${fmt(carry)}</div></div>
-    <div class="card income"><div class="label">Доход за месяц</div><div class="value">${fmt(income)}</div></div>
-    <div class="card expense"><div class="label">Расход за месяц</div><div class="value">${fmt(expense)}</div></div>
-    <div class="card cashback"><div class="label">Кешбек за месяц</div><div class="value">${fmt(cashback)}</div></div>
-    <div class="card balance"><div class="label">Баланс на конец месяца</div><div class="value">${fmt(endBalance)}</div></div>
+  const carry = financeReport.carry;
+  const totals = summarizePeriod(financeReport.items, carry);
+  $('summary').innerHTML = summaryCards(totals, carry, 'период') + `
+    <div class="card balance"><div class="label">Баланс на конец периода</div><div class="value">${fmt(totals.endBalance)}</div></div>
   `;
 }
 
 function renderBanks(){
-  const me = monthEntries();
+  const me = financeReport.items;
   const banks = Object.create(null);
   me.forEach(e=>{
     const key = e.bank || '';
-    if(!banks[key]) banks[key] = {spent:0, cashback:0, count:0};
+    if(!banks[key]) banks[key] = {income:0, spent:0, cashback:0, count:0};
     if(e.type==='expense') banks[key].spent += e.amount;
+    else banks[key].income += e.amount;
     banks[key].cashback += (e.cashback||0);
     banks[key].count += 1;
   });
@@ -1424,6 +1656,7 @@ function renderBanks(){
     const b = banks[name];
     return `<div class="bank-card">
       <div class="bname">${escapeHtml(name || 'Без банка')}</div>
+      <div class="row"><span>Получено</span><span>${fmt(b.income)}</span></div>
       <div class="row"><span>Потрачено</span><span>${fmt(b.spent)}</span></div>
       <div class="row"><span>Кешбек</span><span>${fmt(b.cashback)}</span></div>
       <div class="row"><span>Операций</span><span>${b.count}</span></div>
@@ -1475,6 +1708,7 @@ function bankOptions(cur){
 }
 
 function renderCashbackPlan(){
+  $('cashbackPeriodLabel').textContent = monthTitle(cashbackYear, cashbackMonth);
   const plan = currentPlanList();
   const cardsEl = $('cbBankCards');
 
@@ -1569,10 +1803,38 @@ function renderCashbackSummary(plan){
 
 let catView = 'expense';   // какие категории показывает аналитика: 'expense' | 'income'
 let openCategory = null;
+function renderBreakdownRow({name, label, amount, percent, color, id, open, details}){
+  return `<div class="cat-row">
+    <button type="button" class="cat-detail-toggle" data-breakdown="${escapeAttr(name)}"
+      aria-expanded="${open}" aria-controls="${id}">
+      <span class="cat-top">
+        <span class="cat-name"><span class="toggle-mark" aria-hidden="true">${open ? '−' : '+'}</span>${label}</span>
+        <span class="cat-nums"><b>${fmt(amount)}</b> · ${percent.toFixed(1).replace('.', ',')}%</span>
+      </span>
+      <span class="cat-track" aria-hidden="true"><span class="cat-fill" style="width:${percent}%;background:${color}"></span></span>
+    </button>
+    <div class="cat-details" id="${id}" ${open ? '' : 'hidden'}>${details}</div>
+  </div>`;
+}
+
+function bindBreakdown(listId, toggleOpen, renderList){
+  const list = $(listId);
+  list.addEventListener('click', ev => {
+    const edit = ev.target.closest('.dyn-op-edit');
+    if(edit){ openEdit(edit.dataset.id); return; }
+    const button = ev.target.closest('button[data-breakdown]');
+    if(!button) return;
+    const name = button.dataset.breakdown;
+    toggleOpen(name);
+    renderList();
+    const replacement = [...list.querySelectorAll('[data-breakdown]')].find(b => b.dataset.breakdown === name);
+    if(replacement) replacement.focus({preventScroll:true});
+  });
+}
+
 function renderCategories(){
   document.querySelectorAll('#catType button').forEach(b => b.classList.toggle('active', b.dataset.ctype === catView));
-  const me = monthEntries().filter(e=>e.type===catView);
-  const month = monthKeyFor(viewYear, viewMonth);
+  const me = financeReport.items.filter(e=>e.type===catView);
   const groups = new Map();
   for(const e of me){
     const name = e.category || '';
@@ -1581,56 +1843,37 @@ function renderCategories(){
     group.amount += e.amount;
     group.operations.push(e);
   }
-  if(openCategory && (openCategory.month !== month || openCategory.type !== catView || !groups.has(openCategory.name))){
+  if(openCategory && (openCategory.period !== financeReport.key || openCategory.type !== catView || !groups.has(openCategory.name))){
     openCategory = null;
   }
   const totalSum = me.reduce((sum, e) => sum + e.amount, 0);
   const rows = [...groups].sort((a,b) => b[1].amount - a[1].amount);
   if(rows.length===0){
-    $('categoryList').innerHTML = '<div class="cat-empty">' + (catView === 'income' ? 'Пока нет доходов за этот месяц' : 'Пока нет трат за этот месяц') + '</div>';
+    $('categoryList').innerHTML = '<div class="cat-empty">' + (catView === 'income' ? 'За выбранный период нет доходов' : 'За выбранный период нет трат') + '</div>';
     return;
   }
   $('categoryList').innerHTML = rows.map(([name, {amount, operations}], i)=>{
     const pct = totalSum ? (amount/totalSum*100) : 0;
     const open = openCategory?.name === name;
-    const detailsId = 'categoryDetails-' + i;
     const details = open ? operations.reverse().sort((a,b) => b.date.localeCompare(a.date))
-      .map(e => renderOperationRow(e, true)).join('') : '';
-    return `<div class="cat-row">
-      <button type="button" class="cat-detail-toggle" data-category="${escapeAttr(name)}"
-        aria-expanded="${open}" aria-controls="${detailsId}">
-        <span class="cat-top">
-          <span class="cat-name"><span class="toggle-mark" aria-hidden="true">${open ? '−' : '+'}</span>${categoryLabel(name, catView)}</span>
-          <span class="cat-nums"><b>${fmt(amount)}</b> · ${pct.toFixed(1)}%</span>
-        </span>
-        <span class="cat-track" aria-hidden="true"><span class="cat-fill" style="width:${pct}%;background:${categoryColor(name, catView)}"></span></span>
-      </button>
-      <div class="cat-details" id="${detailsId}" ${open ? '' : 'hidden'}>${details}</div>
-    </div>`;
+      .map(e => renderOperationRow(e, {showDate:true})).join('') : '';
+    return renderBreakdownRow({name, label:categoryLabel(name, catView), amount, percent:pct,
+      color:categoryColor(name, catView), id:'categoryDetails-' + i, open, details});
   }).join('');
 }
-$('categoryList').addEventListener('click', ev => {
-  const edit = ev.target.closest('.dyn-op-edit');
-  if(edit){ openEdit(edit.dataset.id); return; }
-  const toggle = ev.target.closest('.cat-detail-toggle');
-  if(!toggle) return;
-  const name = toggle.dataset.category;
-  openCategory = openCategory?.name === name ? null : {name, month:monthKeyFor(viewYear, viewMonth), type:catView};
-  renderCategories();
-  const replacement = [...$('categoryList').querySelectorAll('[data-category]')].find(b => b.dataset.category === name);
-  if(replacement) replacement.focus({preventScroll:true});
-});
+bindBreakdown('categoryList', name => {
+  openCategory = openCategory?.name === name ? null : {name, period:financeReport.key, type:catView};
+}, renderCategories);
 $('catType').addEventListener('click', ev=>{
   const b = ev.target.closest('button[data-ctype]'); if(!b) return;
   catView = b.dataset.ctype === 'income' ? 'income' : 'expense';
   renderCategories();
 });
 
-// ===== График баланса: все дни месяца, прокрутка вбок, тап по дню =====
-const DYN = {DAY_W:26, H:200, padL:12, padR:12, padT:14, padB:28, AXIS_W:42};
+// ===== График баланса за выбранный период =====
+const DYN = {H:200, padL:35, padR:35, padT:14, padB:28, AXIS_W:42};
 let dynModel = null;
-let dynSelectedDay = null;
-let dynSelKey = null; // для какого месяца выбран день (чтобы после правки записи график не «прыгал»)
+let dynSelectedIndex = -1, dynSelectedDate = '', dynSelKey = '';
 
 function niceStep(rough){
   const exp = Math.floor(Math.log10(rough));
@@ -1653,38 +1896,64 @@ function axisMoney(v){
   return sign + Math.round(a);
 }
 
-function renderDynamics(){
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const inc = new Array(daysInMonth+1).fill(0), exp = new Array(daysInMonth+1).fill(0);
-  let lastEntryDay = 0;
-  monthEntries().forEach(e=>{
-    const day = Number(e.date.slice(8,10));
-    if(day < 1 || day > daysInMonth) return;
-    if(e.type==='income') inc[day] += e.amount; else exp[day] += e.amount;
-    if(day > lastEntryDay) lastEntryDay = day;
-  });
+function buildBalanceSeries(report, today){
+  if(!report.start || !report.end) return {unit:'day', series:[]};
+  const operations = [...report.items].reverse().sort((a,b) => a.date.localeCompare(b.date));
+  const last = operations[operations.length - 1]?.date || '';
+  const limit = last > today ? last : today;
+  const through = report.end < limit ? report.end : limit;
+  if(through < report.start) return {unit:'day', series:[]};
 
-  // Линию рисуем только до «сегодня» (или до последней операции) — будущие дни не выдумываем.
-  const today = new Date();
-  const monthsAhead = (viewYear - today.getFullYear())*12 + (viewMonth - today.getMonth());
-  let shown = daysInMonth;
-  if(monthsAhead === 0) shown = Math.min(daysInMonth, Math.max(today.getDate(), lastEntryDay));
-  else if(monthsAhead > 0) shown = lastEntryDay;
-
-  const r2 = x => Math.round(x*100)/100;
-  let cum = r2(carryoverBalance());
+  let cursor = dateFromKey(report.start);
+  const end = dateFromKey(through);
+  const dayCount = (end - cursor) / 86400000 + 1;
+  const yearCount = end.getUTCFullYear() - cursor.getUTCFullYear() + 1;
+  const monthCount = (yearCount - 1) * 12 + end.getUTCMonth() - cursor.getUTCMonth() + 1;
+  const unit = dayCount <= 45 ? 'day' : monthCount <= 48 ? 'month' : 'year';
+  const yearStep = Math.max(1, Math.ceil(yearCount / 48));
   const series = [];
-  for(let d=1; d<=shown; d++){
-    cum = r2(cum + inc[d] - exp[d]);
-    series.push({day:d, balance:cum, inc:r2(inc[d]), exp:r2(exp[d])});
+  let balance = report.carry, index = 0;
+
+  while(cursor <= end){
+    const year = cursor.getUTCFullYear(), month = cursor.getUTCMonth(), day = cursor.getUTCDate();
+    const next = unit === 'day' ? dateAtUTC(year, month, day + 1)
+      : unit === 'month' ? dateAtUTC(year, month + 1, 1)
+      : dateAtUTC(year + yearStep, 0, 1);
+    const from = utcKey(cursor);
+    const to = utcKey(next > end ? end : new Date(next.getTime() - 86400000));
+    let income = 0, expense = 0;
+    const items = [];
+    while(index < operations.length && operations[index].date <= to){
+      const e = operations[index++];
+      if(e.type === 'income') income += e.amount;
+      else expense += e.amount;
+      items.push(e);
+    }
+    balance += income - expense;
+    const label = unit === 'day' ? String(day)
+      : unit === 'month' ? cursor.toLocaleDateString('ru-RU', {month:'short', timeZone:'UTC'}).replace('.', '') +
+        (yearCount > 1 ? ' ' + String(year).slice(-2) : '')
+      : String(year);
+    series.push({from, to, label, balance, income, expense, items});
+    cursor = next;
   }
-  dynModel = {daysInMonth, shown, series};
-  const selKey = viewYear + '-' + viewMonth;
-  const keepSel = dynSelKey === selKey && dynSelectedDay && dynSelectedDay <= shown;
-  dynSelKey = selKey;
-  dynSelectedDay = keepSel ? dynSelectedDay : (shown || null);
+  return {unit, series};
+}
+
+function renderDynamics(){
+  const model = buildBalanceSeries(financeReport, ymd(new Date()));
+  const keep = dynSelKey === financeReport.key && dynSelectedDate;
+  dynSelectedIndex = keep ? model.series.findIndex(b => b.from <= dynSelectedDate && dynSelectedDate <= b.to) : -1;
+  if(dynSelectedIndex < 0) dynSelectedIndex = model.series.length - 1;
+  dynSelectedDate = model.series[dynSelectedIndex]?.to || '';
+  dynSelKey = financeReport.key;
+  dynModel = model;
   drawDynamics();
-  requestAnimationFrame(scrollDynamicsToSelected);
+  if(activeTab === 'financeTab') requestAnimationFrame(scrollDynamicsToSelected);
+}
+
+function dynamicsStep(){
+  return dynModel?.unit === 'day' ? 30 : 68;
 }
 
 function drawDynamics(){
@@ -1692,125 +1961,102 @@ function drawDynamics(){
   const ns = 'http://www.w3.org/2000/svg';
   svg.innerHTML = ''; axis.innerHTML = '';
   const m = dynModel; if(!m) return;
-  const {DAY_W, H, padL, padR, padT, padB, AXIS_W} = DYN;
-  const W = padL + padR + (m.daysInMonth-1)*DAY_W;
+  const {H, padL, padR, padT, padB, AXIS_W} = DYN;
+  const step = dynamicsStep();
+  const W = padL + padR + Math.max(m.series.length - 1, 0) * step;
   axis.setAttribute('width', AXIS_W); axis.setAttribute('height', H);
-  const mk = (tag, attrs, parent)=>{
+  const mk = (tag, attrs, parent) => {
     const el = document.createElementNS(ns, tag);
-    for(const k in attrs) el.setAttribute(k, attrs[k]);
-    (parent || svg).appendChild(el); return el;
+    for(const key in attrs) el.setAttribute(key, attrs[key]);
+    (parent || svg).appendChild(el);
+    return el;
   };
 
-  if(m.shown === 0){
+  if(!m.series.length){
     svg.setAttribute('width', 0);
-    $('dynReadout').innerHTML = '<div class="dyn-date">В этом месяце ещё нет операций</div>';
+    $('dynReadout').textContent = 'За выбранный период нет точек баланса';
     $('dynCaption').textContent = '';
     $('dynDayOps').innerHTML = '';
     return;
   }
-  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
-  const vals = m.series.map(s=>s.balance);
-  const maxV = Math.max(...vals), minV = Math.min(...vals);
-  const sc = niceScale(Math.min(0, minV), Math.max(0, maxV), 5);
-  const xFor = d => padL + (d-1)*DAY_W;
-  const yFor = v => padT + (H-padT-padB) * (1 - (v-sc.lo)/(sc.hi-sc.lo));
-
-  // горизонтальные линии и шкала слева (шкала — в отдельном SVG, чтобы не уезжала при прокрутке)
-  sc.ticks.forEach(t=>{
+  const values = m.series.map(s => s.balance);
+  const maxV = Math.max(...values), minV = Math.min(...values);
+  const scale = niceScale(Math.min(0, minV), Math.max(0, maxV), 5);
+  const xFor = i => padL + i * step;
+  const yFor = value => padT + (H - padT - padB) * (1 - (value - scale.lo) / (scale.hi - scale.lo));
+  scale.ticks.forEach(t => {
     const y = yFor(t);
-    const attrs = {x1:0, x2:W, y1:y, y2:y, stroke: t===0 ? '#3b4252' : '#222833', 'stroke-width':1};
-    if(t===0) attrs['stroke-dasharray'] = '4,4';
+    const attrs = {x1:0, x2:W, y1:y, y2:y, stroke:t === 0 ? '#3b4252' : '#222833', 'stroke-width':1};
+    if(t === 0) attrs['stroke-dasharray'] = '4,4';
     mk('line', attrs);
     mk('text', {x:AXIS_W-6, y:y+3.5, 'text-anchor':'end', fill:'#8b93a3', 'font-size':10}, axis).textContent = axisMoney(t);
   });
 
-  // подписи ВСЕХ дней; понедельники — тонкая линия, выходные — тёплым оттенком
-  for(let d=1; d<=m.daysInMonth; d++){
-    const x = xFor(d);
-    const dow = new Date(viewYear, viewMonth, d).getDay();
-    if(d===1 || dow===1) mk('line', {x1:x, x2:x, y1:padT, y2:H-padB, stroke:'#222833', 'stroke-width':1});
-    const isSel = d === dynSelectedDay;
-    const future = d > m.shown;
-    const weekend = dow===0 || dow===6;
-    mk('text', {
-      x:x, y:H-9, 'text-anchor':'middle', 'font-size':10, 'font-weight': isSel ? 700 : 400,
-      fill: isSel ? '#e0a458' : (future ? '#4a5160' : (weekend ? '#c98b80' : '#8b93a3'))
-    }).textContent = d;
-  }
-
-  // область + линия
+  const selected = m.series[dynSelectedIndex];
   const zeroY = yFor(0);
-  const pts = m.series.map(s=>[xFor(s.day), yFor(s.balance)]);
-  const lineD = pts.map((p,i)=>(i?'L':'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const last = pts[pts.length-1], first = pts[0];
-  mk('path', {d: lineD + ' L ' + last[0].toFixed(1) + ' ' + zeroY.toFixed(1) + ' L ' + first[0].toFixed(1) + ' ' + zeroY.toFixed(1) + ' Z', fill:'#e0a458', 'fill-opacity':0.14, stroke:'none'});
-  mk('path', {d: lineD, fill:'none', stroke:'#e0a458', 'stroke-width':2.5, 'stroke-linejoin':'round', 'stroke-linecap':'round'});
-
-  // выбранный день
-  const sel = m.series[dynSelectedDay-1];
-  mk('line', {x1:xFor(sel.day), x2:xFor(sel.day), y1:padT, y2:H-padB, stroke:'#e0a458', 'stroke-width':1, 'stroke-dasharray':'3,3', opacity:0.7});
-
-  m.series.forEach(s=>{
-    mk('circle', {cx:xFor(s.day), cy:yFor(s.balance), r:3, fill:'#e0a458', stroke:'#161a21', 'stroke-width':1.5});
-  });
-  const iMax = vals.indexOf(maxV), iMin = vals.indexOf(minV);
-  if(maxV !== minV){
-    mk('circle', {cx:xFor(m.series[iMax].day), cy:yFor(maxV), r:5, fill:'#7fb88a', stroke:'#161a21', 'stroke-width':1.5});
-    mk('circle', {cx:xFor(m.series[iMin].day), cy:yFor(minV), r:5, fill:'#d9776b', stroke:'#161a21', 'stroke-width':1.5});
+  const path = m.series.map((s,i) => (i ? 'L' : 'M') + xFor(i).toFixed(1) + ' ' + yFor(s.balance).toFixed(1)).join(' ');
+  if(m.series.length > 1){
+    mk('path', {d:path + ' L ' + xFor(m.series.length - 1) + ' ' + zeroY + ' L ' + xFor(0) + ' ' + zeroY + ' Z', fill:'#e0a458', 'fill-opacity':0.14, stroke:'none'});
+    mk('path', {d:path, fill:'none', stroke:'#e0a458', 'stroke-width':2.5, 'stroke-linejoin':'round', 'stroke-linecap':'round'});
   }
-  mk('circle', {cx:xFor(sel.day), cy:yFor(sel.balance), r:7.5, fill:'none', stroke:'#e0a458', 'stroke-width':2});
-
-  // невидимые «кнопки» на каждый день — по ним работает тап
-  m.series.forEach(s=>{
-    mk('rect', {x:xFor(s.day)-DAY_W/2, y:0, width:DAY_W, height:H, fill:'transparent', 'data-day':s.day, style:'cursor:pointer'});
+  const sx = xFor(dynSelectedIndex);
+  mk('line', {x1:sx, x2:sx, y1:padT, y2:H-padB, stroke:'#e0a458', 'stroke-dasharray':'3,3', opacity:0.7});
+  const iMax = values.indexOf(maxV), iMin = values.indexOf(minV);
+  m.series.forEach((s,i) => {
+    const x = xFor(i), y = yFor(s.balance);
+    const extreme = maxV === minV ? '' : i === iMax ? '#7fb88a' : i === iMin ? '#d9776b' : '';
+    mk('circle', {cx:x, cy:y, r:extreme ? 5 : 3, fill:extreme || '#e0a458', stroke:'#161a21', 'stroke-width':1.5});
+    if(i === dynSelectedIndex) mk('circle', {cx:x, cy:y, r:7.5, fill:'none', stroke:'#e0a458', 'stroke-width':2});
+    mk('text', {x, y:H-9, 'text-anchor':'middle', 'font-size':10,
+      fill:i === dynSelectedIndex ? '#e0a458' : '#8b93a3'}).textContent = s.label;
+    mk('rect', {x:Math.max(0,x-step/2), y:0, width:step, height:H, fill:'transparent', 'data-point':i, style:'cursor:pointer'});
   });
-
-  // строка с подробностями выбранного дня
-  const dateStr = new Date(viewYear, viewMonth, sel.day).toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'long'});
-  const delta = (sel.inc || sel.exp)
-    ? (sel.inc ? '<span class="pos">+' + fmt(sel.inc) + '</span>' : '') + (sel.exp ? '<span class="neg">−' + fmt(sel.exp) + '</span>' : '')
+  const delta = selected.items.length
+    ? (selected.income ? '<span class="pos">+' + fmt(selected.income) + '</span>' : '') +
+      (selected.expense ? '<span class="neg">−' + fmt(selected.expense) + '</span>' : '')
     : '<span class="none">операций не было</span>';
-  $('dynReadout').innerHTML = '<div class="dyn-date">' + dateStr + '</div><div class="dyn-row"><span class="dyn-bal">' + fmt(sel.balance) + '</span><span class="dyn-delta">' + delta + '</span></div>';
-
-  const shortDate = s => s.day + ' ' + new Date(viewYear, viewMonth, s.day).toLocaleDateString('ru-RU', {month:'short'}).replace('.', '');
-  const hint = 'Листай график вбок, нажми на день — увидишь баланс.';
+  const title = selected.from === selected.to ? dateTitle(selected.from) : dateTitle(selected.from) + ' — ' + dateTitle(selected.to);
+  $('dynReadout').innerHTML = '<div class="dyn-date">' + title + '</div><div class="dyn-row"><span class="dyn-bal">' +
+    fmt(selected.balance) + '</span><span class="dyn-delta">' + delta + '</span></div>';
+  const hint = 'Нажми на точку, чтобы увидеть операции.';
   $('dynCaption').innerHTML = maxV !== minV
-    ? '<span class="pos">▲ ' + fmt(maxV) + '</span> (' + shortDate(m.series[iMax]) + ') · <span class="neg">▼ ' + fmt(minV) + '</span> (' + shortDate(m.series[iMin]) + ')<br>' + hint
+    ? '<span class="pos">▲ ' + fmt(maxV) + '</span> (' + dateTitle(m.series[iMax].to) + ') · ' +
+      '<span class="neg">▼ ' + fmt(minV) + '</span> (' + dateTitle(m.series[iMin].to) + ')<br>' + hint
     : hint;
-  renderDayOps(sel.day);
+  renderPointOps(selected, title);
 }
 
 function scrollDynamicsToSelected(){
-  const sc = $('dynamicsScroll');
-  if(!sc || !dynModel || !dynSelectedDay || !sc.clientWidth) return; // скрыт (блок свёрнут) — прокрутим при раскрытии
-  const x = DYN.padL + (dynSelectedDay-1)*DYN.DAY_W;
-  sc.scrollLeft = Math.max(0, x - sc.clientWidth/2);
+  const scroll = $('dynamicsScroll');
+  if(!dynModel || dynSelectedIndex < 0 || !scroll.clientWidth) return;
+  const x = DYN.padL + dynSelectedIndex * dynamicsStep();
+  scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
 }
 
-$('dynamicsChart').addEventListener('click', ev=>{
-  const r = ev.target.closest && ev.target.closest('rect[data-day]');
-  if(!r) return;
-  dynSelectedDay = Number(r.getAttribute('data-day'));
+$('dynamicsChart').addEventListener('click', ev => {
+  const rect = ev.target.closest('rect[data-point]');
+  if(!rect) return;
+  dynSelectedIndex = Number(rect.dataset.point);
+  dynSelectedDate = dynModel.series[dynSelectedIndex].to;
   drawDynamics();
 });
 
-function renderTable(){
-  const tbody = $('tbody');
-  // Полная история: новые операции сверху, с разделителем при смене месяца.
-  const sorted = [...entries].reverse().sort((a,b)=> b.date.localeCompare(a.date));
-  if(sorted.length===0){
-    tbody.innerHTML='';
-    $('emptyState').style.display='block';
-    return;
-  }
-  $('emptyState').style.display='none';
+function renderHistory(){
+  renderTable($('tbody'), $('emptyState'), entries, true);
+}
+
+function renderTable(tbody, emptyState, operations, withMonthDividers){
+  const sorted = [...operations].reverse().sort((a,b) => b.date.localeCompare(a.date));
+  tbody.closest('table').hidden = !sorted.length;
+  emptyState.hidden = !!sorted.length;
   let previousMonth = '';
   const rows = [];
   sorted.forEach(e=>{
     const d = new Date(e.date+'T00:00:00');
     const monthKey = e.date.slice(0,7);
-    if(monthKey !== previousMonth){
+    if(withMonthDividers && monthKey !== previousMonth){
       const monthTitle = d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
       rows.push(`<tr class="month-divider"><td colspan="8">${monthTitle.charAt(0).toLocaleUpperCase('ru-RU')+monthTitle.slice(1)}</td></tr>`);
       previousMonth = monthKey;
@@ -1831,20 +2077,25 @@ function renderTable(){
   });
   tbody.innerHTML = rows.join('');
 
-  tbody.querySelectorAll('.del').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const idx = entries.findIndex(e=>e.id === btn.dataset.id);
-      if(idx < 0) return;
-      const removed = entries.splice(idx, 1)[0];
-      await saveEntries();
-      render();
-      showUndo(removed, idx);
-    });
-  });
-  tbody.querySelectorAll('.edit').forEach(btn=>{
-    btn.addEventListener('click', ()=>openEdit(btn.dataset.id));
-  });
 }
+
+async function onOperationAction(ev){
+  const button = ev.target.closest('button[data-id]');
+  if(!button) return;
+  if(button.classList.contains('edit')){
+    openEdit(button.dataset.id);
+    return;
+  }
+  if(!button.classList.contains('del')) return;
+  const index = entries.findIndex(e => e.id === button.dataset.id);
+  if(index < 0) return;
+  const [removed] = entries.splice(index, 1);
+  await saveEntries();
+  render();
+  showUndo(removed, index);
+}
+$('homeTbody').addEventListener('click', onOperationAction);
+$('tbody').addEventListener('click', onOperationAction);
 
 // ===== Всплывающая подсказка с кнопкой «Отменить» =====
 let undoTimer = null;
@@ -2144,21 +2395,14 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   setTimeout(()=>{ $('formHint').textContent=''; }, 1500);
 });
 
-$('prevMonth').addEventListener('click', ()=>{
-  viewMonth--;
-  if(viewMonth < 0){ viewMonth = 11; viewYear--; }
-  render();
+function moveHomeMonth(delta){
+  [viewYear, viewMonth] = shiftMonth(viewYear, viewMonth, delta);
   $('f-date').value = defaultDateForView();
   syncAutoCashback('f');
-});
-
-$('nextMonth').addEventListener('click', ()=>{
-  viewMonth++;
-  if(viewMonth > 11){ viewMonth = 0; viewYear++; }
-  render();
-  $('f-date').value = defaultDateForView();
-  syncAutoCashback('f');
-});
+  renderHomeMonth();
+}
+$('prevMonth').addEventListener('click', () => moveHomeMonth(-1));
+$('nextMonth').addEventListener('click', () => moveHomeMonth(1));
 
 // default date to today (or 1st of viewed month if browsing a different month)
 $('f-date').value = defaultDateForView();
@@ -2201,11 +2445,12 @@ async function applyBackup(raw){
     + (clean.dropped ? '\nБудет пропущено повреждённых записей: ' + clean.dropped + '.' : '');
   if(!confirm(msg)) return null;
   const isNew = Number(data.schemaVersion) >= 3 || Number(data.backupVersion) >= 3;
+  const savedIncomeCategories = normalizeCats(data.incomeCategories);
   const st = {
     entries: clean.entries,
     cashbackPlans: plainObj(data.cashbackPlans) ? data.cashbackPlans : cashbackPlans,
     categories: normalizeCats(data.categories) || categoryList,
-    incomeCategories: normalizeCats(data.incomeCategories) || incomeCategoryList,
+    incomeCategories: savedIncomeCategories || incomeCategoryList,
     people: normalizePeople(data.people) || peopleList,
     bankList: normalizeBanks(data.banks),
     bankLabels: data.bankLabels
@@ -2213,6 +2458,7 @@ async function applyBackup(raw){
   const out = isNew
     ? {...st, bankList:st.bankList || banksFromHistory(st.entries, st.cashbackPlans, st.bankLabels)}
     : migrateToV3(st).state;
+  if(savedIncomeCategories && (Number(data.schemaVersion) || 0) < SCHEMA_VERSION) renameDefaultWorkIncome(out);
   const cur = normalizeCurrency(data.currency) || currency;
   const writes = [
     [PRERESTORE_KEY, JSON.stringify(makeBackupObject())],
@@ -2315,27 +2561,50 @@ $('fileInput').addEventListener('change', async (ev)=>{
   try{
     const r = await applyBackup(await file.text());
     if(r){
-      $('formHint').textContent = 'Полный бэкап восстановлен ✓ (' + entries.length + ' операций)';
-      setTimeout(()=>{ $('formHint').textContent=''; }, 3000);
+      $('fileBackupStatus').textContent = 'Полный бэкап восстановлен ✓ (' + entries.length + ' операций)';
+      setTimeout(()=>{ $('fileBackupStatus').textContent=''; }, 3000);
     }
   }catch(e){ alert('Не получилось прочитать файл: ' + e.message); }
   ev.target.value = '';
 });
 
-function bindCollapse(buttonId, contentId, onOpen){
-  const btn = $(buttonId), content = $(contentId);
-  btn.addEventListener('click', ()=>{
-    const open = content.hidden;
-    content.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
-    const mark = btn.querySelector('.toggle-mark'); if(mark) mark.textContent = open ? '−' : '＋';
-    if(open && onOpen) onOpen();
-  });
+$('cashbackHelpToggle').addEventListener('click', () => {
+  const content = $('cashbackHelp');
+  const open = content.hidden;
+  content.hidden = !open;
+  $('cashbackHelpToggle').setAttribute('aria-expanded', String(open));
+});
+
+function selectTab(button){
+  const next = button.getAttribute('aria-controls');
+  if(next === activeTab) return;
+  activeTab = next;
+  for(const tab of $('tabBar').querySelectorAll('[role="tab"]')){
+    const selected = tab === button;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+  if(activeTab === 'historyTab') renderHistory();
+  if(activeTab === 'financeTab') requestAnimationFrame(scrollDynamicsToSelected);
+  window.scrollTo(0, 0);
 }
-bindCollapse('cashbackGroupToggle','cashbackGroupContent');
-bindCollapse('cashbackHelpToggle','cashbackHelp');
-// при раскрытии «Финансов» график сам прокручивается к выбранному дню (пока блок скрыт, у него нулевая ширина)
-bindCollapse('financeGroupToggle','financeGroupContent', ()=>requestAnimationFrame(scrollDynamicsToSelected));
+
+$('tabBar').addEventListener('click', ev => {
+  const button = ev.target.closest('[role="tab"]');
+  if(button) selectTab(button);
+});
+$('tabBar').addEventListener('keydown', ev => {
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) return;
+  const buttons = [...$('tabBar').querySelectorAll('[role="tab"]')];
+  const index = buttons.indexOf(ev.target);
+  if(index < 0) return;
+  ev.preventDefault();
+  const target = ev.key === 'Home' ? buttons[0] : ev.key === 'End' ? buttons[buttons.length - 1]
+    : buttons[(index + (ev.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length];
+  selectTab(target);
+  target.focus();
+});
 
 $('bankChips').addEventListener('click', (ev)=>{
   if(ev.target.closest('#editBanksChip')){ openMgr('banks'); return; }
@@ -2610,14 +2879,14 @@ $('addBankPlanBtn').addEventListener('click', ()=>{
 });
 
 $('copyPrevPlanBtn').addEventListener('click', ()=>{
-  const prevKey = prevMonthKey();
+  const prevKey = monthKeyFor(...shiftMonth(cashbackYear, cashbackMonth, -1));
   const prevPlan = cashbackPlans[prevKey];
   if(!prevPlan || prevPlan.length === 0){
     alert('В прошлом месяце ещё нет данных по кешбеку');
     return;
   }
   if(currentPlanList().length && !confirm('В этом месяце кешбек уже заполнен. Заменить его данными прошлого месяца?')) return;
-  const key = monthKeyFor(viewYear, viewMonth);
+  const key = monthKeyFor(cashbackYear, cashbackMonth);
   cashbackPlans[key] = JSON.parse(JSON.stringify(prevPlan)).map(b=>({
     ...b,
     id: newId() + Math.random().toString(36).slice(2,4)
@@ -2789,7 +3058,6 @@ function loadPeople(){
     const raw = localStorage.getItem(PEOPLE_KEY);
     const p = raw ? normalizePeople(JSON.parse(raw)) : null;
     peopleList = p || JSON.parse(JSON.stringify(DEFAULT_PEOPLE));
-    peopleScope = localStorage.getItem(PEOPLE_SCOPE_KEY) === 'all' ? 'all' : 'month';
     unmarkedAsSelf = localStorage.getItem(PEOPLE_UNMARKED_KEY) === '1';
     peopleType = localStorage.getItem(PEOPLE_TYPE_KEY) === 'income' ? 'income' : 'expense';
   }catch(e){
@@ -3034,9 +3302,13 @@ function renamePersonEverywhere(oldName, newName){
   saveEntries();
 }
 
-// ===== Аналитика: «На кого потрачено» и «От кого получено» =====
-function renderWorkBlock(list){
-  if(!list.length) return '';
+// ===== Итог по рабочим категориям =====
+function renderWork(){
+  const list = financeReport.items.filter(isWorkEntry);
+  const panel = $('workSection');
+  const body = $('workBody');
+  panel.hidden = !list.length;
+  if(panel.hidden){ body.innerHTML = ''; return; }
   const sum = a => a.reduce((s, e) => s + e.amount, 0);
   const inc = list.filter(e => e.type === 'income'), exp = list.filter(e => e.type === 'expense');
   const rows = (arr, type) => {
@@ -3045,41 +3317,52 @@ function renderWorkBlock(list){
     return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, v]) =>
       '<div class="work-sub"><span>' + categoryLabel(n, type) + '</span><span>' + fmt(v) + '</span></div>').join('');
   };
-  const res = sum(inc) - sum(exp);
-  return '<div class="work-block"><div class="work-title">💼 Работа</div>'
-    + (inc.length ? '<div class="work-line"><span>Доход от работы</span><b class="pos">+' + fmt(sum(inc)) + '</b></div>' + rows(inc, 'income') : '')
-    + (exp.length ? '<div class="work-line"><span>Расходы на работу</span><b class="neg">−' + fmt(sum(exp)) + '</b></div>' + rows(exp, 'expense') : '')
-    + '<div class="work-line total"><span>Итого</span><b class="' + (res >= 0 ? 'pos' : 'neg') + '">' + (res >= 0 ? '+' : '−') + fmt(Math.abs(res)) + '</b></div>'
-    + '<div class="people-hint">Рабочие операции не входят в «на себя / не на себя». Какие категории рабочие, настраивается кнопкой 💼 в окне ✏️.</div></div>';
+  const income = sum(inc), expense = sum(exp);
+  const res = income - expense;
+  body.innerHTML = (inc.length ? '<div class="work-line"><span>Доход от работы</span><b class="pos">+' + fmt(income) + '</b></div>' + rows(inc, 'income') : '')
+    + (exp.length ? '<div class="work-line"><span>Расходы на работу</span><b class="neg">−' + fmt(expense) + '</b></div>' + rows(exp, 'expense') : '')
+    + '<div class="work-line total"><span>Итого</span><b class="' + (res >= 0 ? 'pos' : 'neg') + '">' + (res >= 0 ? '+' : '−') + fmt(Math.abs(res)) + '</b></div>';
 }
 
+// ===== Аналитика: «На кого потрачено» и «От кого получено» =====
+let openPerson = null;
 function renderPeople(){
   const body = $('peopleBody');
   const inc = peopleType === 'income';
-  document.querySelectorAll('#peopleScope button').forEach(b => b.classList.toggle('active', b.dataset.scope === peopleScope));
   document.querySelectorAll('#peopleType button').forEach(b => b.classList.toggle('active', b.dataset.ptype === peopleType));
   $('peopleTitle').textContent = inc ? 'От кого получено' : 'На кого потрачено';
-  const scoped = peopleScope === 'all' ? entries : monthEntries();
-  const src = scoped.filter(e => e.type === peopleType && !isWorkEntry(e));   // рабочие — отдельным блоком ниже
-  const workHtml = renderWorkBlock(scoped.filter(isWorkEntry));
+  const src = financeReport.items.filter(e => e.type === peopleType && !isWorkEntry(e));   // рабочие — отдельным блоком ниже
   const total = src.reduce((s, e) => s + e.amount, 0);
   if(!src.length){
-    body.innerHTML = '<div class="cat-empty">Пока нет ' + (inc ? 'доходов' : 'трат') + (peopleScope === 'month' ? ' за этот месяц' : '') + '</div>' + workHtml;
+    openPerson = null;
+    body.innerHTML = '<div class="cat-empty">За выбранный период нет ' + (inc ? 'доходов' : 'трат') + '</div>';
     return;
   }
   const selfName = selfPerson().name;
-  const totals = Object.create(null);
+  const merge = !inc && unmarkedAsSelf;
+  const groups = new Map();
   let unmarkedRaw = 0, unmarkedCount = 0;
-  const add = (name, amount) => { totals[name] = (totals[name] || 0) + amount; };
-  src.forEach(e => {
-    if(e.personShares) e.personShares.forEach(share => add(share.name, share.cents / 100));
-    else if(e.person) add(e.person, e.amount);
-    else { unmarkedRaw += e.amount; unmarkedCount++; }
-  });
-  const merge = !inc && unmarkedAsSelf;          // «без отметки = на себя» работает только для трат
+  const add = (name, entry, amount) => {
+    if(!groups.has(name)) groups.set(name, {sum:0, operations:[]});
+    const group = groups.get(name);
+    group.sum += amount;
+    group.operations.push({entry, amount});
+  };
+  for(const e of src){
+    if(e.personShares) e.personShares.forEach(share => add(share.name, e, share.cents / 100));
+    else if(e.person) add(e.person, e, e.amount);
+    else {
+      unmarkedRaw += e.amount;
+      unmarkedCount++;
+      add(merge ? selfName : '', e, e.amount);
+    }
+  }
+  if(openPerson && (openPerson.period !== financeReport.key || openPerson.type !== peopleType || !groups.has(openPerson.name))){
+    openPerson = null;
+  }
   const unmarked = merge ? 0 : unmarkedRaw;
-  const selfSum = (totals[selfName] || 0) + (merge ? unmarkedRaw : 0);
-  const othersSum = Object.keys(totals).filter(n => n !== selfName).reduce((s, n) => s + totals[n], 0);
+  const selfSum = groups.get(selfName)?.sum || 0;
+  const othersSum = [...groups].reduce((sum, [name, group]) => name && name !== selfName ? sum + group.sum : sum, 0);
   const pct = v => total ? v / total * 100 : 0;
   const p1 = v => pct(v).toFixed(1).replace('.', ',') + '%';
   const selfLabel = inc ? 'От себя' : 'На себя', othersLabel = inc ? 'От других' : 'Не на себя';
@@ -3092,25 +3375,22 @@ function renderPeople(){
     + '<div><span class="dot" style="background:#e0a458"></span>' + selfLabel + ' <b>' + fmt(selfSum) + '</b> · ' + p1(selfSum)
     + ((merge && unmarkedRaw) ? ' <span class="sub">(включая ' + fmt(unmarkedRaw) + ' без отметки)</span>' : '') + '</div>'
     + '<div><span class="dot" style="background:#6b9bd1"></span>' + othersLabel + ' <b>' + fmt(othersSum) + '</b> · ' + p1(othersSum) + '</div>'
-    + (unmarked ? '<div><span class="dot" style="background:#4a5160"></span>Без отметки <b>' + fmt(unmarked) + '</b> · ' + p1(unmarked) + '</div>' : '')
+    + (!merge && unmarkedCount ? '<div><span class="dot" style="background:#4a5160"></span>Без отметки <b>' + fmt(unmarked) + '</b> · ' + p1(unmarked) + '</div>' : '')
     + '</div>';
 
-  // по каждому человеку
-  const rows = Object.keys(totals).map(n => ({name:n, sum:totals[n]}));
-  if(merge && unmarkedRaw){
-    const r = rows.find(x => x.name === selfName);
-    if(r) r.sum += unmarkedRaw; else rows.push({name:selfName, sum:unmarkedRaw});
-  }
-  if(unmarked) rows.push({name:'', sum:unmarked});
-  rows.sort((a, b) => b.sum - a.sum);
-  html += rows.map(r => {
-    const color = r.name ? personColor(r.name) : '#4a5160';
-    return '<div class="cat-row"><div class="cat-top"><span class="cat-name">' + (r.name ? personLabel(r.name) : 'Без отметки') + '</span>'
-      + '<span class="cat-nums"><b>' + fmt(r.sum) + '</b> · ' + p1(r.sum) + '</span></div>'
-      + '<div class="cat-track"><div class="cat-fill" style="width:' + pct(r.sum) + '%;background:' + color + '"></div></div></div>';
+  const rows = [...groups].sort((a, b) => b[1].sum - a[1].sum);
+  html += rows.map(([name, {sum, operations}], i) => {
+    const open = openPerson?.name === name;
+    const details = open ? operations.reverse().sort((a,b) => b.entry.date.localeCompare(a.entry.date))
+      .map(({entry, amount}) => renderOperationRow(entry, {
+        showDate:true,
+        person:{amount, unmarked:merge && !entry.person && !entry.personShares}
+      })).join('') : '';
+    return renderBreakdownRow({name, label:name ? personLabel(name) : 'Без отметки', amount:sum, percent:pct(sum),
+      color:name ? personColor(name) : '#4a5160', id:'personDetails-' + i, open, details});
   }).join('');
 
-  if(unmarkedRaw){
+  if(unmarkedCount){
     if(!inc){
       html += '<label class="people-opt"><input type="checkbox" id="unmarkedSelf"' + (unmarkedAsSelf ? ' checked' : '') + '><span>Траты без отметки «На кого» (' + unmarkedCount + ' шт.) считать тратами на себя</span></label>';
       if(!unmarkedAsSelf) html += '<div class="people-hint">Старые записи не имеют отметки. Можно отметить их через ✎ в истории или включить галочку выше.</div>';
@@ -3118,14 +3398,11 @@ function renderPeople(){
       html += '<div class="people-hint">У ' + unmarkedCount + ' доходов нет отметки «От кого». Отметить их можно через ✎ в истории.</div>';
     }
   }
-  body.innerHTML = html + workHtml;
+  body.innerHTML = html;
 }
-$('peopleScope').addEventListener('click', ev => {
-  const b = ev.target.closest('button[data-scope]'); if(!b) return;
-  peopleScope = b.dataset.scope === 'all' ? 'all' : 'month';
-  try{ localStorage.setItem(PEOPLE_SCOPE_KEY, peopleScope); }catch(e){}
-  renderPeople();
-});
+bindBreakdown('peopleBody', name => {
+  openPerson = openPerson?.name === name ? null : {name, period:financeReport.key, type:peopleType};
+}, renderPeople);
 $('peopleType').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-ptype]'); if(!b) return;
   peopleType = b.dataset.ptype === 'income' ? 'income' : 'expense';
@@ -3139,31 +3416,31 @@ $('peopleBody').addEventListener('change', ev => {
   renderPeople();
 });
 
-// ===== Операции выбранного дня (под графиком) =====
-function renderDayOps(day){
+// ===== Операции выбранной точки графика =====
+function renderPointOps(point, title){
   const box = $('dynDayOps');
-  const p2 = n => String(n).padStart(2, '0');
-  const key = viewYear + '-' + p2(viewMonth + 1) + '-' + p2(day);
-  const list = entries.filter(e => e.date === key).reverse(); // новые сверху, как в истории
-  const dateStr = new Date(viewYear, viewMonth, day).toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
-  if(list.length === 0){
-    box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + '</div><div class="dyn-ops-empty">В этот день операций не было</div>';
-    return;
-  }
-  box.innerHTML = '<div class="dyn-ops-title">Операции за ' + dateStr + ' · ' + list.length + '</div>' + list.map(e => renderOperationRow(e)).join('');
+  box.innerHTML = '<div class="dyn-ops-title">Операции · ' + title + '</div>' + (point.items.length
+    ? point.items.map(e => renderOperationRow(e, {showDate:point.from !== point.to})).join('')
+    : '<div class="dyn-ops-empty">За этот промежуток операций не было</div>');
 }
-function renderOperationRow(e, showDate = false){
+function renderOperationRow(e, {showDate = false, person} = {}){
   const inc = e.type === 'income';
   const meta = [showDate
-    ? new Date(e.date + 'T00:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'})
+    ? dateTitle(e.date)
     : categoryLabel(e.category, e.type)];
-  const people = entryPeopleLabel(e);
-  if(people) meta.push(people);
+  if(person){
+    if(showDate) meta.push(categoryLabel(e.category, e.type));
+    if(e.personShares) meta.push('вся операция ' + fmt(e.amount));
+    if(person.unmarked) meta.push('без отметки');
+  }else{
+    const people = entryPeopleLabel(e);
+    if(people) meta.push(people);
+  }
   if(e.bank) meta.push(escapeHtml(e.bank));
   if(!inc && e.cashback) meta.push('кешбек ' + fmt(e.cashback));
   return '<div class="dyn-op">'
     + '<div class="dyn-op-main"><div class="dyn-op-desc">' + escapeHtml(e.desc || '—') + '</div><div class="dyn-op-meta">' + meta.join(' · ') + '</div></div>'
-    + '<div class="dyn-op-amt ' + (inc ? 'pos' : 'neg') + '">' + (inc ? '+' : '−') + fmt(e.amount) + '</div>'
+    + '<div class="dyn-op-amt ' + (inc ? 'pos' : 'neg') + '">' + (inc ? '+' : '−') + fmt(person?.amount ?? e.amount) + '</div>'
     + '<button type="button" class="dyn-op-edit" data-id="' + escapeAttr(e.id) + '" title="Изменить" aria-label="Изменить">✎</button>'
     + '</div>';
 }
