@@ -506,7 +506,7 @@
   .calculator input{font-size:16px;}
   .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;}
   .calculator:not(:focus-within) .calc-keys{display:none;}
-  .calc-keys button{min-height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--amber);font:inherit;cursor:pointer;touch-action:manipulation;}
+  .calc-keys button{min-height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--amber);font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;}
   .calc-result{margin-top:4px;color:var(--muted);font-size:0.75rem;}
   .calc-result[hidden]{display:none;}
   .cat-detail-toggle{display:block;grid-column:1 / -1;width:100%;padding:4px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;}
@@ -905,7 +905,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.5';
+const APP_VERSION = '4.6';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -3347,19 +3347,56 @@ function updateAmountPreview(input){
   showCalculation(input, hasArithmetic(input.value) ? calculateExpression(input.value)?.cents : undefined);
 }
 
+function insertCalculatorKey(button){
+  const input = button.closest('.calculator')?.querySelector('[data-calc-input]');
+  if(!input) return;
+  const start = input.selectionStart, end = input.selectionEnd;
+  const key = button.dataset.calcKey;
+  if(input.value.length - (end - start) + key.length > CALC_LENGTH_LIMIT) return;
+  if(input !== document.activeElement) input.focus({preventScroll:true});
+  input.value = input.value.slice(0, start) + key + input.value.slice(end);
+  input.setSelectionRange(start + key.length, start + key.length);
+  input.dispatchEvent(new Event('input', {bubbles:true}));
+}
+
 function bindCalculatorKeys(container){
-  container.addEventListener('pointerdown', ev => {
-    if(ev.target.closest('[data-calc-key]')) ev.preventDefault();
+  const keyFrom = ev => ev.target.closest?.('[data-calc-key]');
+  let tap = null;
+  const changedTouch = ev => Array.from(ev.changedTouches).find(touch => touch.identifier === tap?.identifier);
+  const moved = touch => Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 12;
+
+  container.addEventListener('touchstart', ev => {
+    tap = null;
+    const button = keyFrom(ev);
+    if(!button || ev.touches.length !== 1) return;
+    const finger = ev.changedTouches[0];
+    tap = {button, identifier:finger.identifier, x:finger.clientX, y:finger.clientY};
+    // Клавиатура остаётся открытой, а знак вставляется на touchend один раз.
+    ev.preventDefault();
+  }, {passive:false});
+  container.addEventListener('touchmove', ev => {
+    const finger = changedTouch(ev);
+    if(finger && moved(finger)) tap = null;
+  }, {passive:true});
+  container.addEventListener('touchcancel', ev => {
+    if(changedTouch(ev)) tap = null;
+  });
+  container.addEventListener('touchend', ev => {
+    const finger = changedTouch(ev);
+    if(!finger) return;
+    const button = tap.button;
+    const activate = !ev.touches.length && !moved(finger);
+    tap = null;
+    ev.preventDefault();
+    if(activate) insertCalculatorKey(button);
+  }, {passive:false});
+
+  container.addEventListener('mousedown', ev => {
+    if(ev.button === 0 && keyFrom(ev)) ev.preventDefault();
   });
   container.addEventListener('click', ev => {
-    const button = ev.target.closest('[data-calc-key]');
-    if(!button) return;
-    const input = button.closest('.calculator').querySelector('[data-calc-input]');
-    const start = input.selectionStart, end = input.selectionEnd;
-    if(input.value.length - (end - start) >= CALC_LENGTH_LIMIT) return;
-    input.focus({preventScroll:true});
-    input.setRangeText(button.dataset.calcKey, start, end, 'end');
-    input.dispatchEvent(new Event('input', {bubbles:true}));
+    const button = keyFrom(ev);
+    if(button) insertCalculatorKey(button);
   });
 }
 
