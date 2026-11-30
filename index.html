@@ -345,6 +345,13 @@
   }
   .tab-panel[hidden],.range-form[hidden],.period-nav[hidden],.work-section[hidden],.period-dates[hidden],.empty[hidden],.history-section table[hidden]{display:none;}
   .history-section{margin-top:8px;}
+  .history-search{position:relative;}
+  .history-search input{font-size:16px;padding-right:46px;min-height:42px;}
+  .history-search input::-webkit-search-cancel-button{display:none;}
+  .history-search-clear{position:absolute;top:0;right:0;width:42px;height:100%;border:0;border-radius:6px;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;}
+  .history-search-clear:hover{color:var(--amber);}
+  .history-search-status{margin-top:6px;color:var(--muted);font-size:0.78rem;}
+  .history-search-status:empty{display:none;}
   .history-title{font-size:0.95rem;font-weight:700;margin:0 0 12px;color:var(--text);}
   tr.month-divider td{display:table-cell!important;background:var(--panel);color:var(--amber);font-weight:700;border-top:2px solid var(--amber);padding:10px 12px;}
   @media(max-width:600px){tr.month-divider td{display:block!important;}}
@@ -496,6 +503,12 @@
   .share-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px;font-size:0.75rem;color:var(--muted);}
   .share-status .invalid{color:var(--red);}
   .share-reset{padding:3px 0;background:none;border:0;color:var(--amber);font:inherit;cursor:pointer;text-decoration:underline;}
+  .calculator input{font-size:16px;}
+  .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px;}
+  .calculator:not(:focus-within) .calc-keys{display:none;}
+  .calc-keys button{min-height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--amber);font:inherit;cursor:pointer;touch-action:manipulation;}
+  .calc-result{margin-top:4px;color:var(--muted);font-size:0.75rem;}
+  .calc-result[hidden]{display:none;}
   .cat-detail-toggle{display:block;grid-column:1 / -1;width:100%;padding:4px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;}
   .cat-detail-toggle .cat-track,.cat-detail-toggle .cat-fill{display:block;}
   .cat-detail-toggle:hover .cat-name,.cat-detail-toggle[aria-expanded="true"] .cat-name{color:var(--amber);}
@@ -584,9 +597,9 @@
 <label id="descLabel">Описание</label>
 <input id="f-desc" placeholder="Что куплено" required="" type="text"/>
 </div>
-<div id="amountField">
-<label>Сумма, <span class="cur-sym">₽</span></label>
-<input id="f-amount" inputmode="decimal" placeholder="0" required="" type="text"/>
+<div id="amountField" class="calculator">
+<label for="f-amount">Сумма, <span class="cur-sym">₽</span></label>
+<input id="f-amount" data-calc-input inputmode="decimal" placeholder="0" required="" type="text" aria-describedby="f-amount-result"/>
 </div>
 <div>
 <label id="bankLabel">Банк</label>
@@ -734,6 +747,11 @@
 </section>
 <section class="tab-panel" id="historyTab" role="tabpanel" aria-labelledby="historyTabButton" hidden>
 <h2 class="tab-title" id="historyTitle">История операций</h2>
+<div class="history-search" role="search">
+  <input id="historySearch" type="search" placeholder="Поиск по описанию или категории" aria-label="Поиск по описанию или категории" autocomplete="off" spellcheck="false">
+  <button class="history-search-clear" id="historySearchClear" type="button" aria-label="Очистить поиск" hidden>×</button>
+</div>
+<div class="history-search-status" id="historySearchStatus" role="status"></div>
 <div class="history-section" id="historySection"><table aria-labelledby="historyTitle">
 <thead>
 <tr>
@@ -748,7 +766,7 @@
 </tr>
 </thead>
 <tbody id="tbody"></tbody>
-</table><div class="empty" id="emptyState" hidden>Пока пусто. Добавь запись на главной.</div></div>
+</table><div class="empty" id="emptyState" role="status" hidden>Пока пусто. Добавь запись на главной.</div></div>
 </section>
 </main>
 </div>
@@ -862,7 +880,7 @@
       </div>
       <div class="modal-grid">
         <div><label>Дата</label><div class="datebox"><input class="date-display" id="e-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"><svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg><input type="date" id="e-date" aria-label="Дата"></div></div>
-        <div><label for="e-amount">Сумма, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-amount" autocomplete="off"></div>
+        <div class="calculator"><label for="e-amount">Сумма, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-amount" data-calc-input autocomplete="off" aria-describedby="e-amount-result"></div>
         <div class="span2"><label for="e-desc" id="eDescLabel">Описание</label><input type="text" id="e-desc" autocomplete="off"></div>
         <div class="span2"><label for="e-bank" id="eBankLabel">Банк</label><input type="hidden" id="e-bank"><div class="modal-chips" id="eBankChips"></div></div>
         <div id="eCashbackField"><label for="e-cashback">Кешбек, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0" aria-describedby="e-cashback-status"><div id="e-cashback-status" class="cashback-status" role="status"></div></div>
@@ -887,7 +905,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.2';
+const APP_VERSION = '4.5';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -938,6 +956,7 @@ const DEFAULT_PEOPLE = [
 let peopleList = [];
 let peopleType = 'expense';     // 'expense' | 'income'
 let unmarkedAsSelf = false;     // считать траты без отметки «на себя»
+const CALC_LENGTH_LIMIT = 256;
 const newPeopleEditor = {chipsId:'personChips', splitId:'personSplit', amountId:'f-amount', selected:new Map()};
 const editPeopleEditor = {chipsId:'ePersonChips', splitId:'ePersonSplit', amountId:'e-amount', selected:new Map()};
 
@@ -1031,6 +1050,8 @@ function normalizePersonShares(shares, amount){
     sum += share.cents;
     const item = {name: share.name, cents: share.cents};
     if(share.fixed === true) item.fixed = true;
+    if(item.fixed && typeof share.expression === 'string' && hasArithmetic(share.expression)
+      && calculateExpression(share.expression)) item.expression = share.expression;
     out.push(item);
   }
   return sum === moneyCents(amount) ? out : null;
@@ -1064,6 +1085,8 @@ function sanitizeEntries(arr){
     const shares = normalizePersonShares(entry.personShares, amount);
     if(shares){ entry.personShares = shares; delete entry.person; }
     else delete entry.personShares;
+    if(typeof entry.amountExpression !== 'string' || !hasArithmetic(entry.amountExpression)
+      || parseEntryAmount(entry.amountExpression) !== amount) delete entry.amountExpression;
     out.push(entry);
   });
   return {entries: out, dropped};
@@ -1424,7 +1447,7 @@ function syncAutoCashback(prefix){
     showCashbackStatus(prefix, 'Вручную · очисти поле для автоподсчёта');
     return;
   }
-  const result = cashbackForExpense($(prefix + '-date').value, parseNum($(prefix + '-amount').value),
+  const result = cashbackForExpense($(prefix + '-date').value, parseEntryAmount($(prefix + '-amount').value),
     $(prefix + '-bank').value, $(prefix + '-category').value);
   const input = $(prefix + '-cashback');
   const value = result.cents === undefined ? '' : shareInputValue(result.cents);
@@ -2065,9 +2088,48 @@ $('dynamicsChart').addEventListener('click', ev => {
   drawDynamics();
 });
 
-function renderHistory(){
-  renderTable($('tbody'), $('emptyState'), entries, true);
+function historyWords(text){
+  return text.normalize('NFC').toLowerCase().replace(/ё/g, 'е').match(/[\p{L}\p{N}]+/gu) || [];
 }
+
+// Сопоставляем распространённые окончания, сохраняя как минимум три буквы основы.
+const HISTORY_ENDING = /(?:иями|ями|ами|ией|ого|его|ому|ему|ыми|ими|ою|ею|ая|яя|ое|ее|ые|ие|ых|их|ой|ей|ым|им|ую|юю|ам|ям|ах|ях|ов|ев|ом|ем|ию|ия|ии|ья|ье|ью|[аеёиоуыюяь])$/;
+function historyStem(word){
+  if(!/^[а-я]{4,}$/.test(word)) return word;
+  const match = word.match(HISTORY_ENDING);
+  return match && match.index >= 3 ? word.slice(0, match.index) : word;
+}
+
+function searchHistory(operations, terms){
+  if(!terms.length) return operations;
+  const query = terms.map(word => ({word, stem:historyStem(word), latin:/\p{Script=Latin}/u.test(word)}));
+  return operations.filter(entry => {
+    const words = historyWords(entry.desc + ' ' + (entry.category || 'Без категории'));
+    const stems = new Set(words.map(historyStem));
+    return query.every(({word, stem, latin}) => stems.has(stem) || words.includes(word) ||
+      (word.length >= 2 && words.some(token => latin ? token.includes(word) : token.startsWith(word))));
+  });
+}
+
+function renderHistory(){
+  const input = $('historySearch');
+  const terms = historyWords(input.value);
+  const matches = searchHistory(entries, terms);
+  const empty = $('emptyState');
+  empty.textContent = terms.length ? 'Ничего не найдено.' : 'Пока пусто. Добавь запись на главной.';
+  $('historySearchClear').hidden = !input.value;
+  $('historySearchStatus').textContent = terms.length && matches.length ? 'Найдено ' + matches.length + ' из ' + entries.length : '';
+  renderTable($('tbody'), empty, matches, true);
+}
+
+$('historySearch').addEventListener('input', renderHistory);
+$('historySearch').addEventListener('search', renderHistory);
+$('historySearchClear').addEventListener('click', () => {
+  const input = $('historySearch');
+  input.value = '';
+  renderHistory();
+  input.focus();
+});
 
 function renderTable(tbody, emptyState, operations, withMonthDividers){
   const sorted = [...operations].reverse().sort((a,b) => b.date.localeCompare(a.date));
@@ -2206,7 +2268,8 @@ function openEdit(id){
   editingId = id; editType = e.type;
   $('e-date').value = e.date;
   $('e-desc').value = e.desc || '';
-  $('e-amount').value = String(e.amount).replace('.', ',');
+  $('e-amount').value = e.amountExpression || String(e.amount).replace('.', ',');
+  updateAmountPreview($('e-amount'));
   $('e-bank').value = e.bank || '';
   cashbackManual.e = e.type === 'expense';
   $('e-cashback').value = cashbackManual.e ? String(e.cashback ?? 0).replace('.', ',') : '';
@@ -2232,7 +2295,7 @@ async function saveEdit(){
   const hint = m => { $('eHint').textContent = m; };
   const date = $('e-date').value;
   const desc = $('e-desc').value.trim();
-  const amount = parseNum($('e-amount').value);
+  const amount = parseEntryAmount($('e-amount').value);
   const bank = $('e-bank').value.trim();
   const isExpense = editType === 'expense';
   if(isExpense) resetCashbackModeIfEmpty('e');
@@ -2241,7 +2304,7 @@ async function saveEdit(){
   const category = $('e-category').value;
 
   if(!date || !desc) return hint('Заполни дату и описание');
-  if(!Number.isFinite(amount) || amount <= 0) return hint('Проверь сумму (число больше нуля)');
+  if(!Number.isFinite(amount) || amount <= 0) return hint('Проверь сумму или выражение. Итог должен быть больше нуля.');
   if(isExpense && !Number.isFinite(cashback)) return hint('Проверь кешбек — это должно быть число');
   // пустая категория допустима только у записи, у которой она и так была пустой
   if(isExpense && !category && !(e.type === 'expense' && !e.category)) return hint('Выбери категорию');
@@ -2250,6 +2313,7 @@ async function saveEdit(){
 
   const before = JSON.parse(JSON.stringify(e));
   e.type = editType; e.date = date; e.desc = desc; e.amount = amount; e.bank = bank;
+  setAmountExpression(e, $('e-amount').value);
   if(isExpense){ e.cashback = cashback; e.category = category; }
   else { delete e.cashback; if(category) e.category = category; else delete e.category; }
   setPeopleAssignment(e, assigned);
@@ -2362,7 +2426,7 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   ev.preventDefault();
   const date = $('f-date').value;
   const desc = $('f-desc').value.trim();
-  const amount = parseNum($('f-amount').value);
+  const amount = parseEntryAmount($('f-amount').value);
   const bank = $('f-bank').value.trim();
   const isExpense = currentType === 'expense';
   if(isExpense) resetCashbackModeIfEmpty('f');
@@ -2375,7 +2439,7 @@ $('entryForm').addEventListener('submit', async (ev)=>{
     return;
   }
   if(!Number.isFinite(amount) || amount <= 0){
-    $('formHint').textContent = 'Проверь сумму (число больше нуля)';
+    $('formHint').textContent = 'Проверь сумму или выражение. Итог должен быть больше нуля.';
     return;
   }
   if(isExpense && !Number.isFinite(cashback)){
@@ -2398,6 +2462,7 @@ $('entryForm').addEventListener('submit', async (ev)=>{
     date, desc, amount, bank
   };
   entry.category = category;
+  setAmountExpression(entry, $('f-amount').value);
   if(isExpense) entry.cashback = cashback;
   setPeopleAssignment(entry, assigned);
   entries.push(entry);
@@ -2407,6 +2472,7 @@ $('entryForm').addEventListener('submit', async (ev)=>{
 
   cashbackManual.f = false;
   $('entryForm').reset();
+  updateAmountPreview($('f-amount'));
   $('f-date').value = date;
   $('f-bank').value = bank;
   $('f-bank').dispatchEvent(new Event('input'));
@@ -3109,6 +3175,108 @@ function entryPeopleLabel(entry, separator = ' · '){
   return personLabel(entry.person);
 }
 
+function hasArithmetic(text){
+  return /[+*/×÷−()]|\S\s*-/.test(text);
+}
+
+function calculateExpression(raw){
+  if(raw.length > CALC_LENGTH_LIMIT) return null;
+  const text = raw.replace(/\s/g,'').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  const tokens = text.match(/\d+(?:\.\d*)?|\.\d+|[()+*/-]/g) || [];
+  if(!tokens.length || tokens.join('') !== text) return null;
+  let index = 0;
+
+  function atom(){
+    const token = tokens[index++];
+    if(token === '('){
+      const value = sum();
+      if(tokens[index++] !== ')') throw new Error('syntax');
+      return value;
+    }
+    if(token === '+' || token === '-'){
+      const value = atom();
+      return token === '-' ? {n:-value.n, d:value.d} : value;
+    }
+    if(!token || !/^[\d.]/.test(token)) throw new Error('syntax');
+    const [whole, fraction = ''] = token.split('.');
+    return {n:BigInt(whole + fraction), d:10n ** BigInt(fraction.length)};
+  }
+
+  function product(){
+    let value = atom();
+    while(tokens[index] === '*' || tokens[index] === '/'){
+      const operator = tokens[index++];
+      const right = atom();
+      if(operator === '*') value = {n:value.n * right.n, d:value.d * right.d};
+      else{
+        if(right.n === 0n) throw new Error('zero');
+        const sign = right.n < 0n ? -1n : 1n;
+        value = {n:sign * value.n * right.d, d:sign * value.d * right.n};
+      }
+    }
+    return value;
+  }
+
+  function sum(){
+    let value = product();
+    while(tokens[index] === '+' || tokens[index] === '-'){
+      const operator = tokens[index++];
+      const right = product();
+      const sign = operator === '-' ? -1n : 1n;
+      value = {n:value.n * right.d + sign * right.n * value.d, d:value.d * right.d};
+    }
+    return value;
+  }
+
+  try{
+    const value = sum();
+    if(index !== tokens.length || value.n < 0n) return null;
+    const n = value.n * 100n;
+    const floor = n / value.d;
+    const remainder = n % value.d;
+    const cents = floor + (2n * remainder >= value.d ? 1n : 0n);
+    if(cents > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return {cents:Number(cents), floor:Number(floor), remainder, d:value.d};
+  }catch(e){ return null; }
+}
+
+function parseEntryAmount(raw){
+  return hasArithmetic(raw) ? (calculateExpression(raw)?.cents ?? NaN) / 100 : parseNum(raw);
+}
+
+function setAmountExpression(entry, raw){
+  if(hasArithmetic(raw)) entry.amountExpression = raw.trim();
+  else delete entry.amountExpression;
+}
+
+function shareAmount(raw){
+  if(hasArithmetic(raw)) return calculateExpression(raw);
+  const cents = moneyCents(parseNum(raw));
+  return Number.isSafeInteger(cents) && cents >= 0 ? {cents, floor:cents, remainder:0n, d:1n} : null;
+}
+
+// Если дробные доли в точности дают нужную сумму, отдаём лишние копейки
+// участникам с наибольшими дробными остатками.
+function balanceRoundedShares(fixed, total, allowRemainder){
+  const floors = fixed.reduce((sum, {value}) => sum + value.floor, 0);
+  const missing = total - floors;
+  const fractions = fixed.filter(({value}) => value.remainder > 0n);
+  if(missing < 0 || missing > fractions.length) return;
+  let n = 0n, d = 1n;
+  for(const {value} of fractions){
+    n = n * value.d + value.remainder * d;
+    d *= value.d;
+  }
+  const limit = BigInt(missing) * d;
+  if(allowRemainder ? n > limit : n !== limit) return;
+  fractions.sort((a, b) => {
+    const order = b.value.remainder * a.value.d - a.value.remainder * b.value.d;
+    return order > 0n ? 1 : order < 0n ? -1 : 0;
+  });
+  for(const {share, value} of fixed) share.cents = value.floor;
+  for(const {share} of fractions.slice(0, missing)) share.cents++;
+}
+
 // В Map хранятся только выбранные участники. Пустая строка означает автоматическую долю.
 function calculateShares(selected, amount){
   if(!Number.isFinite(amount) || amount <= 0) return {error:'Введи общую сумму'};
@@ -3116,6 +3284,7 @@ function calculateShares(selected, amount){
   if(!Number.isSafeInteger(total)) return {error:'Укажи общую сумму с точностью до двух знаков после запятой'};
 
   const shares = [];
+  const fixed = [];
   let fixedTotal = 0, autoCount = 0;
   for(const [name, raw] of selected){
     if(!raw.trim()){
@@ -3123,18 +3292,25 @@ function calculateShares(selected, amount){
       autoCount++;
       continue;
     }
-    const cents = moneyCents(parseNum(raw));
-    if(!Number.isSafeInteger(cents) || cents < 0){
-      return {error:'Проверь доли. Нужны суммы от нуля, до двух знаков после запятой', invalidName:name};
+    const value = shareAmount(raw);
+    if(!value){
+      return {error:'Проверь долю. Можно ввести число или выражение, например 150 + 200 ÷ 2.', invalidName:name};
     }
-    shares.push({name, cents, fixed:true});
-    fixedTotal += cents;
+    const share = {name, cents:value.cents, fixed:true};
+    if(hasArithmetic(raw)) share.expression = raw.trim();
+    shares.push(share);
+    fixed.push({share,value});
+    fixedTotal += value.cents;
   }
 
+  if(fixedTotal !== total && (!autoCount || fixedTotal > total)){
+    balanceRoundedShares(fixed, total, !!autoCount);
+    fixedTotal = fixed.reduce((sum, {share}) => sum + share.cents, 0);
+  }
   const remaining = total - fixedTotal;
-  if(remaining < 0) return {error:'Доли превышают общую сумму на ' + fmt(-remaining / 100)};
+  if(remaining < 0) return {error:'Доли превышают общую сумму на ' + fmt(-remaining / 100), shares};
   if(!autoCount){
-    if(remaining) return {error:'Осталось распределить ' + fmt(remaining / 100) + '. Очисти поле для автоподсчёта'};
+    if(remaining) return {error:'Осталось распределить ' + fmt(remaining / 100) + '. Очисти поле для автоподсчёта', shares};
     return {shares};
   }
 
@@ -3150,6 +3326,48 @@ function calculateShares(selected, amount){
 
 function shareInputValue(cents){
   return String(cents / 100).replace('.', ',');
+}
+
+function calculatorControls(id){
+  const operators = [['+','Сложить'],['−','Вычесть'],['×','Умножить'],['÷','Разделить']];
+  return '<div class="calc-keys" role="group" aria-label="Арифметика">' + operators.map(([sign, label]) =>
+    '<button type="button" data-calc-key="' + sign + '" aria-label="' + label + '">' + sign + '</button>').join('')
+    + '</div><div class="calc-result" id="' + id + '-result" hidden></div>';
+}
+
+function showCalculation(input, cents){
+  const result = $(input.id + '-result');
+  if(!result) return;
+  result.hidden = !hasArithmetic(input.value);
+  const label = result.hidden ? '' : Number.isSafeInteger(cents) ? '= ' + fmt(cents / 100) : 'Проверь выражение';
+  if(result.textContent !== label) result.textContent = label;
+}
+
+function updateAmountPreview(input){
+  showCalculation(input, hasArithmetic(input.value) ? calculateExpression(input.value)?.cents : undefined);
+}
+
+function bindCalculatorKeys(container){
+  container.addEventListener('pointerdown', ev => {
+    if(ev.target.closest('[data-calc-key]')) ev.preventDefault();
+  });
+  container.addEventListener('click', ev => {
+    const button = ev.target.closest('[data-calc-key]');
+    if(!button) return;
+    const input = button.closest('.calculator').querySelector('[data-calc-input]');
+    const start = input.selectionStart, end = input.selectionEnd;
+    if(input.value.length - (end - start) >= CALC_LENGTH_LIMIT) return;
+    input.focus({preventScroll:true});
+    input.setRangeText(button.dataset.calcKey, start, end, 'end');
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+}
+
+for(const id of ['f-amount','e-amount']){
+  const input = $(id);
+  input.parentElement.insertAdjacentHTML('beforeend', calculatorControls(id));
+  bindCalculatorKeys(input.parentElement);
+  input.addEventListener('input', () => updateAmountPreview(input));
 }
 
 function peopleAssignment(editor, amount){
@@ -3177,10 +3395,10 @@ function loadPeopleEditor(entry){
   selected.clear();
   if(entry.personShares){
     for(const share of entry.personShares){
-      selected.set(share.name, share.fixed ? shareInputValue(share.cents) : '');
+      selected.set(share.name, share.fixed ? (share.expression || shareInputValue(share.cents)) : '');
     }
-    const restored = calculateShares(selected, entry.amount).shares;
-    if(!restored || restored.some((share, i) => share.cents !== entry.personShares[i].cents)){
+    const restored = calculateShares(selected, entry.amount);
+    if(restored.error || restored.shares.some((share, i) => share.cents !== entry.personShares[i].cents)){
       // Импортированное или объединённое распределение может требовать ручных долей.
       entry.personShares.slice(0, -1).forEach(share => selected.set(share.name, shareInputValue(share.cents)));
       selected.set(entry.personShares[entry.personShares.length - 1].name, '');
@@ -3219,10 +3437,10 @@ function renderShareFields(editor){
   const statusId = editor.splitId + 'Status';
   const fields = [...editor.selected.keys()].map((name, i) => {
     const id = editor.splitId + '-' + i;
-    return '<div class="share-field"><label for="' + id + '">' + personLabel(name)
+    return '<div class="share-field calculator"><label for="' + id + '">' + personLabel(name)
       + ' · <span class="cur-sym">' + escapeHtml(currency.sym) + '</span></label>'
-      + '<input type="text" id="' + id + '" data-share="' + escapeAttr(name) + '" inputmode="decimal" autocomplete="off"'
-      + ' aria-describedby="' + statusId + '"></div>';
+      + '<input type="text" id="' + id + '" data-share="' + escapeAttr(name) + '" data-calc-input inputmode="decimal" autocomplete="off"'
+      + ' aria-describedby="' + id + '-result ' + statusId + '">' + calculatorControls(id) + '</div>';
   });
   panel.innerHTML = '<div class="share-grid">' + fields.join('') + '</div>'
     + '<div class="share-status"><button type="button" class="share-reset">Поровну</button>'
@@ -3233,24 +3451,28 @@ function renderShareFields(editor){
 function updateShareFields(editor, leaving = null){
   if(editor.selected.size < 2) return;
   const panel = $(editor.splitId);
-  const result = calculateShares(editor.selected, parseNum($(editor.amountId).value));
+  const result = calculateShares(editor.selected, parseEntryAmount($(editor.amountId).value));
   const amounts = new Map((result.shares || []).map(share => [share.name, share.cents]));
   for(const input of panel.querySelectorAll('[data-share]')){
     const name = input.dataset.share;
     input.setAttribute('aria-invalid', String(result.invalidName === name));
-    if(input === document.activeElement && input !== leaving) continue;
     const manual = editor.selected.get(name);
-    const value = manual.trim() || !amounts.has(name) ? manual : shareInputValue(amounts.get(name));
-    if(input.value !== value) input.value = value;
+    if(input !== document.activeElement || input === leaving){
+      const value = manual.trim() || !amounts.has(name) ? manual : shareInputValue(amounts.get(name));
+      if(input.value !== value) input.value = value;
+    }
+    const cents = amounts.get(name) ?? (hasArithmetic(manual) ? calculateExpression(manual)?.cents : undefined);
+    showCalculation(input, cents);
   }
   const status = $(editor.splitId + 'Status');
   status.classList.toggle('invalid', !!result.error);
-  const text = result.error || 'Очисти поле, чтобы доля снова считалась автоматически';
+  const text = result.error || 'Можно ввести 150 + 200 ÷ 2. Пустые поля делят остаток поровну.';
   if(status.textContent !== text) status.textContent = text;
 }
 
 function bindPeopleEditor(editor){
   const chips = $(editor.chipsId), split = $(editor.splitId);
+  bindCalculatorKeys(split);
   chips.addEventListener('click', ev => {
     if(ev.target.closest('#editPeopleChip')){ openMgr('people'); return; }
     const button = ev.target.closest('[data-person]');
@@ -3302,6 +3524,7 @@ function renamePersonEverywhere(oldName, newName){
       if(previous){
         item.cents += previous.cents;
         item.fixed = true;
+        delete item.expression;
       }
       combined.set(name, item);
     }
@@ -3313,7 +3536,7 @@ function renamePersonEverywhere(oldName, newName){
       const target = name === oldName ? newName : name;
       const previous = renamed.get(target);
       if(previous?.trim() && value.trim()){
-        const cents = moneyCents(parseNum(previous)) + moneyCents(parseNum(value));
+        const cents = (shareAmount(previous)?.cents ?? NaN) + (shareAmount(value)?.cents ?? NaN);
         renamed.set(target, Number.isSafeInteger(cents) ? shareInputValue(cents) : previous);
       }else{
         renamed.set(target, value.trim() ? value : previous || '');
@@ -3484,7 +3707,13 @@ function loadCurrency(){
   catch(e){}
 }
 function saveCurrency(){ try{ localStorage.setItem(CURRENCY_KEY, JSON.stringify(currency)); }catch(e){} }
-function applyCurrencyLabels(){ document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = currency.sym; }); }
+function applyCurrencyLabels(){
+  document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = currency.sym; });
+  updateAmountPreview($('f-amount'));
+  updateAmountPreview($('e-amount'));
+  updateShareFields(newPeopleEditor);
+  updateShareFields(editPeopleEditor);
+}
 function setCurrency(c){
   const n = normalizeCurrency(c); if(!n) return;
   currency = n; saveCurrency(); applyCurrencyLabels(); render();
