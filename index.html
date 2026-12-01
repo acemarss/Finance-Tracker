@@ -725,6 +725,10 @@
   <div class="period-label" id="cashbackPeriodLabel" aria-live="polite"></div>
   <button class="period-arrow" id="cashbackNext" type="button" aria-label="Следующий месяц">→</button>
 </div>
+<div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px">
+  <div class="subsection-title">Какой картой платить</div>
+  <div id="cbSummaryWrap"></div>
+</div>
 <div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;;margin-bottom:10px">
   <div class="cb-plan-heading">
     <div class="subsection-title">Кешбек банков в этом месяце</div>
@@ -742,7 +746,7 @@
       <li><strong>Полностью:</strong> Процент рассчитывается за всю сумму, затем результат округляется до двух знаков после запятой. В нашем случае 3% от 590,5 = 17,715, а значит кешбек будет 17,72&#8239;<span class="cur-sym">₽</span>.</li>
     </ul>
     <p>Лимиты задаются в сумме кешбека. Общий лимит учитывает все записанные расходы этого банка за месяц, а лимит категории учитывает только эту категорию. Пустое поле оставляет кешбек без ограничения.</p>
-    <p>Акция заменяет обычную ставку для подходящих покупок в указанные даты. Если указано название магазина, бренда или товара, оно должно быть в описании покупки. Лимит действует на весь срок, даже если акция переходит на другой месяц. Когда он исчерпан, автоподсчёт покажет ноль для подходящих покупок до конца акции. Если банк начислит другую сумму, её можно вписать вручную.</p>
+    <p>Временный кешбек заменяет обычную ставку для подходящих покупок в указанные даты. Если указано название магазина, бренда или товара, оно должно быть в описании покупки. Лимит предложения действует на весь срок, даже если он охватывает несколько месяцев. Когда лимит исчерпан, автоподсчёт покажет ноль для подходящих покупок до конца срока. Если банк начислит другую сумму, её можно вписать вручную.</p>
   </div>
 
 <div id="cashbackPlanContent" style="padding-top:12px;;padding-top:8px">
@@ -754,21 +758,21 @@
 </div>
 </div>
 <div class="section-block" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px">
-  <div class="subsection-title">Временный кешбек и акции</div>
+  <div class="subsection-title">Временный кешбек</div>
   <div id="cbOffers"></div>
-  <button type="button" class="btn-add" id="addCbOffer" style="margin-top:8px;padding:8px 14px;font-size:0.82rem;background:var(--panel-2);color:var(--amber);border:1px solid var(--line)">+ Добавить акцию</button>
+  <button type="button" class="btn-add" id="addCbOffer" style="margin-top:8px;padding:8px 14px;font-size:0.82rem;background:var(--panel-2);color:var(--amber);border:1px solid var(--line)">+ Добавить предложение</button>
   <form id="cbOfferForm" class="cb-bank-card cb-offer-form" hidden>
     <div class="cb-limit-grid">
       <label>Банк<select id="cbOfferBank" required></select></label>
       <details class="cb-limit-settings cb-offer-categories" id="cbOfferCategoryPicker">
         <summary id="cbOfferCategorySummary">Категории · Все категории</summary>
-        <div class="person-chips" id="cbOfferCategories" role="group" aria-label="Категории акции"></div>
-        <p class="cb-limit-status">У выбранных категорий один общий лимит на всю акцию.</p>
+        <div class="person-chips" id="cbOfferCategories" role="group" aria-label="Категории временного кешбека"></div>
+        <p class="cb-limit-status">У выбранных категорий общий лимит на весь срок.</p>
       </details>
       <div>
         <label for="cbOfferMerchant">Магазин, бренд или товар</label>
         <input type="text" id="cbOfferMerchant" maxlength="80" placeholder="Необязательно" aria-describedby="cbOfferMerchantHelp">
-        <div class="cb-limit-status" id="cbOfferMerchantHelp">Укажи это название и в описании покупки, чтобы сработала акция.</div>
+        <div class="cb-limit-status" id="cbOfferMerchantHelp">Укажи это название и в описании покупки, чтобы применить временную ставку.</div>
       </div>
       <label>Минимум за покупку, <span class="cur-sym">₽</span><input type="text" inputmode="decimal" id="cbOfferMinimum" placeholder="Без минимума"></label>
       <div class="cb-offer-date">
@@ -788,7 +792,7 @@
         </div>
       </div>
       <label>Кешбек, %<input type="text" inputmode="decimal" id="cbOfferRate" required></label>
-      <label>Лимит на всю акцию, <span class="cur-sym">₽</span><input type="text" inputmode="decimal" id="cbOfferCap" placeholder="Без лимита"></label>
+      <label>Лимит на весь срок, <span class="cur-sym">₽</span><input type="text" inputmode="decimal" id="cbOfferCap" placeholder="Без лимита"></label>
       <label>Способ расчёта<select id="cbOfferRule"></select></label>
     </div>
     <div class="cb-offer-actions">
@@ -797,10 +801,6 @@
     </div>
     <div id="cbOfferHint" class="cashback-status" role="status"></div>
   </form>
-</div>
-<div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;;margin-bottom:10px"><div class="subsection-title">Какой картой платить</div>
-
-<div id="cbSummaryWrap" style="padding-top:12px;;padding-top:8px"></div>
 </div>
 </section>
 <section class="tab-panel" id="financeTab" role="tabpanel" aria-labelledby="financeTabButton" hidden>
@@ -1012,7 +1012,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.1';
+const APP_VERSION = '5.3';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -1705,7 +1705,7 @@ function cashbackForExpense(date, amount, bank, category, excludedId, descriptio
     const categories = offerCategories(o);
     return (!categories.length || categories.includes(category)) && offerMatchesPurchase(o, amount, description);
   });
-  if(offers.length > 1) return {hint:'На дату покупки действуют несколько акций. Укажи кешбек вручную'};
+  if(offers.length > 1) return {hint:'Для покупки подходит несколько предложений. Укажи кешбек вручную'};
   const offer = offers[0];
   if(!offer && !plan) return {hint:'Для банка нет плана кешбека на месяц покупки'};
   const special = hasCategoryRate(plan, category);
@@ -1721,9 +1721,9 @@ function cashbackForExpense(date, amount, bank, category, excludedId, descriptio
   const bounds = monthBounds(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1);
   const allowance = offer && offerAllowance(offer, excludedId);
   const monthly = monthlyCashbackLimits(bank, plan, bounds, category, special || (offer && offerCategories(offer).length), excludedId);
-  const binding = tighterCashbackLimit(allowance && {label:'Лимит акции', allowance},
+  const binding = tighterCashbackLimit(allowance && {label:'Лимит предложения', allowance},
     tighterCashbackLimit(monthly.category, monthly.bank));
-  let hint = (offer ? 'Акция · ' : '') + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
+  let hint = (offer ? 'Временный кешбек · ' : '') + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
   if(!binding) return {cents, hint};
   const left = binding.allowance.left;
   if(left === 0) hint += ' · ' + binding.label + ' исчерпан';
@@ -2131,8 +2131,8 @@ function cashbackPromoLimits(plan, offers, bounds){
       if(!allowance || allowance.left >= sharedLeft) return '';
       return display(categories.length > 1 ? 'Месячный лимит · ' + categoryLabel(category) : 'Месячный лимит категории', allowance);
     }).join('');
-    const offerUsage = offerLimit ? display(categories.length > 1 ? 'Общий лимит акции' : 'Лимит акции', offerLimit)
-      : '<div class="cb-limit-status">У акции нет отдельного лимита</div>';
+    const offerUsage = offerLimit ? display(categories.length > 1 ? 'Общий лимит на весь срок' : 'Лимит на весь срок', offerLimit)
+      : '<div class="cb-limit-status">Без отдельного лимита</div>';
     return `<div class="cb-promo-limit">
       <div class="cb-promo-limit-title">${name}${merchant}, ${escapeHtml(currency.sym)} · <b>${rate}%</b></div>
       <div class="cb-limit-status">${dateTitle(offer.start)} – ${dateTitle(offer.end)}</div>
@@ -2156,7 +2156,7 @@ function cashbackLimitFields(b, id, bounds, offers){
   const promoOnly = [...promoCategories].filter(c => !hasCategoryRate(b, c));
   const categoryFields = categories => categories.map(c => field('categoryCap', categoryLabel(c), categoryCashbackCap(b, c), c)).join('');
   const monthlyCap = cashbackPlanSetting(b, 'monthlyCap');
-  const active = monthlyCap != null || ordinaryCategories.some(c => categoryCashbackCap(b, c) != null) || offers.length;
+  const active = monthlyCap != null || ordinaryCategories.some(c => categoryCashbackCap(b, c) != null);
   return `<details class="cb-limit-settings" data-section="limits"${active ? ' open' : ''}>
     <summary>Лимиты кешбека</summary>
     <div class="cb-limit-grid cb-bank-limit">
@@ -2166,15 +2166,15 @@ function cashbackLimitFields(b, id, bounds, offers){
       <div class="cb-limit-group-title">Обычные категории</div>
       <div class="cb-limit-grid">${categoryFields(ordinaryCategories)}</div>
     </div>` : ''}
-    ${offers.length ? `<div class="cb-limit-group">
-      <div class="cb-limit-group-title">Акционные категории</div>
+  </details>
+  ${offers.length ? `<div class="cb-limit-settings">
+      <h3 class="cb-limit-group-title">Временный кешбек</h3>
       <div class="cb-promo-limits" data-role="promo-limits" aria-live="polite">${cashbackPromoLimits(b, offers, bounds)}</div>
       ${promoOnly.length ? `<details class="cb-limit-settings" data-section="promo-bank-limits">
         <summary>Месячные лимиты банка для этих категорий</summary>
         <div class="cb-limit-grid">${categoryFields(promoOnly)}</div>
       </details>` : ''}
-    </div>` : ''}
-  </details>`;
+    </div>` : ''}`;
 }
 
 function renderCashbackPlan(){
@@ -2258,7 +2258,7 @@ function renderCashbackOffers(bounds){
         <button type="button" class="btn-ghost" data-action="delete" data-offer="${escapeAttr(o.id)}">Удалить</button>
       </div>
     </div>`;
-  }).join('') || '<div class="cb-empty">В этом месяце акций нет.</div>';
+  }).join('') || '<div class="cb-empty">В этом месяце нет предложений временного кешбека.</div>';
 }
 
 function cashbackOffersForMonth(bounds){
@@ -2309,27 +2309,27 @@ function renderCashbackSummary(plan){
       const left = Math.min(offerLeft, allowanceFor(plan, cat, o.bank, true));
       const minimum = parseNum(o.minimum);
       const shared = offerCategories(o).length > 1 && offerLeft !== Infinity;
+      const merchant = typeof o.merchant === 'string' ? o.merchant.trim() : '';
+      const title = merchant ? '«' + merchant + '»' : 'временный кешбек';
       const conditions = [
         dateTitle(o.start) + ' – ' + dateTitle(o.end) + ' включительно',
         minimum > 0 ? 'покупка от ' + fmt(minimum) : '',
-        o.merchant ? '«' + o.merchant + '» в описании' : '',
         shared ? 'общий лимит: ' + limitLabel(offerLeft) : limitLabel(left),
         shared && left < offerLeft ? 'по карте для этой категории: ' + limitLabel(left) : ''
       ].filter(Boolean).join(' · ');
-      return `<div class="cb-promo-badge"><b>${escapeHtml(o.bank)} ${pctLabel(parseNum(o.rate))} · акция</b>
+      return `<div class="cb-promo-badge"><b>${escapeHtml(o.bank)} ${pctLabel(parseNum(o.rate))} · ${escapeHtml(title)}</b>
         <span class="cb-limit-status">${escapeHtml(conditions)}</span></div>`;
     }).join('') + '</div>';
   };
   const row = (label, ordinary, promos) => ordinary || promos
-    ? `<div class="cb-summary-row"><span class="cb-summary-cat">${label}</span>${promos}
-      ${ordinary && promos ? '<span class="cb-summary-cat cb-limit-status">Обычные ставки</span>' : ''}${ordinary}</div>`
+    ? `<div class="cb-summary-row"><span class="cb-summary-cat">${label}</span>${promos}${ordinary}</div>`
     : '';
   const relevant = new Set([...banks.flatMap(b => Object.keys(b.rates || {})), ...offers.flatMap(offerCategories)].filter(Boolean));
   const categories = [...new Set([...categoryNames(), ...relevant])].filter(cat => relevant.has(cat));
-  wrap.innerHTML = categories.map(cat => row(categoryLabel(cat), ordinaryBadges(cat), promoBadges(cat))).join('')
+  const rows = categories.map(cat => row(categoryLabel(cat), ordinaryBadges(cat), promoBadges(cat))).join('')
     + row('🌐 Всё остальное', ordinaryBadges(''), '')
-    + row('Акции на все категории', '', promoBadges(''))
-    + notesHtml;
+    + row('Временный кешбек на все категории', '', promoBadges(''));
+  wrap.innerHTML = (rows || '<div class="cb-empty">Укажи проценты кешбека в настройках банков, чтобы сравнить карты.</div>') + notesHtml;
 }
 
 let catView = 'expense';   // какие категории показывает аналитика: 'expense' | 'income'
@@ -3842,7 +3842,7 @@ $('cbOffers').addEventListener('click', ev => {
   const offer = offers.find(o => o.id === button.dataset.offer);
   if(!offer) return;
   if(button.dataset.action === 'edit') openCashbackOffer(offer);
-  if(button.dataset.action === 'delete' && confirm('Удалить акцию кешбека?')){
+  if(button.dataset.action === 'delete' && confirm('Удалить предложение временного кешбека?')){
     cashbackPlans.offers = cashbackPlans.offers.filter(o => o?.id !== offer.id);
     if(saveCashbackPlans() && $('cbOfferForm').dataset.offer === offer.id) $('cbOfferForm').hidden = true;
     renderCashbackPlan();
@@ -3860,7 +3860,7 @@ $('cbOfferForm').addEventListener('submit', ev => {
   const capRaw = $('cbOfferCap').value.trim(), cap = parseNum(capRaw);
   const rule = $('cbOfferRule').value;
   const hint = message => { $('cbOfferHint').textContent = message; };
-  if(!validDateKey(start) || !validDateKey(end) || start > end) return hint('Проверь даты акции. Конец должен быть в день начала или позже.');
+  if(!validDateKey(start) || !validDateKey(end) || start > end) return hint('Проверь срок действия. Конец должен быть в день начала или позже.');
   if(!Number.isFinite(rate) || rate < 0) return hint('Укажи ставку кешбека от нуля.');
   if(capRaw && (!Number.isSafeInteger(moneyCents(cap)) || cap < 0)) return hint('Укажи лимит от нуля с точностью до двух знаков.');
   if(minimumRaw && (!Number.isSafeInteger(moneyCents(minimum)) || minimum < 0)) return hint('Укажи минимальную сумму покупки от нуля с точностью до двух знаков.');
@@ -3878,8 +3878,8 @@ $('cbOfferForm').addEventListener('submit', ev => {
         && parseNum(o.rate) === rate && o.rule === rule
         && Object.is(parseNum(o.cap), cap) && (parseNum(o.minimum) || 0) === (minimum || 0);
     });
-    if(!canCombine) return hint('В эти даты уже есть акция этого банка с тем же названием и пересекающимися категориями.');
-    if(!confirm('Объединить акции с одинаковыми условиями? У выбранных категорий будет один общий лимит.')) return;
+    if(!canCombine) return hint('В эти даты уже есть предложение этого банка с тем же названием и пересекающимися категориями.');
+    if(!confirm('Объединить предложения с одинаковыми условиями? У выбранных категорий будет один общий лимит.')) return;
   }
   const offer = {id:form.dataset.offer || newId(), bank, start, end, rate, rule};
   setOfferCategories(offer, categories);
