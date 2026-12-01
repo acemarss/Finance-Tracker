@@ -1005,7 +1005,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.16';
+const APP_VERSION = '4.17';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -1521,15 +1521,23 @@ function cashbackBankKey(bank){
   return String(bank || '').toLowerCase().replace(/[\s\u002d\u2010-\u2014]/g, '');
 }
 
+function cashbackBankDefaults(bank){
+  const key = cashbackBankKey(bank);
+  if(['тинькофф','тбанк'].includes(key)) return {rule:'whole', monthlyCap:5000, minimum:100};
+  if(['озон','озонбанк','ozon','ozonбанк','ozonbank'].includes(key)) return {rule:'whole', monthlyCap:3000, categoryCap:1500};
+  return {};
+}
+
+function cashbackPlanSetting(plan, key, bank = plan?.bank){
+  return plan?.[key] === undefined ? cashbackBankDefaults(bank)[key] : plan[key];
+}
+
 function cashbackRule(plan, key){
   if(Object.prototype.hasOwnProperty.call(CASHBACK_RULES, plan[key])) return plan[key];
   const bank = cashbackBankKey(plan.bank);
   if(['альфабанк','альфа','втб'].includes(bank)) return 'blocks';
-  if(['тинькофф','тбанк','озон','озонбанк','ozon','ozonбанк','ozonbank'].includes(bank)){
-    return key === 'baseRule' ? 'blocks' : 'whole';
-  }
   if(['райффайзен','райфайзен','райффайзенбанк','райфайзенбанк'].includes(bank)) return 'cents';
-  return 'manual';
+  return cashbackBankDefaults(plan.bank).rule || 'manual';
 }
 
 function hasCategoryRate(plan, category){
@@ -1569,10 +1577,10 @@ function cashbackOffers(){
     && Object.prototype.hasOwnProperty.call(CASHBACK_RULES, o.rule)) : [];
 }
 
-function categoryCashbackCap(plan, category){
+function categoryCashbackCap(plan, category, bank = plan?.bank){
   const caps = plan?.categoryCaps;
   return category && plainObj(caps) && Object.prototype.hasOwnProperty.call(caps, category)
-    ? caps[category] : undefined;
+    ? caps[category] : cashbackPlanSetting(plan, 'categoryCap', bank);
 }
 
 function cashbackAllowance(bank, bounds, cap, category, excludedId, matchesPurchase){
@@ -1646,13 +1654,16 @@ function cashbackForExpense(date, amount, bank, category, excludedId, descriptio
   }
   const rule = offer ? offer.rule : categoryCashbackRule(plan, category) ?? cashbackRule(plan, special ? 'categoryRule' : 'baseRule');
   if(rule === 'manual') return {hint:'По настройкам кешбек вводится вручную'};
+  const minimum = moneyCents(parseNum(cashbackPlanSetting(plan, 'minimum', bank)));
+  if(amountCents < minimum) return {cents:0, hint:'Кешбек для покупок от ' + fmt(minimum / 100) + ' включительно'};
   const cents = calculateCashback(amountCents, rate, rule);
   if(!Number.isSafeInteger(cents)) return {hint:'Кешбек слишком велик для автоподсчёта'};
   const bounds = monthBounds(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1);
   const limits = [
     {label:'Лимит акции', allowance:offer && offerAllowance(offer, excludedId)},
-    {label:'Лимит категории', allowance:special && cashbackAllowance(bank, bounds, categoryCashbackCap(plan, category), category, excludedId)},
-    {label:'Общий лимит банка', allowance:cashbackAllowance(bank, bounds, plan?.monthlyCap, undefined, excludedId)}
+    {label:'Лимит категории', allowance:(special || (offer && offerCategories(offer).length))
+      && cashbackAllowance(bank, bounds, categoryCashbackCap(plan, category, bank), category, excludedId)},
+    {label:'Общий лимит банка', allowance:cashbackAllowance(bank, bounds, cashbackPlanSetting(plan, 'monthlyCap', bank), undefined, excludedId)}
   ].filter(x => x.allowance).sort((a,b) => a.allowance.left - b.allowance.left);
   const binding = limits[0];
   let hint = (offer ? 'Акция · ' : '') + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
@@ -2047,16 +2058,20 @@ function cashbackCategoryRuleFields(plan, id){
 
 function cashbackLimitFields(b, id, categories, bounds){
   const field = (role, label, value, category) => {
-    const usage = cashbackUsageText(cashbackAllowance(b.bank, bounds, value, category));
+    const minimum = role === 'minimum';
+    const usage = minimum ? '' : cashbackUsageText(cashbackAllowance(b.bank, bounds, value, category));
     return `<label>${label}, ${escapeHtml(currency.sym)}
-      <input type="text" inputmode="decimal" data-role="${role}" data-bank="${id}" data-cat="${escapeAttr(category || '')}" value="${escapeAttr(String(value ?? '').replace('.', ','))}" placeholder="Без лимита">
+      <input type="text" inputmode="decimal" data-role="${role}" data-bank="${id}" data-cat="${escapeAttr(category || '')}" value="${escapeAttr(String(value ?? '').replace('.', ','))}" placeholder="${minimum ? 'Без минимума' : 'Без лимита'}">
       <span class="cb-limit-status" aria-live="polite">${escapeHtml(usage)}</span></label>`;
   };
-  const active = b.monthlyCap !== undefined || categories.some(c => categoryCashbackCap(b, c) !== undefined);
+  const monthlyCap = cashbackPlanSetting(b, 'monthlyCap');
+  const minimum = cashbackPlanSetting(b, 'minimum');
+  const active = monthlyCap != null || minimum != null || categories.some(c => categoryCashbackCap(b, c) != null);
   return `<details class="cb-limit-settings" data-section="limits"${active ? ' open' : ''}>
-    <summary>Лимиты кешбека за месяц</summary>
+    <summary>Лимиты и минимальная сумма покупки</summary>
     <div class="cb-limit-grid">
-      ${field('monthlyCap', 'Общий лимит банка', b.monthlyCap)}
+      ${field('monthlyCap', 'Общий лимит банка за месяц', monthlyCap)}
+      ${field('minimum', 'Минимум за покупку включительно', minimum)}
       ${categories.map(c => field('categoryCap', categoryLabel(c), categoryCashbackCap(b,c), c)).join('')}
     </div>
   </details>`;
@@ -2067,6 +2082,7 @@ function renderCashbackPlan(){
   const saved = cashbackPlans[monthKeyFor(cashbackYear, cashbackMonth)];
   const plan = Array.isArray(saved) ? saved : [];
   const bounds = monthBounds(cashbackYear, cashbackMonth);
+  const offers = cashbackOffersForMonth(bounds);
   const cardsEl = $('cbBankCards');
   const detailsKey = details => JSON.stringify([details.closest('.cb-bank-card').dataset.bankId, details.dataset.section]);
   const expanded = new Map([...cardsEl.querySelectorAll('details[data-section]')]
@@ -2081,6 +2097,9 @@ function renderCashbackPlan(){
         ${cashbackRuleOptions(cashbackRule(b, key))}
       </select></label>`;
       const usedCats = Object.keys(b.rates || {});
+      const promoCats = cashbackPlanSetting(b, 'categoryCap') != null
+        ? offers.filter(o => o.bank === b.bank).flatMap(offerCategories) : [];
+      const limitedCats = [...new Set([...usedCats, ...promoCats, ...Object.keys(b.categoryCaps || {})])];
       const availableCats = categoryNames().filter(c => !usedCats.includes(c));
       const pills = usedCats.map(c => `
         <span class="cb-rate-pill">
@@ -2110,7 +2129,7 @@ function renderCashbackPlan(){
         </fieldset>
         <div class="cb-rates">${pills || ''}</div>
         ${addRow}
-        ${cashbackLimitFields(b, id, usedCats, bounds)}
+        ${cashbackLimitFields(b, id, limitedCats, bounds)}
         <textarea class="cb-note" data-role="bank-note" data-bank="${id}" rows="2" maxlength="300" placeholder="Добавить комментарий">${escapeHtml(b.note || '')}</textarea>
       </div>`;
     }).join('');
@@ -2159,11 +2178,11 @@ function renderCashbackSummary(plan){
     : '';
   const bounds = monthBounds(cashbackYear, cashbackMonth);
   const offers = cashbackOffersForMonth(bounds);
-  const allowanceFor = (b, cat) => {
-    if(!b) return Infinity;
-    const bank = cashbackAllowance(b.bank, bounds, b.monthlyCap);
-    const category = hasCategoryRate(b, cat) ? cashbackAllowance(b.bank, bounds, categoryCashbackCap(b, cat), cat) : null;
-    return Math.min(bank?.left ?? Infinity, category?.left ?? Infinity);
+  const allowanceFor = (b, cat, bank = b?.bank, promo = false) => {
+    const monthly = cashbackAllowance(bank, bounds, cashbackPlanSetting(b, 'monthlyCap', bank));
+    const category = cat && (promo || hasCategoryRate(b, cat))
+      ? cashbackAllowance(bank, bounds, categoryCashbackCap(b, cat, bank), cat) : null;
+    return Math.min(monthly?.left ?? Infinity, category?.left ?? Infinity);
   };
   const limitLabel = left => left === Infinity ? '' : left === 0 ? 'лимит исчерпан' : 'осталось ' + fmt(left / 100);
   const pctLabel = pct => String(pct).replace('.', ',') + '%';
@@ -2171,15 +2190,19 @@ function renderCashbackSummary(plan){
     const list = banks.map(b => ({
       bank:b.bank,
       pct:parseNum(hasCategoryRate(b, cat) ? b.rates[cat] : b.base),
-      left:allowanceFor(b, cat)
+      left:allowanceFor(b, cat),
+      minimum:parseNum(cashbackPlanSetting(b, 'minimum'))
     })).filter(r => Number.isFinite(r.pct) && r.pct > 0)
       .sort((a,b) => Number(a.left === 0) - Number(b.left === 0) || b.pct - a.pct);
     const eligible = list.filter(r => r.left > 0);
     const maxPct = eligible.every(r => r.left === Infinity) ? eligible[0]?.pct : undefined;
     return list.map(r => {
-      const limit = limitLabel(r.left);
+      const conditions = [
+        r.minimum > 0 ? 'покупка от ' + fmt(r.minimum) : '',
+        limitLabel(r.left)
+      ].filter(Boolean).join(' · ');
       return `<span class="cb-badge${r.pct === maxPct && r.left > 0 ? ' best' : ''}">
-        ${escapeHtml(r.bank)} <b>${pctLabel(r.pct)}</b>${limit ? ' · ' + escapeHtml(limit) : ''}</span>`;
+        ${escapeHtml(r.bank)} <b>${pctLabel(r.pct)}</b>${conditions ? ' · ' + escapeHtml(conditions) : ''}</span>`;
     }).join('');
   };
   const promoBadges = cat => {
@@ -2190,11 +2213,13 @@ function renderCashbackSummary(plan){
     if(!matching.length) return '';
     return '<div class="cb-summary-offers">' + matching.map(o => {
       const offerLeft = offerAllowance(o)?.left ?? Infinity;
-      const left = Math.min(offerLeft, allowanceFor(banks.find(b => b.bank === o.bank), cat));
+      const plan = banks.find(b => b.bank === o.bank);
+      const left = Math.min(offerLeft, allowanceFor(plan, cat, o.bank, true));
+      const minimum = Math.max(parseNum(o.minimum) || 0, parseNum(cashbackPlanSetting(plan, 'minimum', o.bank)) || 0);
       const shared = offerCategories(o).length > 1 && offerLeft !== Infinity;
       const conditions = [
         dateTitle(o.start) + ' – ' + dateTitle(o.end) + ' включительно',
-        parseNum(o.minimum) > 0 ? 'покупка от ' + fmt(parseNum(o.minimum)) : '',
+        minimum > 0 ? 'покупка от ' + fmt(minimum) : '',
         o.merchant ? '«' + o.merchant + '» в описании' : '',
         shared ? 'общий лимит: ' + limitLabel(offerLeft) : limitLabel(left),
         shared && left < offerLeft ? 'по карте для этой категории: ' + limitLabel(left) : ''
@@ -3184,14 +3209,16 @@ function renameCategoryEverywhere(oldName, newName, type, merge){
   if(type === 'expense'){
     Object.values(cashbackPlans).flat().forEach(b=>{
       if(!b) return;
+      const keepTargetRate = merge && hasCategoryRate(b, newName);
       if(b.rates && Object.prototype.hasOwnProperty.call(b.rates, oldName)){
-        if(!(merge && Object.prototype.hasOwnProperty.call(b.rates, newName))){
-          b.rates = {...b.rates, [newName]:b.rates[oldName]};
-          const cap = categoryCashbackCap(b, oldName);
-          if(cap !== undefined) b.categoryCaps = {...b.categoryCaps, [newName]:cap};
-        }
+        if(!keepTargetRate) b.rates = {...b.rates, [newName]:b.rates[oldName]};
         delete b.rates[oldName];
-        if(plainObj(b.categoryCaps)) delete b.categoryCaps[oldName];
+      }
+      if(plainObj(b.categoryCaps) && Object.prototype.hasOwnProperty.call(b.categoryCaps, oldName)){
+        if(!keepTargetRate && !Object.prototype.hasOwnProperty.call(b.categoryCaps, newName)){
+          b.categoryCaps = {...b.categoryCaps, [newName]:b.categoryCaps[oldName]};
+        }
+        delete b.categoryCaps[oldName];
       }
       const rule = categoryCashbackRule(b, oldName);
       if(rule){
@@ -3208,11 +3235,16 @@ function renameCategoryEverywhere(oldName, newName, type, merge){
 function renameBankEverywhere(oldName, newName){
   if(oldName === newName) return;
   entries.forEach(e=>{ if(e.bank === oldName) e.bank = newName; });
+  const oldDefaults = cashbackBankDefaults(oldName);
+  const newDefaults = cashbackBankDefaults(newName);
   Object.values(cashbackPlans).flat().forEach(b=>{
     if(b && b.bank === oldName){
       if(!b.start){
         b.baseRule = cashbackRule(b, 'baseRule');
         b.categoryRule = cashbackRule(b, 'categoryRule');
+        for(const key of ['monthlyCap','categoryCap','minimum']){
+          if(b[key] === undefined && oldDefaults[key] !== newDefaults[key]) b[key] = oldDefaults[key] ?? null;
+        }
       }
       b.bank = newName;
     }
@@ -3547,26 +3579,30 @@ function onPlanInput(ev){
     b.base = Number.isFinite(rate) && rate >= 0 ? rate : '';
   }else if(role === 'bank-note'){
     b.note = t.value.slice(0, 300);
-  }else if(role === 'monthlyCap' || role === 'categoryCap'){
+  }else if(['monthlyCap', 'categoryCap', 'minimum'].includes(role)){
     const category = t.dataset.cat;
     const value = t.value.trim();
     const cap = parseNum(value);
     const status = t.nextElementSibling;
     if(value && (!Number.isSafeInteger(moneyCents(cap)) || cap < 0)){
       t.setAttribute('aria-invalid', 'true');
-      status.textContent = 'Укажи сумму от нуля с точностью до двух знаков. Пока действует прежний лимит.';
+      status.textContent = 'Укажи сумму от нуля с точностью до двух знаков. Пока действует прежнее значение.';
       return;
     }
     t.removeAttribute('aria-invalid');
-    if(role === 'monthlyCap'){
-      if(value) b.monthlyCap = cap;
-      else delete b.monthlyCap;
+    if(role !== 'categoryCap'){
+      if(value) b[role] = cap;
+      else if(cashbackBankDefaults(b.bank)[role] !== undefined) b[role] = null;
+      else delete b[role];
     }else if(value){
       b.categoryCaps = {...b.categoryCaps, [category]:cap};
+    }else if(cashbackPlanSetting(b, 'categoryCap') != null){
+      b.categoryCaps = {...b.categoryCaps, [category]:null};
     }else if(plainObj(b.categoryCaps)){
       delete b.categoryCaps[category];
     }
-    status.textContent = cashbackUsageText(cashbackAllowance(b.bank, monthBounds(cashbackYear, cashbackMonth), value, category));
+    status.textContent = role === 'minimum' ? ''
+      : cashbackUsageText(cashbackAllowance(b.bank, monthBounds(cashbackYear, cashbackMonth), value, category));
   }else if((role === 'baseRule' || role === 'categoryRule') && Object.prototype.hasOwnProperty.call(CASHBACK_RULES, t.value)){
     b[role] = t.value;
   }else if(role === 'category-override' && categoryCashbackRule(b, t.dataset.cat)
@@ -3583,7 +3619,7 @@ function onPlanInput(ev){
   }
 }
 $('cbBankCards').addEventListener('input', ev => {
-  if(['bank-base', 'bank-note', 'monthlyCap', 'categoryCap'].includes(ev.target.dataset.role)) onPlanInput(ev);
+  if(['bank-base', 'bank-note', 'monthlyCap', 'categoryCap', 'minimum'].includes(ev.target.dataset.role)) onPlanInput(ev);
 });
 $('cbBankCards').addEventListener('change', ev => {
   if(['bank-name', 'baseRule', 'categoryRule', 'category-override'].includes(ev.target.dataset.role)) onPlanInput(ev);
@@ -3682,6 +3718,7 @@ function openCashbackOffer(offer){
   $('cbOfferRule').innerHTML = cashbackRuleOptions(offer?.rule || 'cents');
   $('cbOfferHint').textContent = '';
   form.dataset.offer = offer?.id || '';
+  delete form.dataset.ruleEdited;
   form.hidden = false;
   if(offer) $('cbOfferRate').focus();
   else $('cbOfferBank').focus();
@@ -3689,6 +3726,13 @@ function openCashbackOffer(offer){
 
 $('addCbOffer').addEventListener('click', () => openCashbackOffer());
 $('cancelCbOffer').addEventListener('click', () => { $('cbOfferForm').hidden = true; });
+$('cbOfferBank').addEventListener('change', () => {
+  const form = $('cbOfferForm');
+  if(!form.dataset.offer && !form.dataset.ruleEdited){
+    $('cbOfferRule').value = cashbackBankDefaults($('cbOfferBank').value).rule || 'cents';
+  }
+});
+$('cbOfferRule').addEventListener('change', () => { $('cbOfferForm').dataset.ruleEdited = 'true'; });
 $('cbOffers').addEventListener('click', ev => {
   const button = ev.target.closest('[data-offer]');
   if(!button) return;
