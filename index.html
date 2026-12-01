@@ -504,6 +504,23 @@
   .cb-method-fields select{display:block;min-width:0;margin-top:4px;background:var(--bg);color-scheme:dark;}
   .cb-bank-head select,.cb-add-rate select{min-width:0;}
   @media(pointer:coarse){.cb-methods select{font-size:16px;}}
+  .cb-limit-settings{margin:12px 0 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;}
+  .cb-limit-settings summary{color:var(--text);font-size:0.83rem;cursor:pointer;}
+  .cb-limit-settings[open] summary{margin-bottom:8px;}
+  .cb-limit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;}
+  .cb-limit-grid label{min-width:0;margin:0;}
+  .cb-limit-grid select,.cb-limit-grid input{margin-top:4px;min-width:0;background:var(--bg);}
+  #cbBankCards input[aria-invalid="true"]{border-color:var(--red);}
+  .cb-limit-status{display:block;color:var(--muted);font-size:0.75rem;line-height:1.45;margin:4px 0 0;overflow-wrap:anywhere;}
+  .cb-offer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .cb-offer-actions button{margin:0;}
+  .cb-offer-title{font-size:0.86rem;color:var(--text);overflow-wrap:anywhere;}
+  .cb-offer-form{margin-top:10px;}
+  .cb-offer-date{min-width:0;}
+  .cb-offer-date .datebox{margin-top:4px;overflow:hidden;}
+  .cb-offer-date .datebox input{display:block;max-width:100%;margin:0;}
+  .cb-offer-form .cb-limit-grid + .cb-offer-actions{margin-top:12px;}
+  @media(pointer:coarse){.cb-limit-grid select,.cb-limit-grid input{font-size:16px;}}
   .person-split{margin-top:9px;}
   .share-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;}
   .share-field{min-width:0;}
@@ -692,6 +709,8 @@
       <li><strong>До целого вниз:</strong> Процент начисляется на всю сумму, затем дробная часть кешбека отбрасывается. В нашем случае 17&#8239;<span class="cur-sym">₽</span></li>
       <li><strong>Полностью:</strong> Процент рассчитывается за всю сумму, затем результат округляется до двух знаков после запятой. В нашем случае 3% от 590,5 = 17,715, а значит кешбек будет 17,72&#8239;<span class="cur-sym">₽</span></li>
     </ul>
+    <p>Лимиты задаются в сумме кешбека. Общий лимит учитывает все записанные расходы этого банка за месяц, а лимит категории учитывает только эту категорию. Пустое поле оставляет кешбек без ограничения.</p>
+    <p>Акция заменяет обычную ставку для подходящих покупок в указанные даты. Если указано название магазина, бренда или товара, оно должно быть в описании покупки. Лимит действует на весь срок, даже если акция переходит на другой месяц. Когда он исчерпан, автоподсчёт покажет ноль для подходящих покупок до конца акции. Если банк начислит другую сумму, её можно вписать вручную.</p>
   </div>
 
 <div id="cashbackPlanContent" style="padding-top:12px;;padding-top:8px">
@@ -701,7 +720,49 @@
 <div id="cbBankCards"></div>
 <button class="btn-add" id="addBankPlanBtn" style="margin-top:8px;padding:8px 14px;font-size:0.82rem;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button">+ Добавить банк</button>
 </div>
-</div><div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;;margin-bottom:10px"><div class="subsection-title">Какой картой платить</div>
+</div>
+<div class="section-block" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px">
+  <div class="subsection-title">Временный кешбек и акции</div>
+  <div id="cbOffers"></div>
+  <button type="button" class="btn-add" id="addCbOffer" style="margin-top:8px;padding:8px 14px;font-size:0.82rem;background:var(--panel-2);color:var(--amber);border:1px solid var(--line)">+ Добавить акцию</button>
+  <form id="cbOfferForm" class="cb-bank-card cb-offer-form" hidden>
+    <div class="cb-limit-grid">
+      <label>Банк<select id="cbOfferBank" required></select></label>
+      <label>Категория<select id="cbOfferCategory"></select></label>
+      <div>
+        <label for="cbOfferMerchant">Магазин, бренд или товар</label>
+        <input type="text" id="cbOfferMerchant" maxlength="80" placeholder="Необязательно" aria-describedby="cbOfferMerchantHelp">
+        <div class="cb-limit-status" id="cbOfferMerchantHelp">Укажи это название и в описании покупки, чтобы сработала акция.</div>
+      </div>
+      <label>Минимум за покупку, <span class="cur-sym">₽</span><input type="text" inputmode="decimal" id="cbOfferMinimum" placeholder="Без минимума"></label>
+      <div class="cb-offer-date">
+        <label for="cbOfferStart">Начало</label>
+        <div class="datebox">
+          <input class="date-display" id="cbOfferStartText" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—">
+          <svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg>
+          <input type="date" id="cbOfferStart" required>
+        </div>
+      </div>
+      <div class="cb-offer-date">
+        <label for="cbOfferEnd">Конец включительно</label>
+        <div class="datebox">
+          <input class="date-display" id="cbOfferEndText" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—">
+          <svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg>
+          <input type="date" id="cbOfferEnd" required>
+        </div>
+      </div>
+      <label>Кешбек, %<input type="text" inputmode="decimal" id="cbOfferRate" required></label>
+      <label>Лимит на всю акцию, <span class="cur-sym">₽</span><input type="text" inputmode="decimal" id="cbOfferCap" placeholder="Без лимита"></label>
+      <label>Способ расчёта<select id="cbOfferRule"></select></label>
+    </div>
+    <div class="cb-offer-actions">
+      <button type="submit" class="btn-add">Сохранить</button>
+      <button type="button" class="btn-ghost" id="cancelCbOffer">Отмена</button>
+    </div>
+    <div id="cbOfferHint" class="cashback-status" role="status"></div>
+  </form>
+</div>
+<div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;;margin-bottom:10px"><div class="subsection-title">Какой картой платить</div>
 
 <div id="cbSummaryWrap" style="padding-top:12px;;padding-top:8px"></div>
 </div>
@@ -915,7 +976,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '4.8';
+const APP_VERSION = '4.11';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -974,7 +1035,9 @@ const STORAGE_KEY = 'finance-entries-all';
 const LEGACY_KEY = 'entries-2026-07';
 const CASHBACK_PLAN_KEY = 'finance-cashback-plans';
 let entries = [];
-let cashbackPlans = {}; // { "2026-10": [ {id, bank, base, rates:{category:pct}, baseRule?, categoryRule?} ] }
+// Ключи месяцев содержат планы банков. offers содержит акции со своими датами.
+let cashbackPlans = {};
+let savedCashbackPlans = '{}';
 let currentType = 'expense';
 
 const now0 = new Date();
@@ -1074,7 +1137,7 @@ function sanitizeEntries(arr){
     if(!e || typeof e !== 'object'){ dropped++; return; }
     const amount = typeof e.amount === 'string' ? parseNum(e.amount) : e.amount;
     const ok = (e.type === 'income' || e.type === 'expense')
-      && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
+      && typeof e.date === 'string' && validDateKey(e.date)
       && typeof amount === 'number' && isFinite(amount);
     if(!ok){ dropped++; return; }
     const entry = Object.assign({}, e, {
@@ -1085,7 +1148,8 @@ function sanitizeEntries(arr){
     if(typeof entry.id !== 'string' || !entry.id || seen.has(entry.id)) entry.id = newId();
     seen.add(entry.id);
     if(entry.type === 'expense'){
-      entry.cashback = Number(entry.cashback) || 0;
+      const cashback = Number(entry.cashback);
+      entry.cashback = Number.isFinite(cashback) ? cashback : 0;
       if(typeof entry.category !== 'string') entry.category = '';
     }else if(typeof entry.category !== 'string' || !entry.category){
       delete entry.category;   // у дохода категория необязательна
@@ -1376,16 +1440,43 @@ function loadCashbackPlans(){
   try{
     const raw = localStorage.getItem(CASHBACK_PLAN_KEY);
     const saved = raw ? JSON.parse(raw) : null;
-    cashbackPlans = plainObj(saved) ? saved : {};
+    cashbackPlans = normalizeCashbackPlans(saved);
   }catch(e){
     cashbackPlans = {};
   }
+  savedCashbackPlans = JSON.stringify(cashbackPlans);
+}
+
+function normalizeCashbackPlans(saved){
+  if(!plainObj(saved)) return {};
+  const plans = {};
+  for(const [key, list] of Object.entries(saved)){
+    if((key !== 'offers' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) || !Array.isArray(list)) continue;
+    const ids = new Set();
+    plans[key] = list.filter(b => plainObj(b) && typeof b.bank === 'string').map(b => {
+      let id = typeof b.id === 'number' ? String(b.id) : b.id;
+      while(typeof id !== 'string' || !id || ids.has(id)) id = newId();
+      ids.add(id);
+      if(key === 'offers') return {...b, id};
+      const plan = {...b, id, rates:plainObj(b.rates) ? b.rates : {}};
+      if(typeof plan.note !== 'string') delete plan.note;
+      return plan;
+    });
+  }
+  return plans;
 }
 
 function saveCashbackPlans(){
   try{
-    localStorage.setItem(CASHBACK_PLAN_KEY, JSON.stringify(cashbackPlans));
-  }catch(e){}
+    const json = JSON.stringify(cashbackPlans);
+    localStorage.setItem(CASHBACK_PLAN_KEY, json);
+    savedCashbackPlans = json;
+    return true;
+  }catch(e){
+    cashbackPlans = JSON.parse(savedCashbackPlans);
+    showToast(ENTRY_SAVE_ERROR);
+    return false;
+  }
 }
 
 function monthKeyFor(y,m){ return String(y).padStart(4,'0') + '-' + String(m+1).padStart(2,'0'); }
@@ -1422,28 +1513,90 @@ function calculateCashback(amountCents, rate, rule){
   return cents <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(cents) : NaN;
 }
 
-function cashbackForExpense(date, amount, bank, category){
-  if(!date || !bank || !category || !Number.isFinite(amount) || amount <= 0) return {};
+function cashbackOffers(){
+  const offers = cashbackPlans.offers;
+  return Array.isArray(offers) ? offers.filter(o => o && typeof o.id === 'string'
+    && typeof o.bank === 'string' && o.bank && typeof o.category === 'string'
+    && typeof o.start === 'string' && typeof o.end === 'string'
+    && validDateKey(o.start) && validDateKey(o.end) && o.start <= o.end
+    && Number.isFinite(parseNum(o.rate)) && parseNum(o.rate) >= 0
+    && Object.prototype.hasOwnProperty.call(CASHBACK_RULES, o.rule)) : [];
+}
+
+function categoryCashbackCap(plan, category){
+  const caps = plan?.categoryCaps;
+  return category && plainObj(caps) && Object.prototype.hasOwnProperty.call(caps, category)
+    ? caps[category] : undefined;
+}
+
+function cashbackAllowance(bank, bounds, cap, category, excludedId, matchesPurchase){
+  const limit = moneyCents(parseNum(cap));
+  if(!Number.isSafeInteger(limit) || limit < 0 || !bank) return null;
+  // Считаем уже записанный кешбек за весь срок лимита, включая ручные значения.
+  const used = Math.max(0, entries.reduce((sum, e) => {
+    if(e.type !== 'expense' || e.id === excludedId || e.bank !== bank
+      || e.date < bounds.start || e.date > bounds.end || (category && e.category !== category)
+      || (matchesPurchase && !matchesPurchase(e))) return sum;
+    const cents = Math.round(Number(e.cashback) * 100);
+    return Number.isSafeInteger(cents) ? sum + cents : sum;
+  }, 0));
+  return {limit, used, left:Math.max(0, limit - used)};
+}
+
+function offerMerchantKey(name){
+  return historyWords(typeof name === 'string' ? name : '').join(' ');
+}
+
+function offerMatchesPurchase(offer, amount, description){
+  const minimum = parseNum(offer.minimum);
+  if(Number.isFinite(minimum) && amount < minimum) return false;
+  const merchant = offerMerchantKey(offer.merchant);
+  return !merchant || (' ' + offerMerchantKey(description) + ' ').includes(' ' + merchant + ' ');
+}
+
+function offerAllowance(offer, excludedId){
+  return cashbackAllowance(offer.bank, offer, offer.cap, offer.category, excludedId,
+    e => offerMatchesPurchase(offer, e.amount, e.desc));
+}
+
+function cashbackForExpense(date, amount, bank, category, excludedId, description){
+  if(!validDateKey(date) || !bank || !category || !Number.isFinite(amount) || amount <= 0) return {};
   const amountCents = moneyCents(amount);
   if(!Number.isSafeInteger(amountCents) || amountCents <= 0){
     return {hint:'Для расчёта укажи сумму с точностью до 2 знаков'};
   }
   const month = cashbackPlans[date.slice(0, 7)];
   const plans = Array.isArray(month) ? month.filter(plan => plan?.bank === bank) : [];
-  if(!plans.length) return {hint:'Для банка нет плана кешбека на месяц покупки'};
   if(plans.length > 1) return {hint:'Для банка несколько планов. Укажи кешбек вручную'};
   const plan = plans[0];
-  const special = plan.rates && Object.prototype.hasOwnProperty.call(plan.rates, category);
-  const rawRate = special ? plan.rates[category] : plan.base;
+  const offers = cashbackOffers().filter(o => o.bank === bank && (!o.category || o.category === category)
+    && o.start <= date && date <= o.end && offerMatchesPurchase(o, amount, description));
+  if(offers.length > 1) return {hint:'На дату покупки действуют несколько акций. Укажи кешбек вручную'};
+  const offer = offers[0];
+  if(!offer && !plan) return {hint:'Для банка нет плана кешбека на месяц покупки'};
+  const special = plan?.rates && Object.prototype.hasOwnProperty.call(plan.rates, category);
+  const rawRate = offer ? offer.rate : special ? plan.rates[category] : plan.base;
   const rate = parseNum(rawRate);
-  if(!Number.isFinite(rate) || rate < 0 || (!special && rate === 0)){
+  if(!Number.isFinite(rate) || rate < 0 || (!offer && !special && rate === 0)){
     return {hint:'Для покупки нет ставки кешбека'};
   }
-  const rule = cashbackRule(plan, special ? 'categoryRule' : 'baseRule');
+  const rule = offer ? offer.rule : cashbackRule(plan, special ? 'categoryRule' : 'baseRule');
   if(rule === 'manual') return {hint:'По настройкам кешбек вводится вручную'};
   const cents = calculateCashback(amountCents, rate, rule);
   if(!Number.isSafeInteger(cents)) return {hint:'Кешбек слишком велик для автоподсчёта'};
-  return {cents, hint: rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule]};
+  const bounds = monthBounds(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1);
+  const limits = [
+    {label:'Лимит акции', allowance:offer && offerAllowance(offer, excludedId)},
+    {label:'Лимит категории', allowance:special && cashbackAllowance(bank, bounds, categoryCashbackCap(plan, category), category, excludedId)},
+    {label:'Общий лимит банка', allowance:cashbackAllowance(bank, bounds, plan?.monthlyCap, undefined, excludedId)}
+  ].filter(x => x.allowance).sort((a,b) => a.allowance.left - b.allowance.left);
+  const binding = limits[0];
+  let hint = (offer ? 'Акция · ' : '') + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
+  if(!binding) return {cents, hint};
+  const left = binding.allowance.left;
+  if(left === 0) hint += ' · ' + binding.label + ' исчерпан';
+  else if(cents >= left) hint += ' · ' + binding.label + ', осталось ' + fmt(left / 100);
+  return {cents:Math.min(cents, left), hint};
 }
 
 function showCashbackStatus(prefix, text){
@@ -1458,7 +1611,7 @@ function syncAutoCashback(prefix){
     return;
   }
   const result = cashbackForExpense($(prefix + '-date').value, parseEntryAmount($(prefix + '-amount').value),
-    $(prefix + '-bank').value, $(prefix + '-category').value);
+    $(prefix + '-bank').value, $(prefix + '-category').value, prefix === 'e' ? editingId : undefined, $(prefix + '-desc').value);
   const input = $(prefix + '-cashback');
   const value = result.cents === undefined ? '' : shareInputValue(result.cents);
   if(input.value !== value) input.value = value;
@@ -1470,12 +1623,35 @@ function resetCashbackModeIfEmpty(prefix){
   syncAutoCashback(prefix);
 }
 
-async function saveEntries(){
+const ENTRY_SAVE_ERROR = 'Не удалось сохранить изменения. Проверь, доступно ли хранилище браузера, и попробуй снова.';
+function saveEntries(next = entries){
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    entries = next;
+    return true;
   }catch(e){
-    $('formHint').textContent = 'Ошибка сохранения — сделай скачивание файла на всякий случай';
+    return false;
   }
+}
+
+function writeStorageBatch(writes){
+  const written = [];
+  try{
+    for(const [key, value] of writes){
+      const previous = localStorage.getItem(key);
+      localStorage.setItem(key, value);
+      written.push([key, previous]);
+    }
+  }catch(e){
+    for(const [key, previous] of written.reverse()){
+      try{
+        if(previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+      }catch(_){}
+    }
+    return false;
+  }
+  return true;
 }
 
 function dateAtUTC(year, month, day){
@@ -1497,7 +1673,7 @@ function dateFromKey(key){
 }
 
 function validDateKey(key){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(key) || key.startsWith('0000')) return false;
+  if(typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key) || key.startsWith('0000')) return false;
   const date = dateFromKey(key);
   return Number.isFinite(date.getTime()) && utcKey(date) === key;
 }
@@ -1670,8 +1846,10 @@ function summarizePeriod(items, carry){
   let income = 0, expense = 0, cashback = 0;
   for(const entry of items){
     if(entry.type === 'income') income += entry.amount;
-    else expense += entry.amount;
-    cashback += entry.cashback || 0;
+    else {
+      expense += entry.amount;
+      cashback += entry.cashback || 0;
+    }
   }
   return {income, expense, cashback, endBalance:carry + income - expense};
 }
@@ -1700,9 +1878,10 @@ function renderBanks(){
   me.forEach(e=>{
     const key = e.bank || '';
     if(!banks[key]) banks[key] = {income:0, spent:0, cashback:0, count:0};
-    if(e.type==='expense') banks[key].spent += e.amount;
-    else banks[key].income += e.amount;
-    banks[key].cashback += (e.cashback||0);
+    if(e.type==='expense'){
+      banks[key].spent += e.amount;
+      banks[key].cashback += e.cashback || 0;
+    }else banks[key].income += e.amount;
     banks[key].count += 1;
   });
   const names = Object.keys(banks);
@@ -1762,10 +1941,38 @@ function bankOptions(cur){
   return h;
 }
 
+function cashbackUsageText(allowance){
+  if(!allowance) return '';
+  const {used, limit, left} = allowance;
+  return fmt(used / 100) + ' из ' + fmt(limit / 100)
+    + (left ? ' · осталось ' + fmt(left / 100) : ' · лимит исчерпан');
+}
+
+function cashbackLimitFields(b, id, categories, bounds){
+  const field = (role, label, value, category) => {
+    const usage = cashbackUsageText(cashbackAllowance(b.bank, bounds, value, category));
+    return `<label>${label}, ${escapeHtml(currency.sym)}
+      <input type="text" inputmode="decimal" data-role="${role}" data-bank="${id}" data-cat="${escapeAttr(category || '')}" value="${escapeAttr(String(value ?? '').replace('.', ','))}" placeholder="Без лимита">
+      <span class="cb-limit-status" aria-live="polite">${escapeHtml(usage)}</span></label>`;
+  };
+  const active = b.monthlyCap !== undefined || categories.some(c => categoryCashbackCap(b, c) !== undefined);
+  return `<details class="cb-limit-settings"${active ? ' open' : ''}>
+    <summary>Лимиты кешбека за месяц</summary>
+    <div class="cb-limit-grid">
+      ${field('monthlyCap', 'Общий лимит банка', b.monthlyCap)}
+      ${categories.map(c => field('categoryCap', categoryLabel(c), categoryCashbackCap(b,c), c)).join('')}
+    </div>
+  </details>`;
+}
+
 function renderCashbackPlan(){
   $('cashbackPeriodLabel').textContent = monthTitle(cashbackYear, cashbackMonth);
-  const plan = currentPlanList();
+  const saved = cashbackPlans[monthKeyFor(cashbackYear, cashbackMonth)];
+  const plan = Array.isArray(saved) ? saved : [];
+  const bounds = monthBounds(cashbackYear, cashbackMonth);
   const cardsEl = $('cbBankCards');
+  const expanded = new Set([...cardsEl.querySelectorAll('.cb-limit-settings[open]')]
+    .map(details => details.closest('.cb-bank-card').dataset.bankId));
 
   if(plan.length === 0){
     cardsEl.innerHTML = '<div class="cb-empty">Пока пусто — добавь банк и его кешбек-категории на этот месяц.</div>';
@@ -1805,13 +2012,39 @@ function renderCashbackPlan(){
         </fieldset>
         <div class="cb-rates">${pills || ''}</div>
         ${addRow}
+        ${cashbackLimitFields(b, id, usedCats, bounds)}
         <textarea class="cb-note" data-role="bank-note" data-bank="${id}" rows="2" maxlength="300" placeholder="Добавить комментарий">${escapeHtml(b.note || '')}</textarea>
       </div>`;
     }).join('');
   }
 
+  cardsEl.querySelectorAll('.cb-limit-settings').forEach(details => {
+    if(expanded.has(details.closest('.cb-bank-card').dataset.bankId)) details.open = true;
+  });
+  renderCashbackOffers(bounds);
   renderCashbackSummary(plan);
   syncAutoCashback('f');
+}
+
+function renderCashbackOffers(bounds){
+  const offers = cashbackOffers().filter(o => o.start <= bounds.end && o.end >= bounds.start)
+    .sort((a,b) => a.start.localeCompare(b.start));
+  $('cbOffers').innerHTML = offers.map(o => {
+    const usage = cashbackUsageText(offerAllowance(o));
+    const scope = [o.merchant, o.category ? null : 'Все категории'].filter(Boolean).map(escapeHtml);
+    if(o.category) scope.push(categoryLabel(o.category));
+    const minimum = parseNum(o.minimum);
+    return `<div class="cb-bank-card">
+      <div class="cb-offer-title"><b>${escapeHtml(o.bank)} · ${scope.join(' · ')} · ${escapeHtml(String(o.rate).replace('.', ','))}%</b></div>
+      <div class="cb-limit-status">${dateTitle(o.start)} – ${dateTitle(o.end)} · ${CASHBACK_RULES[o.rule]}</div>
+      ${minimum > 0 ? `<div class="cb-limit-status">Покупка от ${escapeHtml(fmt(minimum))}</div>` : ''}
+      ${usage ? `<div class="cb-limit-status">${escapeHtml(usage)}</div>` : ''}
+      <div class="cb-offer-actions">
+        <button type="button" class="btn-ghost" data-action="edit" data-offer="${escapeAttr(o.id)}">Изменить</button>
+        <button type="button" class="btn-ghost" data-action="delete" data-offer="${escapeAttr(o.id)}">Удалить</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="cb-empty">В этом месяце акций нет.</div>';
 }
 
 function renderCashbackSummary(plan){
@@ -1824,11 +2057,21 @@ function renderCashbackSummary(plan){
     : '';
   if(withData.length === 0){ wrap.innerHTML = notesHtml; return; }
 
-  // бейджи банков: лучший процент подсвечивается зелёным (при равенстве — все лучшие)
-  const badgesFor = rates => {
-    const list = rates.slice().sort((x,y)=>y.pct-x.pct);
-    const maxPct = list[0].pct;
-    return list.map(r=>'<span class="cb-badge' + (r.pct===maxPct ? ' best' : '') + '">' + escapeHtml(r.bank) + ' <b>' + r.pct + '%</b></span>').join('');
+  const bounds = monthBounds(cashbackYear, cashbackMonth);
+  const allowanceFor = (b, cat) => {
+    const bank = cashbackAllowance(b.bank, bounds, b.monthlyCap);
+    const category = cashbackAllowance(b.bank, bounds, categoryCashbackCap(b, cat), cat);
+    return Math.min(bank?.left ?? Infinity, category?.left ?? Infinity);
+  };
+  const badgesFor = (rates, hasOffers = false) => {
+    const list = rates.slice().sort((a,b) => Number(a.left === 0) - Number(b.left === 0) || b.pct - a.pct);
+    const eligible = list.filter(r => r.left > 0);
+    const maxPct = !hasOffers && eligible.every(r => r.left === Infinity) ? eligible[0]?.pct : undefined;
+    return list.map(r => {
+      const suffix = r.left === Infinity ? '' : r.left === 0 ? ' · лимит исчерпан' : ' · до ' + fmt(r.left / 100);
+      return '<span class="cb-badge' + (r.pct === maxPct && r.left > 0 ? ' best' : '') + '">'
+        + escapeHtml(r.bank) + ' <b>' + r.pct + '%</b>' + escapeHtml(suffix) + '</span>';
+    }).join('');
   };
 
   // Категории, у которых есть хотя бы одна особая ставка (включая удалённые из списка, но ещё используемые в плане)
@@ -1836,21 +2079,23 @@ function renderCashbackSummary(plan){
   const orphan = [];
   withData.forEach(b => Object.keys(b.rates||{}).forEach(c => { if(!known.includes(c) && !orphan.includes(c)) orphan.push(c); }));
 
-  const rows = [];
+  const offers = cashbackOffers().filter(o => o.start <= bounds.end && o.end >= bounds.start);
+  const rows = offers.length ? ['<p class="cb-limit-status">Здесь обычные ставки. Кешбек по акциям зависит от даты покупки.</p>'] : [];
   known.concat(orphan).forEach(cat=>{
     if(!withData.some(b => b.rates && b.rates[cat] !== undefined)) return; // особых условий нет → уйдёт в «Всё остальное»
     const rates = withData.map(b=>({
       bank: b.bank,
-      pct: (b.rates && b.rates[cat] !== undefined) ? Number(b.rates[cat]) : Number(b.base || 0)
+      pct: (b.rates && b.rates[cat] !== undefined) ? Number(b.rates[cat]) : Number(b.base || 0),
+      left: allowanceFor(b, cat)
     })).filter(r => r.pct > 0);
     if(rates.length === 0) return;
-    rows.push('<div class="cb-summary-row"><span class="cb-summary-cat">' + categoryLabel(cat) + '</span>' + badgesFor(rates) + '</div>');
+    rows.push('<div class="cb-summary-row"><span class="cb-summary-cat">' + categoryLabel(cat) + '</span>' + badgesFor(rates, offers.some(o => !o.category || o.category === cat)) + '</div>');
   });
 
   // Всё, где ни у кого нет особых условий, — одна строка с базовыми ставками
-  const baseRates = withData.map(b=>({bank:b.bank, pct:Number(b.base || 0)})).filter(r=>r.pct > 0);
+  const baseRates = withData.map(b=>({bank:b.bank, pct:Number(b.base || 0), left:allowanceFor(b)})).filter(r=>r.pct > 0);
   if(baseRates.length){
-    rows.push('<div class="cb-summary-row"><span class="cb-summary-cat">🌐 Всё остальное <span style="color:var(--muted);font-size:0.72rem;">· без особых условий</span></span>' + badgesFor(baseRates) + '</div>');
+    rows.push('<div class="cb-summary-row"><span class="cb-summary-cat">🌐 Всё остальное <span style="color:var(--muted);font-size:0.72rem;">· обычная ставка</span></span>' + badgesFor(baseRates, offers.length > 0) + '</div>');
   }
 
   wrap.innerHTML = rows.join('') + notesHtml;
@@ -2165,7 +2410,7 @@ function renderTable(tbody, emptyState, operations, withMonthDividers){
       <td data-label="${e.type==='income' ? 'От кого' : 'На кого'}">${entryPeopleLabel(e, '<br>') || '—'}</td>
       <td data-label="Банк"><span class="bank-tag">${escapeHtml(e.bank || '')}</span></td>
       <td data-label="Сумма" class="${amtClass}">${sign}${fmt(e.amount)}</td>
-      <td data-label="Кешбек" class="cb">${e.cashback ? '+'+fmt(e.cashback) : '—'}</td>
+      <td data-label="Кешбек" class="cb">${e.type === 'expense' && e.cashback ? (e.cashback > 0 ? '+' : '') + fmt(e.cashback) : '—'}</td>
       <td class="row-actions"><button class="edit" data-id="${escapeAttr(e.id)}" title="Изменить" aria-label="Изменить">✎</button><button class="del" data-id="${escapeAttr(e.id)}" title="Удалить" aria-label="Удалить">✕</button></td>
     </tr>`);
   });
@@ -2173,7 +2418,7 @@ function renderTable(tbody, emptyState, operations, withMonthDividers){
 
 }
 
-async function onOperationAction(ev){
+function onOperationAction(ev){
   const button = ev.target.closest('button[data-id]');
   if(!button) return;
   if(button.classList.contains('edit')){
@@ -2183,8 +2428,11 @@ async function onOperationAction(ev){
   if(!button.classList.contains('del')) return;
   const index = entries.findIndex(e => e.id === button.dataset.id);
   if(index < 0) return;
-  const [removed] = entries.splice(index, 1);
-  await saveEntries();
+  const removed = entries[index];
+  if(!saveEntries(entries.filter(e => e.id !== removed.id))){
+    showToast(ENTRY_SAVE_ERROR);
+    return;
+  }
   render();
   showUndo(removed, index);
 }
@@ -2193,23 +2441,32 @@ $('tbody').addEventListener('click', onOperationAction);
 
 // ===== Всплывающая подсказка с кнопкой «Отменить» =====
 let undoTimer = null;
+function dismissToast(){
+  clearTimeout(undoTimer);
+  $('toast').hidden = true;
+  $('toast').replaceChildren();
+}
+
 function showToast(msg, undoFn){
   const t = $('toast');
   t.innerHTML = '<span>' + escapeHtml(msg) + '</span>' + (undoFn ? '<button type="button" id="undoBtn">Отменить</button>' : '');
   t.hidden = false;
   clearTimeout(undoTimer);
   if(undoFn){
-    $('undoBtn').addEventListener('click', async ()=>{
-      t.hidden = true; clearTimeout(undoTimer);
-      await undoFn();
-    });
+    $('undoBtn').addEventListener('click', ()=>{
+      dismissToast();
+      undoFn();
+    }, {once:true});
   }
-  undoTimer = setTimeout(()=>{ t.hidden = true; }, 7000);
+  undoTimer = setTimeout(dismissToast, 7000);
 }
 function showUndo(entry, idx){
-  showToast('Удалено: ' + (entry.desc || 'запись'), async ()=>{
-    entries.splice(Math.min(idx, entries.length), 0, entry);
-    await saveEntries(); render();
+  showToast('Удалено: ' + (entry.desc || 'запись'), ()=>{
+    if(entries.some(e => e.id === entry.id)) return;
+    const restored = entries.slice();
+    restored.splice(Math.min(idx, restored.length), 0, entry);
+    if(!saveEntries(restored)){ showToast(ENTRY_SAVE_ERROR); return; }
+    render();
   });
 }
 
@@ -2247,6 +2504,7 @@ function syncEditBankChips(){
   syncAutoCashback('e');
 }
 let editCatOrig = {type:'expense', cat:''};
+let editPeopleOriginal = new Map();
 function buildEditCategory(current){   // current: строка | undefined (взять значение по умолчанию)
   const sel = $('e-category');
   const list = catListOf(editType);
@@ -2347,6 +2605,7 @@ function openEdit(id){
     hasPeople: !!(e.person || e.personShares)};
   buildEditCategory(e.type === 'expense' ? (e.category || '') : (e.category || ''));
   loadPeopleEditor(e);
+  editPeopleOriginal = new Map(editPeopleEditor.selected);
   buildEditBankChips();
   syncEditTypeUI();
   $('eHint').textContent = '';
@@ -2377,7 +2636,7 @@ function closeEdit(){
   window.scrollTo(0, editViewport.pageScroll);
 }
 
-async function saveEdit(){
+function saveEdit(){
   const e = entries.find(x=>x.id === editingId);
   if(!e){ closeEdit(); return; }
   const hint = m => { $('eHint').textContent = m; };
@@ -2391,31 +2650,34 @@ async function saveEdit(){
   const cashback = isExpense ? (cbRaw ? parseNum(cbRaw) : 0) : undefined;
   const category = $('e-category').value;
 
-  if(!date || !desc) return hint('Заполни дату и описание');
+  if(!validDateKey(date) || !desc) return hint('Укажи действительную дату и описание.');
   if(!Number.isFinite(amount) || amount <= 0) return hint('Проверь сумму или выражение. Итог должен быть больше нуля.');
+  if(amount !== e.amount && !Number.isSafeInteger(moneyCents(amount))) return hint('Укажи сумму с точностью до двух знаков после запятой.');
   if(isExpense && !Number.isFinite(cashback)) return hint('Проверь кешбек — это должно быть число');
+  if(isExpense && cashback !== e.cashback && !Number.isSafeInteger(moneyCents(cashback))) return hint('Укажи кешбек с точностью до двух знаков после запятой.');
   // пустая категория допустима только у записи, у которой она и так была пустой
   if(isExpense && !category && !(e.type === 'expense' && !e.category)) return hint('Выбери категорию');
-  const assigned = canEditPeople() ? peopleAssignment(editPeopleEditor, amount) : {};
-  if(assigned.error) return hint(assigned.error);
-
-  const before = JSON.parse(JSON.stringify(e));
-  e.type = editType; e.date = date; e.desc = desc; e.amount = amount; e.bank = bank;
-  setAmountExpression(e, $('e-amount').value);
-  if(isExpense){ e.cashback = cashback; e.category = category; }
-  else { delete e.cashback; if(category) e.category = category; else delete e.category; }
-  setPeopleAssignment(e, assigned);
-
+  const updated = {...e, type:editType, date, desc, amount, bank};
+  setAmountExpression(updated, $('e-amount').value);
+  if(isExpense){ updated.cashback = cashback; updated.category = category; }
+  else { delete updated.cashback; if(category) updated.category = category; else delete updated.category; }
+  const selected = editPeopleEditor.selected;
+  const samePeople = canEditPeople() && editType === e.type && amount === e.amount
+    && selected.size === editPeopleOriginal.size
+    && [...selected].every(([name, value]) => editPeopleOriginal.get(name) === value);
+  if(!samePeople){
+    const assigned = canEditPeople() ? peopleAssignment(editPeopleEditor, amount) : {};
+    if(assigned.error) return hint(assigned.error);
+    setPeopleAssignment(updated, assigned);
+  }
+  if(JSON.stringify(e) === JSON.stringify(updated)){ closeEdit(); return; }
+  if(!saveEntries(entries.map(item => item === e ? updated : item))) return hint(ENTRY_SAVE_ERROR);
   closeEdit();
-  if(JSON.stringify(before) === JSON.stringify(e)) return; // ничего не менялось
-  await saveEntries();
   render();
-  showToast('Изменено: ' + desc, async ()=>{
-    const cur = entries.find(x=>x.id === before.id);
-    if(!cur) return;
-    Object.keys(cur).forEach(k=>{ delete cur[k]; });
-    Object.assign(cur, before);
-    await saveEntries(); render();
+  showToast('Изменено: ' + desc, ()=>{
+    if(!entries.includes(updated)) return;
+    if(!saveEntries(entries.map(item => item === updated ? e : item))){ showToast(ENTRY_SAVE_ERROR); return; }
+    render();
   });
 }
 
@@ -2504,13 +2766,14 @@ syncCategoryChipActive();
 
 function parseNum(str){
   if(str === null || str === undefined) return NaN;
+  if(typeof str === 'number') return Number.isFinite(str) ? str : NaN;
   // убираем пробелы (в т.ч. неразрывные): «1 500,50» раньше превращалось в 1
   const t = String(str).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
   return parseFloat(t);
 }
 
-$('entryForm').addEventListener('submit', async (ev)=>{
+$('entryForm').addEventListener('submit', (ev)=>{
   ev.preventDefault();
   const date = $('f-date').value;
   const desc = $('f-desc').value.trim();
@@ -2522,16 +2785,24 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   const cashback = isExpense ? (cbRaw ? parseNum(cbRaw) : 0) : undefined;
   const category = $('f-category').value;
 
-  if(!date || !desc){
-    $('formHint').textContent = 'Заполни дату и описание';
+  if(!validDateKey(date) || !desc){
+    $('formHint').textContent = 'Укажи действительную дату и описание.';
     return;
   }
   if(!Number.isFinite(amount) || amount <= 0){
     $('formHint').textContent = 'Проверь сумму или выражение. Итог должен быть больше нуля.';
     return;
   }
+  if(!Number.isSafeInteger(moneyCents(amount))){
+    $('formHint').textContent = 'Укажи сумму с точностью до двух знаков после запятой.';
+    return;
+  }
   if(isExpense && !Number.isFinite(cashback)){
     $('formHint').textContent = 'Проверь кешбек — это должно быть число';
+    return;
+  }
+  if(isExpense && !Number.isSafeInteger(moneyCents(cashback))){
+    $('formHint').textContent = 'Укажи кешбек с точностью до двух знаков после запятой.';
     return;
   }
   if(!category){
@@ -2553,11 +2824,19 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   setAmountExpression(entry, $('f-amount').value);
   if(isExpense) entry.cashback = cashback;
   setPeopleAssignment(entry, assigned);
-  entries.push(entry);
-
-  await saveEntries();
+  if(!saveEntries([...entries, entry])){
+    $('formHint').textContent = ENTRY_SAVE_ERROR;
+    return;
+  }
   render();
+  resetEntryForm(date, bank);
+  $('formHint').textContent = 'Добавлено ✓';
+  setTimeout(()=>{
+    if($('formHint').textContent === 'Добавлено ✓') $('formHint').textContent = '';
+  }, 1500);
+});
 
+function resetEntryForm(date = defaultDateForView(), bank = ''){
   cashbackManual.f = false;
   $('entryForm').reset();
   updateAmountPreview($('f-amount'));
@@ -2567,9 +2846,8 @@ $('entryForm').addEventListener('submit', async (ev)=>{
   $('f-category').selectedIndex = 0;
   syncCategoryChipActive();
   resetNewPeople();
-  $('formHint').textContent = 'Добавлено ✓';
-  setTimeout(()=>{ $('formHint').textContent=''; }, 1500);
-});
+  $('formHint').textContent = '';
+}
 
 function moveHomeMonth(delta){
   [viewYear, viewMonth] = shiftMonth(viewYear, viewMonth, delta);
@@ -2596,7 +2874,8 @@ function makeBackupObject(){
     banks: bankList || [],
     bankLabels: labelsFromBanks(bankList || []),   // для старых версий приложения
     currency,
-    people: peopleList
+    people: peopleList,
+    unmarkedAsSelf
   };
 }
 function parseBackup(raw){
@@ -2624,7 +2903,7 @@ async function applyBackup(raw){
   const savedIncomeCategories = normalizeCats(data.incomeCategories);
   const st = {
     entries: clean.entries,
-    cashbackPlans: plainObj(data.cashbackPlans) ? data.cashbackPlans : cashbackPlans,
+    cashbackPlans: plainObj(data.cashbackPlans) ? normalizeCashbackPlans(data.cashbackPlans) : cashbackPlans,
     categories: normalizeCats(data.categories) || categoryList,
     incomeCategories: savedIncomeCategories || incomeCategoryList,
     people: normalizePeople(data.people) || peopleList,
@@ -2636,6 +2915,7 @@ async function applyBackup(raw){
     : migrateToV3(st).state;
   if(savedIncomeCategories && (Number(data.schemaVersion) || 0) < SCHEMA_VERSION) renameDefaultWorkIncome(out);
   const cur = normalizeCurrency(data.currency) || currency;
+  const countUnmarked = typeof data.unmarkedAsSelf === 'boolean' ? data.unmarkedAsSelf : unmarkedAsSelf;
   const writes = [
     [PRERESTORE_KEY, JSON.stringify(makeBackupObject())],
     [STORAGE_KEY, JSON.stringify(out.entries)],
@@ -2645,36 +2925,27 @@ async function applyBackup(raw){
     [BANK_LIST_KEY, JSON.stringify(out.bankList)],
     [BANK_LABELS_KEY, JSON.stringify(labelsFromBanks(out.bankList))],
     [PEOPLE_KEY, JSON.stringify(out.people)],
+    [PEOPLE_UNMARKED_KEY, countUnmarked ? '1' : '0'],
     [CURRENCY_KEY, JSON.stringify(cur)],
     [SCHEMA_KEY, String(SCHEMA_VERSION)]
   ];
-  const written = [];
-  try{
-    for(const [key, value] of writes){
-      const previous = localStorage.getItem(key);
-      localStorage.setItem(key, value);
-      written.push([key, previous]);
-    }
-  }catch(e){
-    for(const [key, previous] of written.reverse()){
-      try{
-        if(previous === null) localStorage.removeItem(key);
-        else localStorage.setItem(key, previous);
-      }catch(_){}
-    }
-    throw new Error('Не удалось сохранить бэкап в браузере');
-  }
+  if(!writeStorageBatch(writes)) throw new Error('Не удалось сохранить бэкап в браузере');
   entries = out.entries;
+  dismissToast();
   cashbackPlans = out.cashbackPlans;
+  savedCashbackPlans = JSON.stringify(cashbackPlans);
   categoryList = out.categories;
   incomeCategoryList = out.incomeCategories;
   bankList = out.bankList;
   peopleList = out.people;
+  unmarkedAsSelf = countUnmarked;
   currency = cur;
+  closeEdit();
+  $('cbOfferForm').hidden = true;
   applyCurrencyLabels();
   if(data.exportedAt){ const bd = new Date(data.exportedAt); const lb = getLastBackup(); if(!isNaN(bd) && (!lb || bd > lb)) setLastBackup(bd); }
   refreshCategoryUI(); // раньше после восстановления форма оставалась со старым списком категорий
-  resetNewPeople();
+  resetEntryForm();
   render();
   return clean;
 }
@@ -2794,30 +3065,41 @@ $('f-bank').addEventListener('input', syncBankChipActive);
 function renameCategoryEverywhere(oldName, newName, type, merge){
   if(oldName === newName) return;
   entries.forEach(e=>{ if(e.type === type && e.category === oldName) e.category = newName; });
-  saveEntries();
   if(type === 'expense'){
     Object.values(cashbackPlans).flat().forEach(b=>{
+      if(!b) return;
       if(b.rates && Object.prototype.hasOwnProperty.call(b.rates, oldName)){
-        if(!(merge && Object.prototype.hasOwnProperty.call(b.rates, newName))) b.rates[newName] = b.rates[oldName];   // при слиянии у оставшейся категории ставка своя
+        if(!(merge && Object.prototype.hasOwnProperty.call(b.rates, newName))){
+          b.rates = {...b.rates, [newName]:b.rates[oldName]};
+          const cap = categoryCashbackCap(b, oldName);
+          if(cap !== undefined) b.categoryCaps = {...b.categoryCaps, [newName]:cap};
+        }
         delete b.rates[oldName];
+        if(plainObj(b.categoryCaps)) delete b.categoryCaps[oldName];
       }
+      if(b.category === oldName) b.category = newName;
     });
-    saveCashbackPlans();
   }
 }
 function renameBankEverywhere(oldName, newName){
   if(oldName === newName) return;
   entries.forEach(e=>{ if(e.bank === oldName) e.bank = newName; });
-  saveEntries();
   Object.values(cashbackPlans).flat().forEach(b=>{
     if(b && b.bank === oldName){
-      b.baseRule = cashbackRule(b, 'baseRule');
-      b.categoryRule = cashbackRule(b, 'categoryRule');
+      if(!b.start){
+        b.baseRule = cashbackRule(b, 'baseRule');
+        b.categoryRule = cashbackRule(b, 'categoryRule');
+      }
       b.bank = newName;
     }
   });
-  saveCashbackPlans();
   if($('f-bank').value === oldName) $('f-bank').value = newName;
+}
+
+function conflictingBankPlanMonth(oldName, newName){
+  return Object.keys(cashbackPlans).find(key => key !== 'offers'
+    && cashbackPlans[key].some(b => b.bank === oldName)
+    && cashbackPlans[key].some(b => b.bank === newName));
 }
 
 $('categoryChips').addEventListener('click', (ev)=>{
@@ -2845,11 +3127,35 @@ let mgrKind = null;
 function mgrArr(){
   return mgrKind === 'expcat' ? categoryList : mgrKind === 'inccat' ? incomeCategoryList : mgrKind === 'people' ? peopleList : (bankList || (bankList = []));
 }
-function mgrSave(){
-  if(mgrKind === 'expcat') saveCategoryList();
-  else if(mgrKind === 'inccat') saveIncomeCategories();
-  else if(mgrKind === 'people') savePeople();
-  else saveBanks();
+function mgrSnapshot(rename = false){
+  const list = mgrArr().map(item => ({...item}));
+  if(!rename) return {list};
+  return {list, entries:JSON.stringify(entries), plans:JSON.stringify(cashbackPlans),
+    bank:$('f-bank').value, draft:new Map(newPeopleEditor.selected)};
+}
+function mgrSave(previous){
+  const keys = {expcat:CATEGORY_LIST_KEY, inccat:INCOME_CATEGORY_LIST_KEY, people:PEOPLE_KEY, banks:BANK_LIST_KEY};
+  const list = mgrArr();
+  const writes = [[keys[mgrKind], JSON.stringify(list)]];
+  if(mgrKind === 'banks') writes.push([BANK_LABELS_KEY, JSON.stringify(labelsFromBanks(list))]);
+  const renamesPlans = previous.entries !== undefined && (mgrKind === 'expcat' || mgrKind === 'banks');
+  if(previous.entries !== undefined) writes.push([STORAGE_KEY, JSON.stringify(entries)]);
+  if(renamesPlans) writes.push([CASHBACK_PLAN_KEY, JSON.stringify(cashbackPlans)]);
+  if(writeStorageBatch(writes)){
+    if(renamesPlans) savedCashbackPlans = JSON.stringify(cashbackPlans);
+    if(previous.entries !== undefined) dismissToast();
+    return true;
+  }
+  list.splice(0, list.length, ...previous.list);
+  if(previous.entries !== undefined){
+    entries = JSON.parse(previous.entries);
+    cashbackPlans = JSON.parse(previous.plans);
+    newPeopleEditor.selected = previous.draft;
+    $('f-bank').value = previous.bank;
+  }
+  mgrRefresh();
+  mgrHint(ENTRY_SAVE_ERROR);
+  return false;
 }
 function mgrRefresh(){
   if(mgrKind === 'expcat' || mgrKind === 'inccat') refreshCategoryUI();
@@ -2904,6 +3210,7 @@ $('mgrList').addEventListener('click', ev=>{
   if(!it) return;
   mgrHint('');
   const act = btn.dataset.act;
+  const previous = mgrSnapshot();
   if(act === 'work'){
     if(it.work) delete it.work; else it.work = true;
   }else if(act === 'del'){
@@ -2911,7 +3218,7 @@ $('mgrList').addEventListener('click', ev=>{
     if(mgrKind === 'people' && it.self) return;
     arr.splice(i, 1);
   }
-  mgrSave(); mgrRefresh();
+  if(mgrSave(previous)) mgrRefresh();
 });
 
 $('mgrList').addEventListener('change', ev=>{
@@ -2921,6 +3228,7 @@ $('mgrList').addEventListener('change', ev=>{
   if(!it) return;
   mgrHint('');
   const f = inp.dataset.f;
+  const previous = mgrSnapshot(f === 'name');
   if(f === 'emoji'){
     it.emoji = firstGrapheme(inp.value) || (mgrKind === 'people' ? '🙂' : '🏷️'); inp.value = it.emoji;
   }else if(f === 'label'){
@@ -2932,6 +3240,15 @@ $('mgrList').addEventListener('change', ev=>{
     if(mgrKind === 'people') nn = nn.slice(0, 30);
     if(!nn){ inp.value = it.name; return; }
     if(nn === it.name){ inp.value = nn; return; }
+    if(mgrKind === 'banks'){
+      const month = conflictingBankPlanMonth(it.name, nn);
+      if(month){
+        const label = monthTitle(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1);
+        mgrHint('У обоих банков есть план за один месяц (' + label + '). Сначала оставь нужный план во вкладке «Кешбек».');
+        inp.value = it.name;
+        return;
+      }
+    }
     const dup = arr.findIndex((x, j) => j !== i && x.name === nn);
     if(dup >= 0 && !(mgrKind === 'people' && it.self)){
       const what = mgrKind === 'banks' ? 'Банк' : mgrKind === 'people' ? 'Человек' : 'Категория';
@@ -2955,7 +3272,7 @@ $('mgrList').addEventListener('change', ev=>{
       else renameBankEverywhere(old, nn);
     }
   }
-  mgrSave(); mgrRefresh();
+  if(mgrSave(previous)) mgrRefresh();
 });
 
 function mgrAdd(){
@@ -2966,10 +3283,12 @@ function mgrAdd(){
   if(!name || arr.some(x => x.name === name)){ $('mgrNewName').style.borderColor = 'var(--red)'; return; }
   const item = {name};
   if(cfg.emoji) item.emoji = firstGrapheme($('mgrNewEmoji').value) || (mgrKind === 'people' ? '🙂' : '🏷️');
+  const previous = mgrSnapshot();
   arr.push(item);
+  if(!mgrSave(previous)) return;
   $('mgrNewEmoji').value = ''; $('mgrNewName').value = ''; $('mgrNewName').style.borderColor = '';
   mgrHint('');
-  mgrSave(); mgrRefresh();
+  mgrRefresh();
   if(mgrKind === 'expcat' || mgrKind === 'inccat'){
     if((mgrKind === 'expcat') === (currentType === 'expense')){ $('f-category').value = name; syncCategoryChipActive(); }
   }
@@ -2983,8 +3302,9 @@ $('mgrNewName').addEventListener('keydown', ev=>{ if(ev.key === 'Enter'){ ev.pre
 function mgrMove(from, to){
   const arr = mgrArr();
   if(from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return;
+  const previous = mgrSnapshot();
   const it = arr.splice(from, 1)[0]; arr.splice(to, 0, it);
-  mgrSave(); mgrRefresh();
+  if(mgrSave(previous)) mgrRefresh();
 }
 let mgrDrag = null;
 function mgrDragUpdate(){
@@ -3081,26 +3401,58 @@ function onPlanInput(ev){
   if(!b) return;
   const role = t.dataset.role;
   if(role === 'bank-name'){
+    if(t.value && t.value !== b.bank && plan.some(other => other !== b && other.bank === t.value)){
+      t.value = b.bank;
+      showToast('План для этого банка уже есть в выбранном месяце.');
+      return;
+    }
     b.bank = t.value;
   }else if(role === 'bank-base'){
     const rate = parseNum(t.value);
+    if(t.value.trim() && (!Number.isFinite(rate) || rate < 0)){
+      t.setAttribute('aria-invalid', 'true');
+      t.title = 'Введи процент от нуля. Пока действует прежняя ставка.';
+      return;
+    }
+    t.removeAttribute('aria-invalid');
+    t.removeAttribute('title');
     b.base = Number.isFinite(rate) && rate >= 0 ? rate : '';
   }else if(role === 'bank-note'){
     b.note = t.value.slice(0, 300);
+  }else if(role === 'monthlyCap' || role === 'categoryCap'){
+    const category = t.dataset.cat;
+    const value = t.value.trim();
+    const cap = parseNum(value);
+    const status = t.nextElementSibling;
+    if(value && (!Number.isSafeInteger(moneyCents(cap)) || cap < 0)){
+      t.setAttribute('aria-invalid', 'true');
+      status.textContent = 'Укажи сумму от нуля с точностью до двух знаков. Пока действует прежний лимит.';
+      return;
+    }
+    t.removeAttribute('aria-invalid');
+    if(role === 'monthlyCap'){
+      if(value) b.monthlyCap = cap;
+      else delete b.monthlyCap;
+    }else if(value){
+      b.categoryCaps = {...b.categoryCaps, [category]:cap};
+    }else if(plainObj(b.categoryCaps)){
+      delete b.categoryCaps[category];
+    }
+    status.textContent = cashbackUsageText(cashbackAllowance(b.bank, monthBounds(cashbackYear, cashbackMonth), value, category));
   }else if((role === 'baseRule' || role === 'categoryRule') && Object.prototype.hasOwnProperty.call(CASHBACK_RULES, t.value)){
     b[role] = t.value;
   }else{
     return;
   }
-  saveCashbackPlans();
-  if(role === 'bank-name') renderCashbackPlan();
+  const saved = saveCashbackPlans();
+  if(!saved || role === 'bank-name') renderCashbackPlan();
   else {
     renderCashbackSummary(plan);
     syncAutoCashback('f');
   }
 }
 $('cbBankCards').addEventListener('input', ev => {
-  if(ev.target.dataset.role === 'bank-base' || ev.target.dataset.role === 'bank-note') onPlanInput(ev);
+  if(['bank-base', 'bank-note', 'monthlyCap', 'categoryCap'].includes(ev.target.dataset.role)) onPlanInput(ev);
 });
 $('cbBankCards').addEventListener('change', ev => {
   if(['bank-name', 'baseRule', 'categoryRule'].includes(ev.target.dataset.role)) onPlanInput(ev);
@@ -3123,6 +3475,7 @@ $('cbBankCards').addEventListener('click', (ev)=>{
   }else if(action === 'del-rate'){
     const cat = btn.dataset.cat;
     delete b.rates[cat];
+    if(plainObj(b.categoryCaps)) delete b.categoryCaps[cat];
     saveCashbackPlans();
     renderCashbackPlan();
   }else if(action === 'add-rate'){
@@ -3139,6 +3492,85 @@ $('cbBankCards').addEventListener('click', (ev)=>{
     saveCashbackPlans();
     renderCashbackPlan();
   }
+});
+
+function openCashbackOffer(offer){
+  const form = $('cbOfferForm');
+  const bounds = monthBounds(cashbackYear, cashbackMonth);
+  const selectedBank = offer?.bank || '';
+  const selectedCategory = offer?.category || '';
+  const categories = categoryNames();
+  if(selectedCategory && !categories.includes(selectedCategory)) categories.push(selectedCategory);
+  $('cbOfferBank').innerHTML = bankOptions(selectedBank);
+  $('cbOfferCategory').innerHTML = '<option value="">Все категории</option>' + categories.map(c =>
+    `<option value="${escapeAttr(c)}">${categoryLabel(c)}</option>`).join('');
+  $('cbOfferCategory').value = selectedCategory;
+  $('cbOfferMerchant').value = offer?.merchant || '';
+  $('cbOfferMinimum').value = String(offer?.minimum ?? '').replace('.', ',');
+  $('cbOfferStart').value = offer?.start || bounds.start;
+  $('cbOfferEnd').value = offer?.end || bounds.end;
+  $('cbOfferRate').value = String(offer?.rate ?? '').replace('.', ',');
+  $('cbOfferCap').value = String(offer?.cap ?? '').replace('.', ',');
+  $('cbOfferRule').innerHTML = Object.entries(CASHBACK_RULES).map(([rule, name]) =>
+    `<option value="${rule}">${name}</option>`).join('');
+  $('cbOfferRule').value = offer?.rule || 'cents';
+  $('cbOfferHint').textContent = '';
+  form.dataset.offer = offer?.id || '';
+  form.hidden = false;
+  if(offer) $('cbOfferRate').focus();
+  else $('cbOfferBank').focus();
+}
+
+$('addCbOffer').addEventListener('click', () => openCashbackOffer());
+$('cancelCbOffer').addEventListener('click', () => { $('cbOfferForm').hidden = true; });
+$('cbOffers').addEventListener('click', ev => {
+  const button = ev.target.closest('[data-offer]');
+  if(!button) return;
+  const offers = cashbackOffers();
+  const offer = offers.find(o => o.id === button.dataset.offer);
+  if(!offer) return;
+  if(button.dataset.action === 'edit') openCashbackOffer(offer);
+  if(button.dataset.action === 'delete' && confirm('Удалить акцию кешбека?')){
+    cashbackPlans.offers = cashbackPlans.offers.filter(o => o?.id !== offer.id);
+    if(saveCashbackPlans() && $('cbOfferForm').dataset.offer === offer.id) $('cbOfferForm').hidden = true;
+    renderCashbackPlan();
+  }
+});
+$('cbOfferForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const form = ev.currentTarget;
+  const bank = $('cbOfferBank').value, category = $('cbOfferCategory').value;
+  const merchant = $('cbOfferMerchant').value.trim();
+  const minimumRaw = $('cbOfferMinimum').value.trim(), minimum = parseNum(minimumRaw);
+  const start = $('cbOfferStart').value, end = $('cbOfferEnd').value;
+  const rate = parseNum($('cbOfferRate').value);
+  const capRaw = $('cbOfferCap').value.trim(), cap = parseNum(capRaw);
+  const rule = $('cbOfferRule').value;
+  const hint = message => { $('cbOfferHint').textContent = message; };
+  if(!validDateKey(start) || !validDateKey(end) || start > end) return hint('Проверь даты акции. Конец должен быть в день начала или позже.');
+  if(!Number.isFinite(rate) || rate < 0) return hint('Укажи ставку кешбека от нуля.');
+  if(capRaw && (!Number.isSafeInteger(moneyCents(cap)) || cap < 0)) return hint('Укажи лимит от нуля с точностью до двух знаков.');
+  if(minimumRaw && (!Number.isSafeInteger(moneyCents(minimum)) || minimum < 0)) return hint('Укажи минимальную сумму покупки от нуля с точностью до двух знаков.');
+  if(merchant && !offerMerchantKey(merchant)) return hint('В названии должны быть буквы или цифры.');
+  if(cashbackOffers().some(o => o.id !== form.dataset.offer && o.bank === bank && o.category === category
+    && offerMerchantKey(o.merchant) === offerMerchantKey(merchant)
+    && o.start <= end && o.end >= start)){
+    return hint('В эти даты уже есть акция этого банка с тем же названием и категорией.');
+  }
+  const offer = {id:form.dataset.offer || newId(), bank, category, start, end, rate, rule};
+  if(capRaw) offer.cap = cap;
+  if(merchant) offer.merchant = merchant;
+  if(minimumRaw) offer.minimum = minimum;
+  const saved = Array.isArray(cashbackPlans.offers) ? cashbackPlans.offers : [];
+  cashbackPlans.offers = [...saved.filter(o => o?.id !== offer.id), offer];
+  if(!saveCashbackPlans()) return hint(ENTRY_SAVE_ERROR);
+  const bounds = monthBounds(cashbackYear, cashbackMonth);
+  if(start > bounds.end || end < bounds.start){
+    cashbackYear = Number(start.slice(0, 4));
+    cashbackMonth = Number(start.slice(5, 7)) - 1;
+  }
+  form.hidden = true;
+  renderCashbackPlan();
 });
 
 // ===== Плашка даты: показывает «пт, 31.10.2026» и обновляется при любом изменении значения =====
@@ -3162,20 +3594,23 @@ function mirrorDate(inputId, textId){
   });
   input.addEventListener('input', update);
   input.addEventListener('change', update);
+  input.addEventListener('click', () => {
+    if(!window.matchMedia('(pointer:fine)').matches || typeof input.showPicker !== 'function') return;
+    try{ input.showPicker(); }catch(e){} // при необходимости сработает штатный контрол браузера
+  });
   if(input.form) input.form.addEventListener('reset', ()=>setTimeout(update, 0));
   update();
 }
 mirrorDate('f-date', 'f-date-text');
 mirrorDate('e-date', 'e-date-text');
+mirrorDate('cbOfferStart', 'cbOfferStartText');
+mirrorDate('cbOfferEnd', 'cbOfferEndText');
 for(const prefix of ['f', 'e']){
   const date = $(prefix + '-date');
-  date.addEventListener('click', () => {
-    if(!window.matchMedia('(pointer:fine)').matches || typeof date.showPicker !== 'function') return;
-    try{ date.showPicker(); }catch(e){} // при необходимости сработает штатный контрол браузера
-  });
   date.addEventListener('change', () => syncAutoCashback(prefix));
   date.addEventListener('input', () => syncAutoCashback(prefix));
   $(prefix + '-amount').addEventListener('input', () => syncAutoCashback(prefix));
+  $(prefix + '-desc').addEventListener('input', () => syncAutoCashback(prefix));
   const field = $(prefix + '-cashback');
   field.addEventListener('input', () => {
     cashbackManual[prefix] = true;
@@ -3240,7 +3675,6 @@ function loadPeople(){
     peopleList = JSON.parse(JSON.stringify(DEFAULT_PEOPLE));
   }
 }
-function savePeople(){ try{ localStorage.setItem(PEOPLE_KEY, JSON.stringify(peopleList)); }catch(e){} }
 function selfPerson(){ return peopleList.find(p => p.self) || peopleList[0]; }
 function personLabel(name){
   if(!name) return '';
@@ -3676,7 +4110,6 @@ function renamePersonEverywhere(oldName, newName){
     }
     newPeopleEditor.selected = renamed;
   }
-  saveEntries();
 }
 
 // ===== Итог по рабочим категориям =====
