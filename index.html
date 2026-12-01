@@ -97,8 +97,6 @@
     margin-bottom:24px;
   }
   .form-title{font-size:0.9rem;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.04em;}
-  /* Keep the original two-column form: numeric fields on the left,
-     descriptive fields on the right. Inputs are constrained to their cells. */
   .grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -497,7 +495,6 @@
   .person-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
   .person-chip{max-width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:0.78rem;color:var(--muted);cursor:pointer;text-align:left;overflow-wrap:anywhere;}
   .person-chip.active{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);}
-  #cashbackField:not([hidden]) + #personWrap{margin-top:16px;}
   .cashback-status{margin-top:5px;color:var(--muted);font-size:0.73rem;line-height:1.35;overflow-wrap:anywhere;}
   .cashback-status:empty{display:none;}
   .cb-methods{min-width:0;margin:12px 0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:8px;}
@@ -560,11 +557,24 @@
     .calc-keys{grid-template-columns:repeat(auto-fit,minmax(min(100%,44px),1fr));}
     .calc-keys button{min-height:44px;}
   }
+  #entryForm .grid{row-gap:12px;}
+  #entryForm #amountField,#entryForm #cashbackField{max-width:240px;}
+  #entryForm .grid input:not([type="hidden"]):not([type="date"]),
+  #entryForm .grid select,#entryForm .calculator textarea{min-height:40px;}
+  #entryForm #personWrap{grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line);}
+  #entryForm .share-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:488px;}
+  #entryForm .calc-keys{grid-template-columns:repeat(4,minmax(0,1fr));max-width:240px;}
+  #entryForm #cashbackField[hidden] ~ #categoryField{grid-column:1/-1;}
+  @media(max-width:600px){
+    #entryForm #entryBankField,#entryForm #categoryField{grid-column:1/-1;}
+    #entryForm #cashbackField[hidden] + #entryBankField{grid-column:auto;}
+  }
+  @media(pointer:coarse){
+    #entryForm .grid input:not(.date-display),#entryForm .grid select{font-size:16px;}
+  }
   @media(max-width:500px){
-    #entryForm .entry-cashback-people{display:contents;}
-    #amountField,#categoryField,#personWrap,#editModal .modal-grid > .calculator,#eDateField{grid-column:1/-1;}
-    #entryForm #cashbackField + #personWrap{margin-top:0;}
-    .share-grid{grid-template-columns:minmax(0,1fr);}
+    #editModal .modal-grid > .calculator,#eDateField{grid-column:1/-1;}
+    #editModal .share-grid{grid-template-columns:minmax(0,1fr);}
   }
   .cat-detail-toggle{display:block;grid-column:1 / -1;width:100%;padding:4px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;}
   .cat-detail-toggle .cat-track,.cat-detail-toggle .cat-fill{display:block;}
@@ -647,38 +657,36 @@
 </div>
 <div class="grid">
 <div>
-<label>Дата</label>
+<label for="f-date">Дата</label>
 <div class="datebox"><input class="date-display" id="f-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"/><svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg><input id="f-date" required="" type="date" aria-label="Дата"/></div>
 </div>
 <div>
-<label id="descLabel">Описание</label>
+<label id="descLabel" for="f-desc">Описание</label>
 <input id="f-desc" placeholder="Что куплено" required="" type="text"/>
 </div>
 <div id="amountField" class="calculator">
 <label for="f-amount">Сумма, <span class="cur-sym">₽</span></label>
 <textarea id="f-amount" data-calc-input rows="1" inputmode="decimal" placeholder="0" required autocomplete="off" aria-describedby="f-amount-result"></textarea>
 </div>
-<div>
+<div id="cashbackField">
+  <label for="f-cashback">Кешбек, <span class="cur-sym">₽</span></label>
+  <input id="f-cashback" inputmode="decimal" placeholder="0" type="text" aria-describedby="f-cashback-status"/>
+  <div id="f-cashback-status" class="cashback-status" role="status"></div>
+</div>
+<div id="entryBankField">
 <label id="bankLabel">Банк</label>
 <input id="f-bank" type="hidden"/>
 <div id="bankChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-</div>
-<div class="entry-cashback-people">
-  <div id="cashbackField">
-    <label for="f-cashback">Кешбек, <span class="cur-sym">₽</span></label>
-    <input id="f-cashback" inputmode="decimal" placeholder="0" type="text" aria-describedby="f-cashback-status"/>
-    <div id="f-cashback-status" class="cashback-status" role="status"></div>
-  </div>
-  <div id="personWrap" role="group" aria-labelledby="personLabel">
-    <label id="personLabel">На кого</label>
-    <div class="person-chips" id="personChips"></div>
-    <div class="person-split" id="personSplit" hidden></div>
-  </div>
 </div>
 <div id="categoryField">
   <label for="f-category">Категория</label>
   <select id="f-category"></select>
   <div id="categoryChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+</div>
+<div id="personWrap" role="group" aria-labelledby="personLabel">
+  <label id="personLabel">На кого</label>
+  <div class="person-chips" id="personChips"></div>
+  <div class="person-split" id="personSplit" hidden></div>
 </div>
 </div>
 <div class="submit-row">
@@ -1012,7 +1020,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.3';
+const APP_VERSION = '5.4';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
