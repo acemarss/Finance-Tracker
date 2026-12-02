@@ -72,6 +72,20 @@
   .home-summary .value{overflow-wrap:anywhere;}
   .home-summary .card.cashback .value{color:#aab4c4;}
   @media(min-width:680px){.home-summary{grid-template-columns:repeat(4,minmax(0,1fr));}}
+  .selected-expenses{margin:0 0 16px;padding:14px 16px;}
+  .selected-expenses-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+  .selected-expenses-head h3{margin:0;font-size:.95rem;font-weight:600;}
+  .selected-expenses-reset{background:none;border:0;padding:6px 0;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer;text-decoration:underline;}
+  .selected-expenses-reset:hover{color:var(--amber);}
+  .selected-expenses-total{margin-top:8px;color:var(--red);font-size:1.35rem;font-weight:700;overflow-wrap:anywhere;}
+  .selected-expenses-picker{margin-top:10px;}
+  .selected-expenses-picker summary{width:fit-content;max-width:100%;padding:7px 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--amber);font-size:.82rem;cursor:pointer;}
+  .selected-expenses-picker .person-chips{margin-top:8px;}
+  .selected-expenses-picker .person-chip{min-height:34px;}
+  .selected-expenses-list{margin:10px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:.82rem;}
+  .selected-expenses-list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;padding:4px 0;}
+  .selected-expenses-list dt{color:var(--muted);overflow-wrap:anywhere;}
+  .selected-expenses-list dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 
   .banks{
     display:grid;
@@ -847,7 +861,20 @@
   <div class="period-dates" id="financeDates" aria-live="polite"></div>
 </div>
 <div class="summary" id="summary"></div>
-<div class="banks" id="banks"></div><div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+<div class="banks" id="banks"></div>
+<section class="card selected-expenses" aria-labelledby="selectedExpensesTitle">
+  <div class="selected-expenses-head">
+    <h3 id="selectedExpensesTitle">Посчитать несколько категорий вместе</h3>
+    <button class="selected-expenses-reset" id="resetExpenseCategories" type="button" hidden>Сбросить</button>
+  </div>
+  <div class="selected-expenses-total" id="selectedExpensesTotal" role="status" aria-label="Итого по выбранным категориям"></div>
+  <details class="selected-expenses-picker">
+    <summary id="expenseCategoryPickerLabel">Выбрать категории</summary>
+    <div class="person-chips" id="expenseCategoryPicker" role="group" aria-label="Категории расходов"></div>
+  </details>
+  <dl class="selected-expenses-list" id="selectedExpensesList" hidden></dl>
+</section>
+<div class="section-block" id="categorySection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
 <div class="people-head" style="margin-bottom:10px;"><div class="people-title">По категориям</div><div class="seg" id="catType"><button type="button" data-ctype="expense" class="active">Траты</button><button type="button" data-ctype="income">Доходы</button></div></div>
 <div id="categoryList"></div>
 </div><div class="section-block" id="peopleSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
@@ -1033,7 +1060,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.7';
+const APP_VERSION = '5.9';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -1112,6 +1139,7 @@ let viewMonth = now0.getMonth(); // 0-indexed
 let cashbackYear = viewYear, cashbackMonth = viewMonth;
 let financeYear = viewYear, financeMonth = viewMonth;
 let financeMode = 'month', financeCustom = null, financeReport = null;
+const selectedExpenseCategories = new Set();
 let activeTab = 'homeTab';
 
 const $ = id => document.getElementById(id);
@@ -1234,30 +1262,37 @@ function sanitizeEntries(arr){
 
 const DEFAULT_CATEGORIES = [
   {name:'Продукты', emoji:'🛒'},
-  {name:'Фастфуд', emoji:'🍔'},
   {name:'Доставка', emoji:'📦'},
+  {name:'Фастфуд', emoji:'🍕'},
+  {name:'Кафе и рестораны', emoji:'🍽️'},
   {name:'Транспорт', emoji:'🚌'},
   {name:'Ж/д билеты', emoji:'🚃'},
   {name:'Работа', emoji:'💼', work:true},
-  {name:'Сотрудники (ЗП)', emoji:'👷', work:true},
-  {name:'Налоги с дохода', emoji:'🧾', work:true},
-  {name:'Ежемесячные', emoji:'🏠'},
+  {name:'Обязательные', emoji:'🏠'},
   {name:'Здоровье', emoji:'❤️‍🩹'},
   {name:'Красота', emoji:'💅'},
-  {name:'Одежда', emoji:'👕'},
+  {name:'Одежда и обувь', emoji:'👕'},
   {name:'Электроника', emoji:'⚡️'},
   {name:'Товары для дома', emoji:'🧹'},
   {name:'Другое', emoji:'🎲'},
   {name:'Развлечения', emoji:'👾'},
-  {name:'Цветы', emoji:'💐'}
+  {name:'Цветы', emoji:'💐'},
+  {name:'Такси', emoji:'🚕'},
+  {name:'Каршеринг', emoji:'🚘'},
+  {name:'Спорт товары', emoji:'🏓'},
+  {name:'Театр и кино', emoji:'🎭'},
+  {name:'Искусство', emoji:'🎨'},
+  {name:'Зоотовары', emoji:'🐾'},
+  {name:'Анализы', emoji:'💉'}
 ];
 const CATEGORY_LIST_KEY = 'finance-categories';
 let categoryList = [];
 const DEFAULT_INCOME_CATEGORIES = [
   {name:'Работа', emoji:'💼', work:true},
+  {name:'Проценты и кешбек', emoji:'💰'},
+  {name:'Продажа', emoji:'🤝'},
   {name:'Подарки и помощь', emoji:'🎁'},
   {name:'Возврат', emoji:'↩️'},
-  {name:'Проценты и кешбек', emoji:'💰'},
   {name:'Другое', emoji:'🎲'}
 ];
 const INCOME_CATEGORY_LIST_KEY = 'finance-income-categories';
@@ -1310,12 +1345,18 @@ function labelsFromBanks(list){
 function renameDefaultWorkIncome(state){
   const list = state.incomeCategories;
   const oldName = 'Заказчики';
-  const newName = DEFAULT_INCOME_CATEGORIES[0].name;
-  if(!list || list.length !== DEFAULT_INCOME_CATEGORIES.length || !Array.isArray(state.entries)) return false;
-  // Переименование касается только прежнего стандартного набора, независимо от порядка.
-  const isOldDefault = DEFAULT_INCOME_CATEGORIES.every((category, index) =>
-    list.some(item => item.name === (index === 0 ? oldName : category.name)
-      && item.emoji === category.emoji && item.work === category.work));
+  const newName = 'Работа';
+  // Миграция проверяет набор до версии схемы 4, независимо от текущих настроек по умолчанию.
+  const oldDefaults = [
+    {name:oldName, emoji:'💼', work:true},
+    {name:'Подарки и помощь', emoji:'🎁'},
+    {name:'Возврат', emoji:'↩️'},
+    {name:'Проценты и кешбек', emoji:'💰'},
+    {name:'Другое', emoji:'🎲'}
+  ];
+  if(!list || list.length !== oldDefaults.length || !Array.isArray(state.entries)) return false;
+  const isOldDefault = oldDefaults.every(category =>
+    list.some(item => item.name === category.name && item.emoji === category.emoji && item.work === category.work));
   if(!isOldDefault || state.entries.some(e => e?.type === 'income' && e.category === newName)) return false;
   list.find(item => item.name === oldName).name = newName;
   for(const e of state.entries){
@@ -1886,6 +1927,7 @@ function renderFinance(){
     : '';
   renderSummary();
   renderBanks();
+  renderExpenseCategoryPicker();
   renderCategories();
   renderPeople();
   renderWork();
@@ -2026,6 +2068,56 @@ function renderSummary(){
     <div class="card balance"><div class="label">Баланс на конец периода</div><div class="value">${fmt(totals.endBalance)}</div></div>
   `;
 }
+
+function renderExpenseCategoryPicker(){
+  const names = new Set(categoryNames());
+  for(const entry of entries){
+    if(entry.type === 'expense') names.add(entry.category || '');
+  }
+  for(const name of selectedExpenseCategories){
+    if(!names.has(name)) selectedExpenseCategories.delete(name);
+  }
+  $('expenseCategoryPicker').innerHTML = [...names].map(name =>
+    `<button class="person-chip" type="button" data-expense-category="${escapeAttr(name)}">${categoryLabel(name)}</button>`
+  ).join('');
+  renderSelectedExpenses();
+}
+
+function renderSelectedExpenses(){
+  $('expenseCategoryPicker').querySelectorAll('[data-expense-category]').forEach(button => {
+    const active = selectedExpenseCategories.has(button.dataset.expenseCategory);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const count = selectedExpenseCategories.size;
+  $('expenseCategoryPickerLabel').textContent = count ? `Категории · выбрано ${count}` : 'Выбрать категории';
+  $('resetExpenseCategories').hidden = !count;
+  const totals = new Map([...selectedExpenseCategories].map(name => [name, 0]));
+  for(const entry of financeReport.items){
+    const name = entry.category || '';
+    if(entry.type === 'expense' && totals.has(name)) totals.set(name, totals.get(name) + entry.amount);
+  }
+  const total = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
+  $('selectedExpensesTotal').textContent = count ? fmt(total) : '';
+  const list = $('selectedExpensesList');
+  list.hidden = !count;
+  list.innerHTML = [...totals].sort((a,b) => b[1] - a[1]).map(([name, amount]) =>
+    `<div><dt>${categoryLabel(name)}</dt><dd>${escapeHtml(fmt(amount))}</dd></div>`
+  ).join('');
+}
+
+$('expenseCategoryPicker').addEventListener('click', ev => {
+  const button = ev.target.closest('[data-expense-category]');
+  if(!button) return;
+  const name = button.dataset.expenseCategory;
+  if(!selectedExpenseCategories.delete(name)) selectedExpenseCategories.add(name);
+  renderSelectedExpenses();
+});
+$('resetExpenseCategories').addEventListener('click', () => {
+  selectedExpenseCategories.clear();
+  renderSelectedExpenses();
+  $('expenseCategoryPickerLabel').focus();
+});
 
 function renderBanks(){
   const me = financeReport.items;
@@ -3501,6 +3593,7 @@ $('mgrList').addEventListener('change', ev=>{
   if(!it) return;
   mgrHint('');
   const f = inp.dataset.f;
+  const originalName = it.name;
   const previous = mgrSnapshot(f === 'name');
   if(f === 'emoji'){
     it.emoji = firstGrapheme(inp.value) || (mgrKind === 'people' ? '🙂' : '🏷️'); inp.value = it.emoji;
@@ -3545,7 +3638,12 @@ $('mgrList').addEventListener('change', ev=>{
       else renameBankEverywhere(old, nn);
     }
   }
-  if(mgrSave(previous)) mgrRefresh();
+  if(mgrSave(previous)){
+    if(f === 'name' && mgrKind === 'expcat' && selectedExpenseCategories.delete(originalName)){
+      selectedExpenseCategories.add(inp.value.trim());
+    }
+    mgrRefresh();
+  }
 });
 
 function mgrAdd(){
