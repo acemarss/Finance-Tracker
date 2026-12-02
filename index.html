@@ -360,6 +360,18 @@
   .subsection-title{font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:10px;}
   .cb-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .cb-plan-heading .subsection-title{margin:0;}
+  .cb-plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px;}
+  .cb-plan-actions button{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+    padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);
+    color:var(--text);font:inherit;font-size:0.8rem;font-weight:600;cursor:pointer;touch-action:manipulation;
+  }
+  .cb-plan-actions button:hover,.cb-plan-actions button:focus-visible{border-color:var(--amber);}
+  .cb-plan-actions button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  #addDefaultBankPlansBtn{color:var(--amber);background:var(--amber-soft);border-color:#e0a45866;}
+  #addDefaultBankPlansBtn:hover,#addDefaultBankPlansBtn:focus-visible{border-color:var(--amber);}
+  .cb-plan-actions .action-plus{font-size:1.05rem;line-height:1;}
+  @media(max-width:430px){.cb-plan-actions button{flex:1 0 auto;max-width:100%;}}
   .cb-help-button{flex:0 0 34px;}
   .cb-help{margin:8px 0 4px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:0.8rem;line-height:1.45;}
   .cb-help p{margin:0 0 8px;}
@@ -758,8 +770,9 @@
   </div>
 
 <div id="cashbackPlanContent" style="padding-top:12px;;padding-top:8px">
-<div style="display:flex;justify-content:flex-end;align-items:center;margin-bottom:10px;">
-<button id="copyPrevPlanBtn" style="background:none;border:none;color:var(--muted);font-size:0.72rem;text-decoration:underline;cursor:pointer;padding:0;" type="button">скопировать с пред. месяца</button>
+<div class="cb-plan-actions">
+<button id="addDefaultBankPlansBtn" type="button"><span class="action-plus" aria-hidden="true">+</span> Банки по умолчанию</button>
+<button id="copyPrevPlanBtn" type="button" aria-label="С прошлого месяца — скопировать настройки банков">С прошлого месяца</button>
 </div>
 <div id="cbBankCards"></div>
 <button class="btn-add" id="addBankPlanBtn" style="margin-top:8px;padding:8px 14px;font-size:0.82rem;background:var(--panel-2);color:var(--amber);border:1px solid var(--line);" type="button">+ Добавить банк</button>
@@ -1020,7 +1033,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.5';
+const APP_VERSION = '5.7';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -1058,6 +1071,13 @@ const CASHBACK_RULES = {
   cents: 'Полностью'
 };
 const CASHBACK_PRESET_VERSION = 1;
+const DEFAULT_CASHBACK_BANKS = [
+  {name:'Альфабанк', aliases:['альфа'], fallbackRule:'blocks', monthlyCap:5000},
+  {name:'ВТБ', fallbackRule:'blocks', monthlyCap:3000},
+  {name:'Озон', aliases:['озонбанк','ozon','ozonбанк','ozonbank'], rule:'whole', monthlyCap:3000, categoryCap:1500},
+  {name:'Райффайзен', aliases:['райфайзен','райффайзенбанк','райфайзенбанк'], fallbackRule:'cents', base:1.5},
+  {name:'Тинькофф', aliases:['тбанк'], rule:'whole', monthlyCap:5000}
+];
 
 // ===== Кому (на кого трата) =====
 const PEOPLE_KEY = 'finance-people';
@@ -1572,11 +1592,7 @@ function upgradeCashbackPresets(plans, categories){
 
 function cashbackBankDefaults(bank){
   const key = cashbackBankKey(bank);
-  if(['альфа','альфабанк'].includes(key)) return {monthlyCap:5000};
-  if(key === 'втб') return {monthlyCap:3000};
-  if(['тинькофф','тбанк'].includes(key)) return {rule:'whole', monthlyCap:5000};
-  if(['озон','озонбанк','ozon','ozonбанк','ozonbank'].includes(key)) return {rule:'whole', monthlyCap:3000, categoryCap:1500};
-  return {};
+  return DEFAULT_CASHBACK_BANKS.find(preset => key === cashbackBankKey(preset.name) || preset.aliases?.includes(key)) || {};
 }
 
 function cashbackPlanSetting(plan, key, bank = plan?.bank){
@@ -1585,10 +1601,8 @@ function cashbackPlanSetting(plan, key, bank = plan?.bank){
 
 function cashbackRule(plan, key){
   if(Object.prototype.hasOwnProperty.call(CASHBACK_RULES, plan[key])) return plan[key];
-  const bank = cashbackBankKey(plan.bank);
-  if(['альфабанк','альфа','втб'].includes(bank)) return 'blocks';
-  if(['райффайзен','райфайзен','райффайзенбанк','райфайзенбанк'].includes(bank)) return 'cents';
-  return cashbackBankDefaults(plan.bank).rule || 'manual';
+  const defaults = cashbackBankDefaults(plan.bank);
+  return defaults.rule || defaults.fallbackRule || 'manual';
 }
 
 function hasCategoryRate(plan, category){
@@ -3630,6 +3644,42 @@ $('addBankPlanBtn').addEventListener('click', ()=>{
     rates: {}
   });
   saveCashbackPlans();
+  renderCashbackPlan();
+});
+
+$('addDefaultBankPlansBtn').addEventListener('click', ()=>{
+  const month = monthKeyFor(cashbackYear, cashbackMonth);
+  const plan = cashbackPlans[month] || [];
+  const bankPresets = new Set(plan.map(row => cashbackBankDefaults(row.bank)));
+  const newBanks = [];
+  const additions = DEFAULT_CASHBACK_BANKS.filter(preset => !bankPresets.has(preset)).map(preset => {
+    const bank = (bankList || []).find(item => cashbackBankDefaults(item.name) === preset);
+    if(!bank) newBanks.push({name:preset.name});
+    return {id:newId(), bank:bank?.name || preset.name, base:preset.base ?? 0, rates:{}};
+  });
+  if(!additions.length){
+    showToast('Банки по умолчанию уже добавлены на этот месяц.');
+    return;
+  }
+
+  upgradeCashbackPresets({[month]:additions}, categoryList);
+  const nextPlans = {...cashbackPlans, [month]:[...plan, ...additions]};
+  const nextBanks = [...(bankList || []), ...newBanks];
+  const plansJson = JSON.stringify(nextPlans);
+  const writes = [[CASHBACK_PLAN_KEY, plansJson]];
+  if(newBanks.length){
+    writes.push([BANK_LIST_KEY, JSON.stringify(nextBanks)], [BANK_LABELS_KEY, JSON.stringify(labelsFromBanks(nextBanks))]);
+  }
+  if(!writeStorageBatch(writes)){
+    showToast(ENTRY_SAVE_ERROR);
+    return;
+  }
+  cashbackPlans = nextPlans;
+  savedCashbackPlans = plansJson;
+  if(newBanks.length){
+    bankList = nextBanks;
+    updateBankChips();
+  }
   renderCashbackPlan();
 });
 
