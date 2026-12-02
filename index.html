@@ -863,7 +863,7 @@
 <section class="tab-panel" id="historyTab" role="tabpanel" aria-labelledby="historyTabButton" hidden>
 <h2 class="tab-title" id="historyTitle">История операций</h2>
 <div class="history-search" role="search">
-  <input id="historySearch" type="search" placeholder="Поиск по описанию или категории" aria-label="Поиск по описанию или категории" autocomplete="off" spellcheck="false">
+  <input id="historySearch" type="search" placeholder="Описание, категория или банк" aria-label="Поиск по описанию, категории или банку" autocomplete="off" spellcheck="false">
   <button class="history-search-clear" id="historySearchClear" type="button" aria-label="Очистить поиск" hidden>×</button>
 </div>
 <div class="history-search-status" id="historySearchStatus" role="status"></div>
@@ -1020,7 +1020,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.4';
+const APP_VERSION = '5.5';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -2598,7 +2598,8 @@ function searchHistory(operations, terms){
   if(!terms.length) return operations;
   const query = terms.map(word => ({word, stem:historyStem(word), latin:/\p{Script=Latin}/u.test(word)}));
   return operations.filter(entry => {
-    const words = historyWords(entry.desc + ' ' + (entry.category || 'Без категории'));
+    const bank = entry.bank || '';
+    const words = historyWords([entry.desc, entry.category || 'Без категории', bank, bankButtonText(bank)].join(' '));
     const stems = new Set(words.map(historyStem));
     return query.every(({word, stem, latin}) => stems.has(stem) || words.includes(word) ||
       (word.length >= 2 && words.some(token => latin ? token.includes(word) : token.startsWith(word))));
