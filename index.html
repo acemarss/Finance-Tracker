@@ -681,7 +681,8 @@
   .work-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
   .work-line{display:flex;justify-content:space-between;gap:10px;font-size:0.86rem;margin-top:6px;}
   .work-line.total{border-top:1px dashed var(--line);padding-top:7px;margin-top:9px;font-weight:600;}
-  .work-sub{display:flex;justify-content:space-between;gap:10px;font-size:0.76rem;color:var(--muted);padding-left:12px;margin-top:3px;}
+  .work-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 0;font-size:0.76rem;color:var(--muted);}
+  .work-sub .cat-name{display:flex;align-items:center;}
   .cb-bank-head select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 2px 6px 6px;font-size:0.8rem;font-weight:600;text-overflow:ellipsis;}
   .cb-base-wrap{font-size:0.74rem;gap:3px;}
 </style>
@@ -1103,7 +1104,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.12';
+const APP_VERSION = '5.13';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -2521,17 +2522,27 @@ function bindBreakdown(listId, toggleOpen, renderList){
   });
 }
 
-function renderCategories(){
-  document.querySelectorAll('#catType button').forEach(b => b.classList.toggle('active', b.dataset.ctype === catView));
-  const me = financeReport.items.filter(e=>e.type===catView);
+function groupOperationsByCategory(items){
   const groups = new Map();
-  for(const e of me){
+  for(const e of items){
     const name = e.category || '';
     if(!groups.has(name)) groups.set(name, {amount:0, operations:[]});
     const group = groups.get(name);
     group.amount += e.amount;
     group.operations.push(e);
   }
+  return groups;
+}
+
+function renderCategoryOperations(operations){
+  return operations.reverse().sort((a,b) => b.date.localeCompare(a.date))
+    .map(e => renderOperationRow(e, {showDate:true})).join('');
+}
+
+function renderCategories(){
+  document.querySelectorAll('#catType button').forEach(b => b.classList.toggle('active', b.dataset.ctype === catView));
+  const me = financeReport.items.filter(e=>e.type===catView);
+  const groups = groupOperationsByCategory(me);
   if(openCategory && (openCategory.period !== financeReport.key || openCategory.type !== catView || !groups.has(openCategory.name))){
     openCategory = null;
   }
@@ -2544,8 +2555,7 @@ function renderCategories(){
   $('categoryList').innerHTML = rows.map(([name, {amount, operations}], i)=>{
     const pct = totalSum ? (amount/totalSum*100) : 0;
     const open = openCategory?.name === name;
-    const details = open ? operations.reverse().sort((a,b) => b.date.localeCompare(a.date))
-      .map(e => renderOperationRow(e, {showDate:true})).join('') : '';
+    const details = open ? renderCategoryOperations(operations) : '';
     return renderBreakdownRow({name, label:categoryLabel(name, catView), amount, percent:pct,
       color:categoryColor(name, catView), id:'categoryDetails-' + i, open, details});
   }).join('');
@@ -4663,26 +4673,48 @@ function renamePersonEverywhere(oldName, newName){
 }
 
 // ===== Итог по рабочим категориям =====
+let openWorkCategory = null;
+
+function workCategoryKey(type, name){
+  return type + '/' + name;
+}
+
+function renderWorkCategories(items, type){
+  const groups = [...groupOperationsByCategory(items)].sort((a, b) => b[1].amount - a[1].amount);
+  return groups.map(([name, {amount, operations}], i) => {
+    const key = workCategoryKey(type, name);
+    const open = openWorkCategory?.key === key;
+    const id = 'workDetails-' + type + '-' + i;
+    return `<button type="button" class="cat-detail-toggle work-sub" data-breakdown="${escapeAttr(key)}"
+        aria-expanded="${open}" aria-controls="${id}">
+        <span class="cat-name"><span class="toggle-mark" aria-hidden="true">${open ? '−' : '+'}</span>${categoryLabel(name, type)}</span>
+        <span class="cat-nums">${fmt(amount)}</span>
+      </button>
+      <div class="cat-details" id="${id}" ${open ? '' : 'hidden'}>${open ? renderCategoryOperations(operations) : ''}</div>`;
+  }).join('');
+}
+
 function renderWork(){
   const list = financeReport.items.filter(isWorkEntry);
   const panel = $('workSection');
   const body = $('workBody');
+  if(openWorkCategory && (openWorkCategory.period !== financeReport.key ||
+    !list.some(e => workCategoryKey(e.type, e.category || '') === openWorkCategory.key))){
+    openWorkCategory = null;
+  }
   panel.hidden = !list.length;
   if(panel.hidden){ body.innerHTML = ''; return; }
   const sum = a => a.reduce((s, e) => s + e.amount, 0);
   const inc = list.filter(e => e.type === 'income'), exp = list.filter(e => e.type === 'expense');
-  const rows = (arr, type) => {
-    const m = Object.create(null);
-    arr.forEach(e => { const k = e.category || ''; m[k] = (m[k] || 0) + e.amount; });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, v]) =>
-      '<div class="work-sub"><span>' + categoryLabel(n, type) + '</span><span>' + fmt(v) + '</span></div>').join('');
-  };
   const income = sum(inc), expense = sum(exp);
   const res = income - expense;
-  body.innerHTML = (inc.length ? '<div class="work-line"><span>Доход от работы</span><b class="pos">+' + fmt(income) + '</b></div>' + rows(inc, 'income') : '')
-    + (exp.length ? '<div class="work-line"><span>Расходы на работу</span><b class="neg">−' + fmt(expense) + '</b></div>' + rows(exp, 'expense') : '')
+  body.innerHTML = (inc.length ? '<div class="work-line"><span>Доход от работы</span><b class="pos">+' + fmt(income) + '</b></div>' + renderWorkCategories(inc, 'income') : '')
+    + (exp.length ? '<div class="work-line"><span>Расходы на работу</span><b class="neg">−' + fmt(expense) + '</b></div>' + renderWorkCategories(exp, 'expense') : '')
     + '<div class="work-line total"><span>Итого</span><b class="' + (res >= 0 ? 'pos' : 'neg') + '">' + (res >= 0 ? '+' : '−') + fmt(Math.abs(res)) + '</b></div>';
 }
+bindBreakdown('workBody', key => {
+  openWorkCategory = openWorkCategory?.key === key ? null : {key, period:financeReport.key};
+}, renderWork);
 
 // ===== Аналитика: «На кого потрачено» и «От кого получено» =====
 let openPerson = null;
