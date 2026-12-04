@@ -294,6 +294,10 @@
   .cb-summary-offers{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:5px;}
   .cb-promo-badge{border:1px solid var(--line);border-radius:8px;background:var(--amber-soft);padding:5px 8px;overflow-wrap:anywhere;}
   .cb-promo-badge b{color:var(--amber);}
+  .cb-inactive-offers{margin-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:0.82rem;}
+  .cb-inactive-offers summary{display:list-item;padding:10px 0;cursor:pointer;}
+  .cb-inactive-offers .cb-promo-badge{background:var(--panel-2);}
+  .cb-inactive-offers .cb-promo-badge b{color:inherit;}
   .cb-empty{color:var(--muted);font-size:0.85rem;}
 
   .bank-chip{
@@ -795,6 +799,10 @@
 <div class="section-block" id="bestCardSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px">
   <div class="subsection-title">Какой картой платить</div>
   <div id="cbSummaryWrap"></div>
+  <details class="cb-inactive-offers" id="cbInactiveOffers" hidden>
+    <summary>Больше не действуют</summary>
+    <div class="cb-summary-offers" id="cbInactiveOfferList"></div>
+  </details>
 </div>
 <div class="section-block" id="cashbackPlanSection" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px">
   <div class="cb-plan-heading">
@@ -1104,7 +1112,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '5.13';
+const APP_VERSION = '5.14';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -2425,7 +2433,7 @@ function cashbackOffersForMonth(bounds){
     .sort((a,b) => a.start.localeCompare(b.start));
 }
 
-function renderCashbackSummary(plan){
+function renderCashbackSummary(plan = cashbackPlans[monthKeyFor(cashbackYear, cashbackMonth)] || []){
   const wrap = $('cbSummaryWrap');
   const banks = plan.filter(b => b.bank);
   // заметки к банкам показываем под подсказкой «какой картой платить» — они нужны именно в момент выбора
@@ -2456,29 +2464,50 @@ function renderCashbackSummary(plan){
         ${escapeHtml(r.bank)} <b>${pctLabel(r.pct)}</b>${limit ? ' · ' + escapeHtml(limit) : ''}</span>`;
     }).join('');
   };
-  const promoBadges = cat => {
-    const matching = offers.filter(o => {
-      const categories = offerCategories(o);
-      return cat ? categories.includes(cat) : !categories.length;
-    });
-    if(!matching.length) return '';
-    return '<div class="cb-summary-offers">' + matching.map(o => {
-      const offerLeft = offerAllowance(o)?.left ?? Infinity;
-      const plan = banks.find(b => b.bank === o.bank);
-      const left = Math.min(offerLeft, allowanceFor(plan, cat, o.bank, true));
-      const minimum = parseNum(o.minimum);
-      const shared = offerCategories(o).length > 1 && offerLeft !== Infinity;
-      const merchant = typeof o.merchant === 'string' ? o.merchant.trim() : '';
-      const title = merchant ? '«' + merchant + '»' : 'временный кешбек';
+  const today = ymd(new Date());
+  const promosByCategory = new Map();
+  const inactive = [];
+  for(const o of offers){
+    const categories = offerCategories(o);
+    const merchant = typeof o.merchant === 'string' ? o.merchant.trim() : '';
+    const title = o.bank + ' ' + pctLabel(parseNum(o.rate)) + ' · ' + (merchant ? '«' + merchant + '»' : 'временный кешбек');
+    const dates = dateTitle(o.start) + ' – ' + dateTitle(o.end) + ' включительно';
+    const offerLeft = offerAllowance(o)?.left ?? Infinity;
+    const archived = (scope, reason) => {
+      inactive.push(`<div class="cb-promo-badge"><b>${escapeHtml(title)}</b>
+        <span class="cb-limit-status">${scope.map(c => categoryLabel(c)).join(', ') || 'Все категории'} · ${dates} · ${reason}</span></div>`);
+    };
+    if(o.end < today || offerLeft === 0){
+      archived(categories, o.end < today ? 'Срок вышел' : 'Лимит предложения исчерпан');
+      continue;
+    }
+
+    const bankPlan = banks.find(b => b.bank === o.bank);
+    const minimum = parseNum(o.minimum);
+    const shared = categories.length > 1 && offerLeft !== Infinity;
+    const blocked = [];
+    for(const cat of categories.length ? categories : ['']){
+      const left = Math.min(offerLeft, allowanceFor(bankPlan, cat, o.bank, true));
+      if(left === 0){
+        blocked.push(cat);
+        continue;
+      }
       const conditions = [
-        dateTitle(o.start) + ' – ' + dateTitle(o.end) + ' включительно',
+        dates,
         minimum > 0 ? 'покупка от ' + fmt(minimum) : '',
         shared ? 'общий лимит: ' + limitLabel(offerLeft) : limitLabel(left),
         shared && left < offerLeft ? 'по карте для этой категории: ' + limitLabel(left) : ''
       ].filter(Boolean).join(' · ');
-      return `<div class="cb-promo-badge"><b>${escapeHtml(o.bank)} ${pctLabel(parseNum(o.rate))} · ${escapeHtml(title)}</b>
+      const badge = `<div class="cb-promo-badge"><b>${escapeHtml(title)}</b>
         <span class="cb-limit-status">${escapeHtml(conditions)}</span></div>`;
-    }).join('') + '</div>';
+      if(!promosByCategory.has(cat)) promosByCategory.set(cat, []);
+      promosByCategory.get(cat).push(badge);
+    }
+    if(blocked.length) archived(blocked.filter(Boolean), 'Месячный лимит исчерпан');
+  }
+  const promoBadges = cat => {
+    const badges = promosByCategory.get(cat);
+    return badges ? '<div class="cb-summary-offers">' + badges.join('') + '</div>' : '';
   };
   const row = (label, ordinary, promos) => ordinary || promos
     ? `<div class="cb-summary-row"><span class="cb-summary-cat">${label}</span>${promos}${ordinary}</div>`
@@ -2489,6 +2518,10 @@ function renderCashbackSummary(plan){
     + row('🌐 Всё остальное', ordinaryBadges(''), '')
     + row('Временный кешбек на все категории', '', promoBadges(''));
   wrap.innerHTML = (rows || '<div class="cb-empty">Укажи проценты кешбека в настройках банков, чтобы сравнить карты.</div>') + notesHtml;
+  const archive = $('cbInactiveOffers');
+  archive.hidden = !inactive.length;
+  if(archive.hidden) archive.open = false;
+  $('cbInactiveOfferList').innerHTML = inactive.join('');
 }
 
 let catView = 'expense';   // какие категории показывает аналитика: 'expense' | 'income'
@@ -3438,6 +3471,7 @@ function selectTab(button){
     $(tab.getAttribute('aria-controls')).hidden = !selected;
   }
   if(activeTab === 'historyTab') renderHistory();
+  if(activeTab === 'cashbackTab') renderCashbackSummary();
   if(activeTab === 'financeTab') requestAnimationFrame(scrollDynamicsToSelected);
   window.scrollTo(0, 0);
 }
@@ -4903,7 +4937,11 @@ $('curCustomBtn').addEventListener('click', () => {
 
 $('appFooter').textContent = 'Finance Tracker · v' + APP_VERSION + ' · данные хранятся только на этом устройстве';
 renderBackupNote();
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderBackupNote(); });
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) return;
+  renderBackupNote();
+  if(activeTab === 'cashbackTab') renderCashbackSummary();
+});
 loadEntries();
 if(migrationNote === 'ok') showToast('Данные обновлены ✓');
 else if(migrationNote === 'fail') showToast('Не удалось обновить данные — они не тронуты');
