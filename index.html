@@ -473,6 +473,16 @@
   .row-actions button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px 10px;}
   .row-actions .edit:hover{color:var(--amber);}
   .row-actions .del:hover{color:var(--red);}
+  .savings-table-description{overflow-wrap:anywhere;}
+  #cushionInterestDialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(440px,calc(100% - 24px));}
+  #cushionInterestDialog::backdrop{background:#000a;}
+  #cushionInterestForm{margin:0;border:0;}
+  #cushionInterestForm h2{margin:0 0 8px;font-size:1.05rem;}
+  #cushionInterestForm input{font-size:16px;}
+  @media(max-width:600px){
+    tbody td.savings-table-description{gap:10px;}
+    .savings-table-description > div{min-width:0;text-align:right;}
+  }
   @media(max-width:600px){ tbody td.row-actions{justify-content:flex-end;gap:4px;} }
   .modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--ov-top) 12px var(--ov-bottom);}
   .modal[hidden]{display:none;}
@@ -863,7 +873,7 @@
       <li><strong>Полностью:</strong> Процент рассчитывается за всю сумму, затем результат округляется до двух знаков после запятой. В нашем случае 3% от 590,5 = 17,715, а значит кешбек будет 17,72&#8239;<span class="cur-sym">₽</span>.</li>
     </ul>
     <p>Лимиты задаются в сумме кешбека. Общий лимит учитывает все записанные расходы этого банка за месяц, а лимит категории учитывает только эту категорию. Пустое поле оставляет кешбек без ограничения.</p>
-    <p>Временный кешбек заменяет обычную ставку для подходящих покупок в указанные даты. Если указано название магазина, бренда или товара, оно должно быть в описании покупки. Лимит предложения действует на весь срок, даже если он охватывает несколько месяцев. Когда лимит исчерпан, автоподсчёт покажет ноль для подходящих покупок до конца срока. Если банк начислит другую сумму, её можно вписать вручную.</p>
+    <p>Временный кешбек заменяет обычную ставку для подходящих покупок в указанные даты. Если указано название магазина, бренда или товара, оно должно быть в описании покупки. Лимит предложения действует на весь срок, даже если он охватывает несколько месяцев. Когда лимит предложения исчерпан, трекер снова считает обычный кешбек по настройкам банка. Если банк начислит другую сумму, её можно вписать вручную.</p>
   </div>
 
 <div class="cb-plan-content" id="cashbackPlanContent" hidden>
@@ -1216,10 +1226,25 @@
     </div>
   </div>
 </div>
+<dialog id="cushionInterestDialog" aria-labelledby="cushionInterestTitle">
+  <form id="cushionInterestForm">
+    <h2 id="cushionInterestTitle">Изменить начисление</h2>
+    <p class="sub" id="cushionInterestContext"></p>
+    <label for="cushionInterestAmount">Начислено банком, <span class="cur-sym">₽</span></label>
+    <input id="cushionInterestAmount" inputmode="decimal" required aria-describedby="cushionInterestEditHelp">
+    <p class="sub" id="cushionInterestEditHelp">Укажи фактическую сумму за этот день. Следующие начисления пересчитаются от нового остатка.</p>
+    <div class="range-error" id="cushionInterestError" role="status"></div>
+    <div class="cushion-actions">
+      <button type="submit" class="btn-add">Сохранить</button>
+      <button type="button" class="btn-ghost" id="cushionInterestCancel">Отмена</button>
+      <button type="button" class="btn-ghost" id="cushionInterestReset" hidden>Вернуть автоподсчёт</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '6.6';
+const APP_VERSION = '6.9';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -1858,14 +1883,13 @@ function categoryCashbackCap(plan, category, bank = plan?.bank){
     ? caps[category] : cashbackPlanSetting(plan, 'categoryCap', bank);
 }
 
-function cashbackAllowance(bank, bounds, cap, category, excludedId, matchesPurchase){
+function cashbackAllowance(bank, bounds, cap, category, excludedId){
   const limit = moneyCents(parseNum(cap));
   if(!Number.isSafeInteger(limit) || limit < 0 || !bank) return null;
   // Считаем уже записанный кешбек за весь срок лимита, включая ручные значения.
   const used = Math.max(0, entries.reduce((sum, e) => {
     if(e.type !== 'expense' || e.id === excludedId || e.bank !== bank
-      || e.date < bounds.start || e.date > bounds.end || (category && e.category !== category)
-      || (matchesPurchase && !matchesPurchase(e))) return sum;
+      || e.date < bounds.start || e.date > bounds.end || (category && e.category !== category)) return sum;
     const cents = Math.round(Number(e.cashback) * 100);
     return Number.isSafeInteger(cents) ? sum + cents : sum;
   }, 0));
@@ -1898,9 +1922,34 @@ function offerMatchesPurchase(offer, amount, description){
 }
 
 function offerAllowance(offer, excludedId){
+  const limit = moneyCents(parseNum(offer.cap));
+  if(!Number.isSafeInteger(limit) || limit < 0 || !offer.bank) return null;
   const categories = offerCategories(offer);
-  return cashbackAllowance(offer.bank, offer, offer.cap, undefined, excludedId,
-    e => (!categories.length || categories.includes(e.category)) && offerMatchesPurchase(offer, e.amount, e.desc));
+  const matching = entries.filter(e => e.type === 'expense' && e.bank === offer.bank
+    && e.date >= offer.start && e.date <= offer.end && e.cashbackSource !== 'regular'
+    && (!categories.length || categories.includes(e.category)) && offerMatchesPurchase(offer, e.amount, e.desc))
+    .sort((a,b) => a.date.localeCompare(b.date));
+  let date = '', usedEarlier = 0, usedThatDay = 0, used = 0;
+  for(const entry of matching){
+    if(entry.date !== date){
+      usedEarlier += usedThatDay;
+      usedThatDay = 0;
+      date = entry.date;
+    }
+    const cents = Math.round(Number(entry.cashback) * 100);
+    if(!Number.isSafeInteger(cents)) continue;
+    // В старых бэкапах источник не записан. Различаем выплаты только после
+    // исчерпания лимита в более ранний день и при точном совпадении с обычной ставкой.
+    if(usedEarlier >= limit && !entry.cashbackSource && cents > 0 && matchesRegularCashback(entry, cents)) continue;
+    usedThatDay += cents;
+    if(entry.id !== excludedId) used += cents;
+  }
+  used = Math.max(0, used);
+  return {limit, used, left:Math.max(0, limit - used)};
+}
+
+function offerLimitExhausted(offer, allowance){
+  return allowance !== null && allowance.left < cashbackRoundingUnit(offer.rule);
 }
 
 function tighterCashbackLimit(first, second){
@@ -1918,6 +1967,23 @@ function monthlyCashbackLimits(bank, plan, bounds, category, hasCategoryLimit, e
   };
 }
 
+function regularCashbackTerms(plan, category){
+  const special = hasCategoryRate(plan, category);
+  const rate = parseNum(special ? plan.rates[category] : plan?.base);
+  const rule = plan && (categoryCashbackRule(plan, category) ?? cashbackRule(plan, special ? 'categoryRule' : 'baseRule'));
+  return {special, rate, rule};
+}
+
+function matchesRegularCashback(entry, cents){
+  const month = cashbackPlans[entry.date.slice(0, 7)];
+  const plans = Array.isArray(month) ? month.filter(plan => plan?.bank === entry.bank) : [];
+  if(plans.length !== 1) return false;
+  const amount = moneyCents(entry.amount);
+  const {rate, rule} = regularCashbackTerms(plans[0], entry.category);
+  return Number.isSafeInteger(amount) && amount > 0 && Number.isFinite(rate) && rate > 0
+    && rule !== 'manual' && calculateCashback(amount, rate, rule) === cents;
+}
+
 function cashbackForExpense(date, amount, bank, category, excludedId, description){
   if(!validDateKey(date) || !bank || !category || !Number.isFinite(amount) || amount <= 0) return {};
   const amountCents = moneyCents(amount);
@@ -1928,36 +1994,49 @@ function cashbackForExpense(date, amount, bank, category, excludedId, descriptio
   const plans = Array.isArray(month) ? month.filter(plan => plan?.bank === bank) : [];
   if(plans.length > 1) return {hint:'Для банка несколько планов. Укажи кешбек вручную'};
   const plan = plans[0];
-  const offers = cashbackOffers().filter(o => {
+  const matchingOffers = cashbackOffers().filter(o => {
     if(o.bank !== bank || o.start > date || date > o.end) return false;
     const categories = offerCategories(o);
     return (!categories.length || categories.includes(category)) && offerMatchesPurchase(o, amount, description);
   });
+  const offers = matchingOffers.map(offer => ({offer, allowance:offerAllowance(offer, excludedId)}))
+    .filter(({offer, allowance}) => !offerLimitExhausted(offer, allowance));
   if(offers.length > 1) return {hint:'Для покупки подходит несколько предложений. Укажи кешбек вручную'};
-  const offer = offers[0];
-  if(!offer && !plan) return {hint:'Для банка нет плана кешбека на месяц покупки'};
-  const special = hasCategoryRate(plan, category);
-  const rawRate = offer ? offer.rate : special ? plan.rates[category] : plan.base;
-  const rate = parseNum(rawRate);
+  const {offer, allowance} = offers[0] ?? {};
+  const exhausted = !offer && matchingOffers.length > 0;
+  const fallbackHint = exhausted ? ' · Лимит предложения исчерпан' : '';
+  if(!offer && !plan) return {cents:exhausted ? 0 : undefined, hint:'Для банка нет плана кешбека на месяц покупки' + fallbackHint};
+  const ordinary = regularCashbackTerms(plan, category);
+  const special = ordinary.special;
+  const rate = offer ? parseNum(offer.rate) : ordinary.rate;
   if(!Number.isFinite(rate) || rate < 0 || (!offer && !special && rate === 0)){
-    return {hint:'Для покупки нет ставки кешбека'};
+    return {cents:exhausted ? 0 : undefined, hint:'Для покупки нет ставки кешбека' + fallbackHint};
   }
-  const rule = offer ? offer.rule : categoryCashbackRule(plan, category) ?? cashbackRule(plan, special ? 'categoryRule' : 'baseRule');
-  if(rule === 'manual') return {hint:'По настройкам кешбек вводится вручную'};
+  const rule = offer ? offer.rule : ordinary.rule;
+  const source = offer ? 'offer' : 'regular';
+  if(rule === 'manual') return {source, hint:'По настройкам кешбек вводится вручную' + fallbackHint};
   const cents = calculateCashback(amountCents, rate, rule);
   if(!Number.isSafeInteger(cents)) return {hint:'Кешбек слишком велик для автоподсчёта'};
   const bounds = monthBounds(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1);
-  const allowance = offer && offerAllowance(offer, excludedId);
   const monthly = monthlyCashbackLimits(bank, plan, bounds, category, special || (offer && offerCategories(offer).length), excludedId);
   const binding = tighterCashbackLimit(allowance && {label:'Лимит предложения', allowance},
     tighterCashbackLimit(monthly.category, monthly.bank));
-  let hint = (offer ? 'Временный кешбек · ' : '') + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
-  if(!binding) return {cents, hint};
+  let hint = (offer ? 'Временный кешбек · ' : exhausted ? 'Обычный кешбек · ' : '')
+    + rate.toLocaleString('ru-RU', {maximumFractionDigits: 12}) + '% · ' + CASHBACK_RULES[rule];
+  if(!binding) return {cents, source, hint:hint + fallbackHint};
   const left = binding.allowance.left;
   if(left === 0) hint += ' · ' + binding.label + ' исчерпан';
   else if(cents >= left) hint += ' · ' + binding.label + ', осталось ' + fmt(left / 100);
   const unit = cashbackRoundingUnit(rule);
-  return {cents:Math.floor(Math.min(cents, left) / unit) * unit, hint};
+  return {cents:Math.floor(Math.min(cents, left) / unit) * unit, source, hint:hint + fallbackHint};
+}
+
+function setCashbackSource(entry, prefix, previous){
+  if(cashbackManual[prefix] && previous && ['type', 'date', 'bank', 'category', 'amount', 'desc']
+    .every(field => entry[field] === previous[field])) return;
+  const quote = cashbackForExpense(entry.date, entry.amount, entry.bank, entry.category, previous?.id, entry.desc);
+  if(quote.source) entry.cashbackSource = quote.source;
+  else delete entry.cashbackSource;
 }
 
 function showCashbackStatus(prefix, text){
@@ -2045,7 +2124,7 @@ const DAY_MS = 86400000;
 
 function isCushionAccount(account, today){
   if(!plainObj(account)) return false;
-  const {id, name, kind, opening, start, end, rate, payout, movements} = account;
+  const {id, name, kind, opening, start, end, rate, payout, movements, interestOverrides} = account;
   return typeof id === 'string' && id.length > 0 && typeof name === 'string' && !!name.trim() && name.length <= 80
     && Object.hasOwn(CUSHION_KINDS, kind) && Object.hasOwn(CUSHION_PAYOUTS, payout)
     && Number.isSafeInteger(opening) && opening >= 0
@@ -2053,6 +2132,9 @@ function isCushionAccount(account, today){
     && (end === '' ? payout !== 'maturity' : validDateKey(end) && end > start)
     && Number.isInteger(rate) && rate >= 0 && rate <= 100000 && (payout === 'none' || rate > 0)
     && typeof account.include === 'boolean' && typeof account.openingTransfer === 'boolean'
+    && (interestOverrides === undefined || (plainObj(interestOverrides)
+      && Object.entries(interestOverrides).every(([date, cents]) =>
+        validDateKey(date) && date >= start && date <= today && Number.isSafeInteger(cents) && cents >= 0)))
     && Array.isArray(movements) && movements.every(move => plainObj(move)
       && typeof move.id === 'string' && !!move.id && validDateKey(move.date) && move.date >= start
       && (move.note === undefined || (typeof move.note === 'string' && move.note.length <= 160))
@@ -2084,6 +2166,7 @@ function cushionBalanceAt(account, through, onEvent){
   let transfers = account.openingTransfer ? balance : 0n;
   let valid = true, index = 0;
   const maxCents = BigInt(Number.MAX_SAFE_INTEGER);
+  const overrides = account.interestOverrides ?? {};
   if(account.opening) onEvent?.('opening', account.start, account.opening);
   const postMovements = date => {
     while(valid && index < operations.length && operations[index].date <= date){
@@ -2097,28 +2180,37 @@ function cushionBalanceAt(account, through, onEvent){
       onEvent?.(valuation ? 'valuation' : 'movement', move.date, Number(change), move);
     }
   };
+  const postInterest = date => {
+    const actual = overrides[date];
+    const cents = actual === undefined ? pending : BigInt(actual);
+    if(cents || actual !== undefined) onEvent?.('interest', date, Number(cents));
+    balance += cents;
+    interest += cents;
+    pending = 0n;
+  };
+  if(overrides[account.start] !== undefined) postInterest(account.start);
   postMovements(account.start);
-  if(account.payout !== 'none'){
-    const last = account.end && account.end < through ? account.end : through;
-    const endTime = dateFromKey(last).getTime();
-    const rate = BigInt(account.rate);
-    for(let time = dateFromKey(account.start).getTime() + DAY_MS; valid && time <= endTime; time += DAY_MS){
-      const date = new Date(time);
-      const key = utcKey(date);
+  const accruesThrough = account.payout === 'none' ? account.start
+    : account.end && account.end < through ? account.end : through;
+  const last = Object.keys(overrides).reduce((end, date) => date <= through && date > end ? date : end, accruesThrough);
+  const endTime = dateFromKey(last).getTime();
+  const rate = BigInt(account.rate);
+  for(let time = dateFromKey(account.start).getTime() + DAY_MS; valid && time <= endTime; time += DAY_MS){
+    const date = new Date(time);
+    const key = utcKey(date);
+    if(key <= accruesThrough){
       const year = date.getUTCFullYear();
       const days = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 366n : 365n;
       const denominator = 10000n * days;
       pending += (balance * rate + denominator / 2n) / denominator;
       const monthEnds = date.getUTCMonth() !== new Date(time + DAY_MS).getUTCMonth();
-      if(account.payout === 'daily' || key === account.end || (account.payout === 'monthly' && monthEnds)){
-        if(pending) onEvent?.('interest', key, Number(pending));
-        balance += pending;
-        interest += pending;
-        pending = 0n;
-      }
-      if(balance > maxCents || interest + pending > maxCents) valid = false;
-      postMovements(key);
+      if(account.payout === 'daily' || key === account.end || (account.payout === 'monthly' && monthEnds)
+        || overrides[key] !== undefined) postInterest(key);
+    }else if(overrides[key] !== undefined){
+      postInterest(key);
     }
+    if(balance > maxCents || interest + pending > maxCents) valid = false;
+    postMovements(key);
   }
   postMovements(through);
   return {balance:Number(balance), interest:Number(interest), pending:Number(pending), transfers:Number(transfers),
@@ -2149,6 +2241,7 @@ function makeCushionEvent(account, kind, date, cents, move, planned = false){
     : cents > 0 ? 'Пополнение' : 'Снятие';
   return {type:'savings', date, kind, cents, desc:typeLabel + ' · ' + account.name, typeLabel, accountId:account.id,
     moveId:move?.id, value:move?.value, note:move?.note, category:'Накопления', planned,
+    corrected:kind === 'interest' && account.interestOverrides?.[date] !== undefined,
     impact:(account.include ? cents : 0) - (transfer ? cents : 0)};
 }
 
@@ -2165,7 +2258,7 @@ function cushionEvents(accounts, start, end, showInterest = () => false){
 }
 
 function cushionSavedEvents(accounts, today){
-  return cushionEvents(accounts, '', today).concat(accounts.flatMap(account => account.movements
+  return cushionEvents(accounts, '', today, () => true).concat(accounts.flatMap(account => account.movements
     .filter(move => move.date > today)
     .map(move => makeCushionEvent(account, move.value === undefined ? 'movement' : 'valuation',
       move.date, move.cents ?? 0, move, true))));
@@ -2739,12 +2832,13 @@ function renderCashbackSummary(plan = cashbackPlans[monthKeyFor(cashbackYear, ca
     const merchant = typeof o.merchant === 'string' ? o.merchant.trim() : '';
     const title = o.bank + ' ' + pctLabel(parseNum(o.rate)) + ' · ' + (merchant ? '«' + merchant + '»' : 'временный кешбек');
     const dates = dateTitle(o.start) + ' – ' + dateTitle(o.end) + ' включительно';
-    const offerLeft = offerAllowance(o)?.left ?? Infinity;
+    const offerLimit = offerAllowance(o);
+    const offerLeft = offerLimit?.left ?? Infinity;
     const archived = (scope, reason) => {
       inactive.push(`<div class="cb-promo-badge"><b>${escapeHtml(title)}</b>
         <span class="cb-limit-status">${scope.map(c => categoryLabel(c)).join(', ') || 'Все категории'} · ${dates} · ${reason}</span></div>`);
     };
-    if(o.end < today || offerLeft === 0){
+    if(o.end < today || offerLimitExhausted(o, offerLimit)){
       archived(categories, o.end < today ? 'Срок вышел' : 'Лимит предложения исчерпан');
       continue;
     }
@@ -2941,7 +3035,7 @@ function buildBalanceSeries(report, today, account){
       else{
         const previous = interest.get(event.accountId);
         interest.set(event.accountId, previous
-          ? {...event, cents:event.cents + previous.cents, impact:event.impact + previous.impact}
+          ? {...event, cents:event.cents + previous.cents, impact:event.impact + previous.impact, grouped:true, corrected:false}
           : event);
       }
     }
@@ -3138,7 +3232,7 @@ function renderTable(tbody, emptyState, operations, withMonthDividers){
     if(e.type === 'savings'){
       rows.push(`<tr>
         <td data-label="Дата">${dateFmt}</td>
-        <td data-label="Описание">${escapeHtml(e.desc)}<div class="sub">${cushionEventMeta(e, true)}</div></td>
+        <td data-label="Описание" class="savings-table-description"><div>${escapeHtml(e.desc)}<div class="sub">${cushionEventMeta(e, true)}</div></div></td>
         <td data-label="Категория">Накопления</td>
         <td data-label="На кого">—</td><td data-label="Банк">—</td>
         <td data-label="${e.planned && e.kind === 'valuation' ? 'Новая стоимость' : 'Изменение счёта'}" class="savings-event-amount">${cushionEventAmount(e)}</td>
@@ -3407,8 +3501,16 @@ function saveEdit(){
   if(isExpense && !category && !(e.type === 'expense' && !e.category)) return hint('Выбери категорию');
   const updated = {...e, type:editType, date, desc, amount, bank};
   setAmountExpression(updated, $('e-amount').value);
-  if(isExpense){ updated.cashback = cashback; updated.category = category; }
-  else { delete updated.cashback; if(category) updated.category = category; else delete updated.category; }
+  if(isExpense){
+    updated.cashback = cashback;
+    updated.category = category;
+    setCashbackSource(updated, 'e', e);
+  }else{
+    delete updated.cashback;
+    delete updated.cashbackSource;
+    if(category) updated.category = category;
+    else delete updated.category;
+  }
   const selected = editPeopleEditor.selected;
   const samePeople = canEditPeople() && editType === e.type && amount === e.amount
     && selected.size === editPeopleOriginal.size
@@ -3570,7 +3672,10 @@ $('entryForm').addEventListener('submit', (ev)=>{
   };
   entry.category = category;
   setAmountExpression(entry, $('f-amount').value);
-  if(isExpense) entry.cashback = cashback;
+  if(isExpense){
+    entry.cashback = cashback;
+    setCashbackSource(entry, 'f');
+  }
   setPeopleAssignment(entry, assigned);
   if(!saveEntries([...entries, entry])){
     $('formHint').textContent = ENTRY_SAVE_ERROR;
@@ -5178,6 +5283,7 @@ function cushionEventAmount(event){
 function cushionEventMeta(event, showImpact){
   return [
     event.planned ? 'Запланировано' : '',
+    event.corrected ? 'Уточнено вручную' : '',
     event.value !== undefined ? 'Остаток после переоценки ' + fmt(event.value / 100) : '',
     event.note ? escapeHtml(event.note) : '',
     showImpact && !event.planned ? (event.impact ? 'Общий баланс ' + cushionSignedAmount(event.impact) : 'Общий баланс без изменений') : ''
@@ -5185,8 +5291,12 @@ function cushionEventMeta(event, showImpact){
 }
 
 function cushionEventButton(event, className = 'dyn-op-edit'){
-  if(event.kind === 'interest') return '<span></span>';
-  return `<button type="button" class="${className}" data-event-account="${escapeAttr(event.accountId)}" data-event-movement="${escapeAttr(event.moveId ?? '')}" aria-label="Изменить" title="Изменить">✎</button>`;
+  if(event.grouped) return '<span></span>';
+  const interest = event.kind === 'interest';
+  const action = interest ? 'Изменить начисление' : 'Изменить';
+  const target = interest ? `data-interest-date="${escapeAttr(event.date)}"`
+    : `data-event-movement="${escapeAttr(event.moveId ?? '')}"`;
+  return `<button type="button" class="${className}" data-event-account="${escapeAttr(event.accountId)}" ${target} aria-label="${action}" title="${action}">✎</button>`;
 }
 
 function openEventFromButton(ev){
@@ -5194,6 +5304,10 @@ function openEventFromButton(ev){
   if(!button) return false;
   const account = cushionAccounts.find(item => item.id === button.dataset.eventAccount);
   if(!account) return true;
+  if(button.dataset.interestDate){
+    openCushionInterest(account, button.dataset.interestDate);
+    return true;
+  }
   const moveId = button.dataset.eventMovement;
   const move = account.movements.find(item => item.id === moveId);
   if(moveId && !move) return true;
@@ -5207,7 +5321,7 @@ function renderPointOps(box, point, title, accountChart){
   box.innerHTML = '<div class="dyn-ops-title">Операции · ' + title + '</div>' + (point.items.length
     ? point.items.map(e => {
       if(e.type !== 'savings') return renderOperationRow(e, {showDate:point.from !== point.to});
-      const meta = [point.from !== point.to && e.kind !== 'interest' ? dateTitle(e.date) : '',
+      const meta = [point.from !== point.to && !e.grouped ? dateTitle(e.date) : '',
         cushionEventMeta(e, !accountChart)].filter(Boolean).join(' · ');
       return renderSavingsEventRow(e, meta, accountChart ? e.typeLabel : e.desc);
     }).join('')
@@ -5233,7 +5347,7 @@ function financeSavingsData(report, today){
         if(useMonths){
           const month = event.date.slice(0, 7);
           const prior = byMonth.get(month);
-          byMonth.set(month, {...event, cents:event.cents + (prior?.cents ?? 0),
+          byMonth.set(month, {...event, cents:event.cents + (prior?.cents ?? 0), grouped:true, corrected:false,
             period:monthTitle(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1)});
           continue;
         }
@@ -5479,8 +5593,56 @@ function saveCushion(next){
   renderCushion();
   renderHomeMonth();
   renderFinance();
+  if(activeTab === 'historyTab') renderHistory();
   return true;
 }
+
+function openCushionInterest(account, date){
+  if(!validDateKey(date) || date > ymd(new Date())) return;
+  const event = cushionEvents([account], date, date, () => true).find(item => item.kind === 'interest');
+  if(!event) return;
+  const dialog = $('cushionInterestDialog');
+  dialog.dataset.account = account.id;
+  dialog.dataset.date = date;
+  $('cushionInterestContext').textContent = account.name + ' · ' + dateTitle(date);
+  $('cushionInterestAmount').value = (event.cents / 100).toFixed(2).replace('.', ',');
+  $('cushionInterestReset').hidden = !event.corrected;
+  $('cushionInterestError').textContent = '';
+  dialog.showModal();
+}
+
+function saveCushionInterest(cents){
+  const dialog = $('cushionInterestDialog');
+  const {account:accountId, date} = dialog.dataset;
+  const account = cushionAccounts.find(item => item.id === accountId);
+  if(!account || !dialog.open) return;
+  const error = $('cushionInterestError');
+  if(cents !== null && (!Number.isSafeInteger(cents) || cents < 0)){
+    error.textContent = 'Укажи сумму от нуля с точностью до двух знаков.';
+    return;
+  }
+  const interestOverrides = {...account.interestOverrides};
+  if(cents === null) delete interestOverrides[date];
+  else interestOverrides[date] = cents;
+  const changed = {...account, interestOverrides};
+  const today = ymd(new Date());
+  if(!isCushionAccount(changed, today) || !cushionHasValidBalances(changed, today)){
+    error.textContent = 'С этой суммой баланс выходит за допустимые пределы или уходит в минус.';
+    return;
+  }
+  if(!saveCushion(cushionAccounts.map(item => item.id === accountId ? changed : item))){
+    error.textContent = 'Не удалось сохранить данные на этом устройстве.';
+    return;
+  }
+  dialog.close();
+}
+
+$('cushionInterestForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  saveCushionInterest(moneyCents(parseNum($('cushionInterestAmount').value)));
+});
+$('cushionInterestCancel').addEventListener('click', () => $('cushionInterestDialog').close());
+$('cushionInterestReset').addEventListener('click', () => saveCushionInterest(null));
 
 function closeCushionForms(){
   $('cushionAccountForm').hidden = true;
@@ -5621,13 +5783,17 @@ $('cushionAccountForm').addEventListener('submit', ev => {
   const original = cushionAccounts.find(account => account.id === editingCushionAccount);
   const payout = $('cushionPayout').value;
   const opening = $('cushionOpening').value.trim();
+  if(Object.keys(original?.interestOverrides ?? {}).some(date => date < $('cushionStart').value)){
+    $('cushionAccountError').textContent = 'Начальная дата должна быть не позже первого начисления, уточнённого вручную.';
+    return;
+  }
   saveCushionAccount({
     id:original?.id ?? newId(), name:$('cushionName').value.trim(), kind:$('cushionKind').value,
     opening:opening ? moneyCents(parseNum(opening)) : 0,
     start:$('cushionStart').value, end:payout === 'none' ? '' : $('cushionEnd').value,
     rate:payout === 'none' ? 0 : moneyCents(parseNum($('cushionRate').value)), payout,
     include:$('cushionInclude').checked, openingTransfer:$('cushionOpeningTransfer').checked,
-    movements:original?.movements ?? []
+    movements:original?.movements ?? [], interestOverrides:original?.interestOverrides
   }, $('cushionAccountError'));
 });
 
