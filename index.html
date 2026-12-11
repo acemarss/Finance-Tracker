@@ -349,10 +349,13 @@
   .cushion-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 24px;min-width:0;}
   .cushion-balances .value{overflow-wrap:anywhere;}
   .cushion-balances .cushion-total-value{color:var(--text);font-size:1.25rem;}
-  .cushion-cards{display:grid;gap:10px;margin-bottom:16px;}
+  .cushion-cards{position:relative;display:grid;gap:10px;margin-bottom:16px;}
   .cushion-account{min-width:0;}
   .cushion-account h3{margin:0 0 3px;font-size:1rem;overflow-wrap:anywhere;}
   .cushion-account .value{overflow-wrap:anywhere;}
+  .cushion-account-name{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+  .cushion-account-name > div{min-width:0;}
+  .cushion-account-head > .value{margin-left:auto;}
   .cushion-account p{margin:8px 0;}
   .cushion-check{display:flex;gap:8px;align-items:center;margin:10px 0 0;min-height:36px;color:var(--text);font-size:.82rem;cursor:pointer;}
   .cushion-check[hidden]{display:none;}
@@ -473,15 +476,16 @@
   .row-actions button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px 10px;}
   .row-actions .edit:hover{color:var(--amber);}
   .row-actions .del:hover{color:var(--red);}
-  .savings-table-description{overflow-wrap:anywhere;}
+  .operation-description > div{min-width:0;overflow-wrap:anywhere;}
   #cushionInterestDialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(440px,calc(100% - 24px));}
   #cushionInterestDialog::backdrop{background:#000a;}
   #cushionInterestForm{margin:0;border:0;}
   #cushionInterestForm h2{margin:0 0 8px;font-size:1.05rem;}
   #cushionInterestForm input{font-size:16px;}
   @media(max-width:600px){
-    tbody td.savings-table-description{gap:10px;}
-    .savings-table-description > div{min-width:0;text-align:right;}
+    tbody td.operation-description{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;}
+    .operation-description::before{white-space:nowrap;}
+    .operation-description > div{text-align:right;}
   }
   @media(max-width:600px){ tbody td.row-actions{justify-content:flex-end;gap:4px;} }
   .modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--ov-top) 12px var(--ov-bottom);}
@@ -672,6 +676,11 @@
   }
   #entryForm .grid{row-gap:12px;}
   #entryForm #amountField,#entryForm #cashbackField{max-width:240px;}
+  .expense-account-field{grid-column:1/-1;min-width:0;}
+  .expense-account-field[hidden]{display:none;}
+  #fExpenseAccountField{max-width:240px;}
+  .expense-account-field select{max-width:100%;background:#191f25;color:#adb8c3;font-size:16px;}
+  .expense-account-field select[data-from-savings]{color:var(--text);}
   #entryForm .grid input:not([type="hidden"]):not([type="date"]),
   #entryForm .grid select,#entryForm .calculator textarea{min-height:40px;}
   #entryForm #personWrap{grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line);}
@@ -680,7 +689,7 @@
   #entryForm #cashbackField[hidden] ~ #categoryField{grid-column:1/-1;}
   @media(max-width:600px){
     #entryForm #entryBankField,#entryForm #categoryField{grid-column:1/-1;}
-    #entryForm #cashbackField[hidden] + #entryBankField{grid-column:auto;}
+    #entryForm #cashbackField[hidden] ~ #entryBankField{grid-column:auto;}
   }
   @media(pointer:coarse){
     #entryForm .grid input:not(.date-display),#entryForm .grid select{font-size:16px;}
@@ -728,8 +737,8 @@
   #mgrList{position:relative;}
   .mgr-handle{flex:0 0 auto;width:34px;height:36px;padding:0;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:grab;font-size:1.25rem;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   .mgr-handle:active{cursor:grabbing;color:var(--amber);border-color:var(--amber);}
-  .mgr-row.shifting{transition:transform .14s ease;}
-  .mgr-row.dragging{position:relative;z-index:3;transition:none;box-shadow:0 6px 20px rgba(0,0,0,.55);background:var(--panel);border-radius:8px;}
+  .mgr-row.shifting,.cushion-account.shifting{transition:transform .14s ease;}
+  .mgr-row.dragging,.cushion-account.dragging{position:relative;z-index:3;transition:none;box-shadow:0 6px 20px rgba(0,0,0,.55);background:var(--panel);border-radius:8px;}
   .mgr-btn.work{filter:grayscale(1);opacity:0.55;}
   .mgr-btn.work.on{filter:none;opacity:1;background:var(--amber-soft);border-color:var(--amber);}
   .mgr-btn.del:hover{color:var(--red);}
@@ -787,6 +796,10 @@
   <label for="f-cashback">Кешбек, <span class="cur-sym">₽</span></label>
   <input id="f-cashback" inputmode="decimal" placeholder="0" type="text" aria-describedby="f-cashback-status"/>
   <div id="f-cashback-status" class="cashback-status" role="status"></div>
+</div>
+<div class="expense-account-field" id="fExpenseAccountField" hidden>
+  <label for="f-expense-account">Списать со счёта</label>
+  <select id="f-expense-account"><option value="">Основной баланс</option></select>
 </div>
 <div id="entryBankField">
 <label id="bankLabel">Банк</label>
@@ -1205,6 +1218,10 @@
       <div class="modal-grid">
         <div id="eDateField"><label>Дата</label><div class="datebox"><input class="date-display" id="e-date-text" type="text" readonly tabindex="-1" aria-hidden="true" placeholder="—"><svg class="date-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 15h2m4 0h2m-8 3h2"/></svg><input type="date" id="e-date" aria-label="Дата"></div></div>
         <div class="calculator"><label for="e-amount">Сумма, <span class="cur-sym">₽</span></label><textarea rows="1" inputmode="decimal" id="e-amount" data-calc-input autocomplete="off" aria-describedby="e-amount-result"></textarea></div>
+        <div class="expense-account-field" id="eExpenseAccountField" hidden>
+          <label for="e-expense-account">Списать со счёта</label>
+          <select id="e-expense-account"><option value="">Основной баланс</option></select>
+        </div>
         <div class="span2"><label for="e-desc" id="eDescLabel">Описание</label><input type="text" id="e-desc" autocomplete="off"></div>
         <div class="span2"><label for="e-bank" id="eBankLabel">Банк</label><input type="hidden" id="e-bank"><div class="modal-chips" id="eBankChips"></div></div>
         <div id="eCashbackField"><label for="e-cashback">Кешбек, <span class="cur-sym">₽</span></label><input type="text" inputmode="decimal" id="e-cashback" autocomplete="off" placeholder="0" aria-describedby="e-cashback-status"><div id="e-cashback-status" class="cashback-status" role="status"></div></div>
@@ -1244,7 +1261,7 @@
 <div class="toast" hidden id="toast"></div>
 <script>
 // ===== Версия и автор (окно «i» в правом верхнем углу) =====
-const APP_VERSION = '6.9';
+const APP_VERSION = '6.12';
 // Автор в окне «i». Пустые поля просто не показываются.
 const APP_AUTHOR = {
   name: 'Acemars',
@@ -2065,12 +2082,14 @@ function resetCashbackModeIfEmpty(prefix){
 
 const ENTRY_SAVE_ERROR = 'Не удалось сохранить изменения. Проверь, доступно ли хранилище браузера, и попробуй снова.';
 function saveEntries(next = entries){
+  const paymentError = expenseAccountError(next);
+  if(paymentError) return paymentError;
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     entries = next;
-    return true;
+    return '';
   }catch(e){
-    return false;
+    return ENTRY_SAVE_ERROR;
   }
 }
 
@@ -2145,23 +2164,57 @@ function isCushionAccount(account, today){
     && new Set(movements.map(move => move.id)).size === movements.length;
 }
 
-function cushionHasValidBalances(account, today){
+function cushionHasValidBalances(account, today, ledger = entries){
   const through = account.movements.reduce((last, move) => move.date > last ? move.date : last, today);
-  return cushionBalanceAt(account, through).valid;
+  const payments = ledger.filter(entry => entry.expenseAccountId === account.id);
+  if(payments.some(entry => entry.date < account.start)) return false;
+  const last = payments.reduce((end, entry) => entry.date > end ? entry.date : end, through);
+  return cushionBalanceAt(account, last, undefined, ledger).valid;
 }
 
-function readCushionAccounts(accounts){
+function expenseAccountError(ledger, accounts = cushionAccounts){
+  const linked = ledger.filter(entry => entry.expenseAccountId !== undefined);
+  if(!linked.length) return '';
+  const byId = new Map(accounts.map(account => [account.id, account]));
+  const affected = new Set();
+  for(const entry of linked){
+    const account = byId.get(entry.expenseAccountId);
+    if(!account || entry.type !== 'expense' || !Number.isSafeInteger(moneyCents(entry.amount)) || entry.amount <= 0){
+      return 'Проверь счёт и сумму списания.';
+    }
+    if(entry.date < account.start) return 'Дата расхода раньше начального баланса счёта.';
+    affected.add(account);
+  }
   const today = ymd(new Date());
-  if(!Array.isArray(accounts) || !accounts.every(account => isCushionAccount(account, today) && cushionHasValidBalances(account, today))
+  for(const account of affected){
+    if(!cushionHasValidBalances(account, today, ledger)){
+      return 'На счёте «' + account.name + '» не хватит денег для этого или одного из последующих списаний.';
+    }
+  }
+  return '';
+}
+
+function readCushionAccounts(accounts, ledger = entries){
+  const today = ymd(new Date());
+  if(!Array.isArray(accounts) || !accounts.every(account => isCushionAccount(account, today))
     || new Set(accounts.map(account => account.id)).size !== accounts.length){
+    throw new Error('В данных накоплений есть повреждённый счёт или операция');
+  }
+  const paymentError = expenseAccountError(ledger, accounts);
+  if(paymentError) throw new Error(paymentError);
+  if(accounts.some(account => !cushionHasValidBalances(account, today, ledger))){
     throw new Error('В данных накоплений есть повреждённый счёт или операция');
   }
   return accounts;
 }
 
-function cushionBalanceAt(account, through, onEvent){
+function cushionBalanceAt(account, through, onEvent, ledger = entries){
   if(!through || through < account.start) return {balance:0, interest:0, pending:0, transfers:0, valid:true};
-  const operations = account.movements.filter(move => move.date <= through).sort((a,b) => a.date.localeCompare(b.date));
+  // Списание выводится из расхода, чтобы правка и удаление меняли оба остатка одним сохранением.
+  const payments = ledger.filter(entry => entry.expenseAccountId === account.id && entry.date <= through)
+    .map(entry => ({entryId:entry.id, date:entry.date, cents:-moneyCents(entry.amount), transfer:true, note:entry.desc}));
+  const operations = [...account.movements.filter(move => move.date <= through), ...payments]
+    .sort((a,b) => a.date.localeCompare(b.date));
   let balance = BigInt(account.opening), interest = 0n, pending = 0n;
   let transfers = account.openingTransfer ? balance : 0n;
   let valid = true, index = 0;
@@ -2219,7 +2272,6 @@ function cushionBalanceAt(account, through, onEvent){
 
 function cushionForBalance(through, today = ymd(new Date())){
   return cushionAccounts.reduce((sum, account) => {
-    if(!account.include && !account.openingTransfer && !account.movements.some(move => move.transfer)) return sum;
     const state = cushionBalanceAt(account, through > today ? today : through);
     if(account.include) sum.included += state.balance / 100;
     sum.transfers += state.transfers / 100;
@@ -2237,10 +2289,11 @@ function makeCushionEvent(account, kind, date, cents, move, planned = false){
   const typeLabel = kind === 'opening' ? (transfer ? 'Начальный перевод' : 'Начальный баланс')
     : kind === 'valuation' ? 'Переоценка'
     : kind === 'interest' ? 'Проценты'
+    : move?.entryId ? 'Расход со счёта'
     : transfer ? (cents > 0 ? 'Перевод на счёт' : 'Перевод со счёта')
     : cents > 0 ? 'Пополнение' : 'Снятие';
   return {type:'savings', date, kind, cents, desc:typeLabel + ' · ' + account.name, typeLabel, accountId:account.id,
-    moveId:move?.id, value:move?.value, note:move?.note, category:'Накопления', planned,
+    moveId:move?.id, entryId:move?.entryId, value:move?.value, note:move?.note, category:'Накопления', planned,
     corrected:kind === 'interest' && account.interestOverrides?.[date] !== undefined,
     impact:(account.include ? cents : 0) - (transfer ? cents : 0)};
 }
@@ -2401,7 +2454,7 @@ function renderHomeMonth(){
   $('homeSummary').innerHTML = summaryCards(totals, carry + cushionBalanceDelta(before), 'месяц');
   const today = ymd(new Date());
   const savings = cushionEvents(cushionAccounts, start, end < today ? end : today, () => true);
-  renderTable($('homeTbody'), $('homeEmptyState'), [...items, ...savings], false);
+  renderTable($('homeTbody'), $('homeEmptyState'), [...items, ...savings.filter(event => !event.entryId)], false);
 }
 
 const DEFAULT_BANK_SUGGESTIONS = ['Альфабанк','ВТБ','OZON банк','Райффайзен','Сбербанк','Тинькофф','Яндекс'];
@@ -3031,7 +3084,9 @@ function buildBalanceSeries(report, today, account){
     while(savingsIndex < savings.length && savings[savingsIndex].date <= to){
       const event = savings[savingsIndex++];
       savingsBalance += account ? event.cents : event.impact;
-      if(event.kind !== 'interest') items.push(event);
+      if(event.kind !== 'interest'){
+        if(account || !event.entryId) items.push(event);
+      }
       else{
         const previous = interest.get(event.accountId);
         interest.set(event.accountId, previous
@@ -3175,7 +3230,7 @@ function searchHistory(operations, terms){
   return operations.filter(entry => {
     const bank = entry.bank || '';
     const words = historyWords([entry.desc, entry.note, entry.planned ? 'Запланировано' : '',
-      entry.category || 'Без категории', bank, bankButtonText(bank)].join(' '));
+      entry.category || 'Без категории', bank, bankButtonText(bank), expenseAccountName(entry)].join(' '));
     const stems = new Set(words.map(historyStem));
     return query.every(({word, stem, latin}) => stems.has(stem) || words.includes(word) ||
       (word.length >= 2 && words.some(token => latin ? token.includes(word) : token.startsWith(word))));
@@ -3187,7 +3242,8 @@ function renderHistory(){
   const input = $('historySearch');
   const terms = historyWords(input.value);
   const operations = historyFilter === 'savings' ? [] : [...entries];
-  if(historyFilter !== 'entries') operations.push(...cushionSavedEvents(cushionAccounts, ymd(new Date())));
+  if(historyFilter !== 'entries') operations.push(...cushionSavedEvents(cushionAccounts, ymd(new Date()))
+    .filter(event => historyFilter === 'savings' || !event.entryId));
   const matches = searchHistory(operations, terms);
   const empty = $('emptyState');
   empty.textContent = terms.length ? 'Ничего не найдено.' : 'Пока нет операций.';
@@ -3232,7 +3288,7 @@ function renderTable(tbody, emptyState, operations, withMonthDividers){
     if(e.type === 'savings'){
       rows.push(`<tr>
         <td data-label="Дата">${dateFmt}</td>
-        <td data-label="Описание" class="savings-table-description"><div>${escapeHtml(e.desc)}<div class="sub">${cushionEventMeta(e, true)}</div></div></td>
+        <td data-label="Описание" class="operation-description"><div>${escapeHtml(e.desc)}<div class="sub">${cushionEventMeta(e, true)}</div></div></td>
         <td data-label="Категория">Накопления</td>
         <td data-label="На кого">—</td><td data-label="Банк">—</td>
         <td data-label="${e.planned && e.kind === 'valuation' ? 'Новая стоимость' : 'Изменение счёта'}" class="savings-event-amount">${cushionEventAmount(e)}</td>
@@ -3242,9 +3298,10 @@ function renderTable(tbody, emptyState, operations, withMonthDividers){
     }
     const amtClass = e.type==='expense' ? 'amt-expense' : 'amt-income';
     const sign = e.type==='expense' ? '−' : '+';
+    const account = expenseAccountName(e);
     rows.push(`<tr>
       <td data-label="Дата">${dateFmt}</td>
-      <td data-label="Описание">${escapeHtml(e.desc)}</td>
+      <td data-label="Описание" class="operation-description"><div>${escapeHtml(e.desc)}${account ? '<div class="sub">' + escapeHtml(account) + '</div>' : ''}</div></td>
       <td data-label="Категория">${e.category ? categoryLabel(e.category, e.type) : '—'}</td>
       <td data-label="${e.type==='income' ? 'От кого' : 'На кого'}">${entryPeopleLabel(e, '<br>') || '—'}</td>
       <td data-label="Банк"><span class="bank-tag">${escapeHtml(e.bank || '')}</span></td>
@@ -3269,8 +3326,9 @@ function onOperationAction(ev){
   const index = entries.findIndex(e => e.id === button.dataset.id);
   if(index < 0) return;
   const removed = entries[index];
-  if(!saveEntries(entries.filter(e => e.id !== removed.id))){
-    showToast(ENTRY_SAVE_ERROR);
+  const error = saveEntries(entries.filter(e => e.id !== removed.id));
+  if(error){
+    showToast(error);
     return;
   }
   render();
@@ -3305,7 +3363,8 @@ function showUndo(entry, idx){
     if(entries.some(e => e.id === entry.id)) return;
     const restored = entries.slice();
     restored.splice(Math.min(idx, restored.length), 0, entry);
-    if(!saveEntries(restored)){ showToast(ENTRY_SAVE_ERROR); return; }
+    const error = saveEntries(restored);
+    if(error){ showToast(error); return; }
     render();
   });
 }
@@ -3315,8 +3374,9 @@ let editingId = null, editType = 'expense';
 
 const DESCRIPTION_PLACEHOLDERS = {expense:'Что куплено', income:'Зарплата, фриланс…'};
 
-function syncEditTypeUI(){
+function syncEditTypeUI(accountId){
   const inc = editType === 'income';
+  renderExpenseAccountSelect('e', editType, accountId);
   $('editTypeToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.etype === editType));
   $('eCashbackField').style.display = inc ? 'none' : 'block';
   $('ePersonLabel').textContent = inc ? 'От кого' : 'На кого';
@@ -3447,7 +3507,7 @@ function openEdit(id){
   loadPeopleEditor(e);
   editPeopleOriginal = new Map(editPeopleEditor.selected);
   buildEditBankChips();
-  syncEditTypeUI();
+  syncEditTypeUI(e.expenseAccountId ?? '');
   $('eHint').textContent = '';
   editViewport.pageScroll = window.scrollY;
   editViewport.width = window.innerWidth;
@@ -3520,13 +3580,17 @@ function saveEdit(){
     if(assigned.error) return hint(assigned.error);
     setPeopleAssignment(updated, assigned);
   }
+  const paymentError = setExpenseAccount(updated, 'e');
+  if(paymentError) return hint(paymentError);
   if(JSON.stringify(e) === JSON.stringify(updated)){ closeEdit(); return; }
-  if(!saveEntries(entries.map(item => item === e ? updated : item))) return hint(ENTRY_SAVE_ERROR);
+  const error = saveEntries(entries.map(item => item === e ? updated : item));
+  if(error) return hint(error);
   closeEdit();
   render();
   showToast('Изменено: ' + desc, ()=>{
     if(!entries.includes(updated)) return;
-    if(!saveEntries(entries.map(item => item === updated ? e : item))){ showToast(ENTRY_SAVE_ERROR); return; }
+    const undoError = saveEntries(entries.map(item => item === updated ? e : item));
+    if(undoError){ showToast(undoError); return; }
     render();
   });
 }
@@ -3571,8 +3635,36 @@ function escapeAttr(str){
   return escapeHtml(str).replace(/"/g, '&quot;');
 }
 
+function expenseAccountName(entry){
+  return entry.expenseAccountId ? cushionAccounts.find(account => account.id === entry.expenseAccountId)?.name || '' : '';
+}
+
+function renderExpenseAccountSelect(prefix, type, value = $(prefix + '-expense-account').value){
+  const select = $(prefix + '-expense-account');
+  $(prefix + 'ExpenseAccountField').hidden = type !== 'expense' || !cushionAccounts.length;
+  select.innerHTML = '<option value="">Основной баланс</option>' + cushionAccounts.map(account =>
+    '<option value="' + escapeAttr(account.id) + '">' + escapeHtml(account.name) + '</option>').join('');
+  select.value = cushionAccounts.some(account => account.id === value) ? value : '';
+  select.toggleAttribute('data-from-savings', !!select.value);
+}
+
+function setExpenseAccount(entry, prefix){
+  const accountId = entry.type === 'expense' ? $(prefix + '-expense-account').value : '';
+  if(accountId && entry.date > ymd(new Date())) return 'Для списания из накоплений выбери сегодняшнюю или прошедшую дату.';
+  if(accountId) entry.expenseAccountId = accountId;
+  else delete entry.expenseAccountId;
+  return '';
+}
+
+for(const prefix of ['f','e']){
+  $(prefix + '-expense-account').addEventListener('change', ev => {
+    ev.target.toggleAttribute('data-from-savings', !!ev.target.value);
+  });
+}
+
 function updateFormForType(){
   const isIncome = currentType === 'income';
+  renderExpenseAccountSelect('f', currentType);
   $('cashbackField').hidden = isIncome;
   $('bankLabel').textContent = isIncome ? 'Куда пришло' : 'Банк';
   $('descLabel').textContent = isIncome ? 'Источник' : 'Описание';
@@ -3677,8 +3769,9 @@ $('entryForm').addEventListener('submit', (ev)=>{
     setCashbackSource(entry, 'f');
   }
   setPeopleAssignment(entry, assigned);
-  if(!saveEntries([...entries, entry])){
-    $('formHint').textContent = ENTRY_SAVE_ERROR;
+  const error = setExpenseAccount(entry, 'f') || saveEntries([...entries, entry]);
+  if(error){
+    $('formHint').textContent = error;
     return;
   }
   render();
@@ -3692,6 +3785,7 @@ $('entryForm').addEventListener('submit', (ev)=>{
 function resetEntryForm(date = defaultDateForView(), bank = ''){
   cashbackManual.f = false;
   $('entryForm').reset();
+  renderExpenseAccountSelect('f', currentType, '');
   updateAmountPreview($('f-amount'));
   $('f-date').value = date;
   $('f-bank').value = bank;
@@ -3748,7 +3842,7 @@ async function applyBackup(raw){
     throw new Error('В бэкапе есть операция с повреждёнными долями участников');
   }
   const clean = sanitizeEntries(data.entries);
-  const restoredCushion = Object.hasOwn(data, 'cushionAccounts') ? readCushionAccounts(data.cushionAccounts) : cushionAccounts;
+  const restoredCushion = readCushionAccounts(Object.hasOwn(data, 'cushionAccounts') ? data.cushionAccounts : cushionAccounts, clean.entries);
   let when = '';
   if(data.exportedAt){ const dt = new Date(data.exportedAt); if(!isNaN(dt)) when = ' от ' + dt.toLocaleDateString('ru-RU'); }
   const msg = 'Заменить текущие данные (' + entries.length + ' операций) бэкапом' + when + ' (' + clean.entries.length + ' операций)?'
@@ -4196,62 +4290,90 @@ function mgrMove(from, to){
   const it = arr.splice(from, 1)[0]; arr.splice(to, 0, it);
   if(mgrSave(previous)) mgrRefresh();
 }
-let mgrDrag = null;
-function mgrDragUpdate(){
-  const d = mgrDrag; if(!d) return;
-  const y = d.clientY - $('mgrList').getBoundingClientRect().top;   // координата внутри списка (учитывает прокрутку)
-  const dy = y - d.startY;
-  d.row.style.transform = 'translateY(' + dy + 'px)';
-  const c = d.rows[d.i].offsetTop + d.rows[d.i].offsetHeight / 2 + dy;
-  let target = 0;
-  d.rows.forEach((r, k) => { if(k !== d.i && r.offsetTop + r.offsetHeight / 2 < c) target++; });
-  d.target = target;
-  d.rows.forEach((r, k) => {
-    if(k === d.i) return;
-    const k0 = k - (k > d.i ? 1 : 0), ni = k0 + (k0 >= target ? 1 : 0);
-    r.style.transform = ni === k ? '' : 'translateY(' + ((ni - k) * d.step) + 'px)';
+function bindReordering(list, rowSelector, move, scrollArea){
+  let drag = null;
+  const rows = () => [...list.querySelectorAll(rowSelector)];
+
+  function update(){
+    const dy = drag.clientY - list.getBoundingClientRect().top - drag.startY;
+    drag.row.style.transform = 'translateY(' + dy + 'px)';
+    const center = drag.row.offsetTop + drag.row.offsetHeight / 2 + dy;
+    drag.target = drag.rows.filter(row => row !== drag.row && row.offsetTop + row.offsetHeight / 2 < center).length;
+    for(const [index, row] of drag.rows.entries()){
+      if(row === drag.row) continue;
+      const shift = index > drag.index && index <= drag.target ? -drag.stepDown
+        : index < drag.index && index >= drag.target ? drag.stepUp : 0;
+      row.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+    }
+  }
+
+  function frame(){
+    if(!drag) return;
+    if(!list.contains(drag.row)){ finish(true); return; }
+    const bounds = scrollArea?.getBoundingClientRect() ?? {top:0, bottom:window.innerHeight - 64};
+    const moved = drag.clientY - drag.startClientY;
+    const distance = drag.clientY < bounds.top + 48 && moved < -6 ? -10
+      : drag.clientY > bounds.bottom - 48 && moved > 6 ? 10 : 0;
+    if(distance){
+      if(scrollArea) scrollArea.scrollTop += distance;
+      else window.scrollBy(0, distance);
+    }
+    update();
+    drag.raf = requestAnimationFrame(frame);
+  }
+
+  function finish(cancel){
+    const d = drag;
+    drag = null;
+    cancelAnimationFrame(d.raf);
+    if(d.handle.hasPointerCapture(d.pointerId)) d.handle.releasePointerCapture(d.pointerId);
+    d.rows.forEach(row => { row.style.transform = ''; row.classList.remove('dragging', 'shifting'); });
+    if(!cancel && list.contains(d.row) && d.target !== d.index) move(d.index, d.target);
+  }
+
+  list.addEventListener('pointerdown', ev => {
+    const handle = ev.target.closest('.mgr-handle');
+    if(!handle || drag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    const row = handle.closest(rowSelector);
+    const current = rows(), index = current.indexOf(row);
+    if(index < 0 || current.length < 2) return;
+    ev.preventDefault();
+    const prev = current[index - 1], next = current[index + 1];
+    const stepDown = next ? next.offsetTop - row.offsetTop : row.offsetHeight;
+    const stepUp = prev ? row.offsetHeight + row.offsetTop - prev.offsetTop - prev.offsetHeight : row.offsetHeight;
+    drag = {rows:current, index, target:index, row, handle, pointerId:ev.pointerId, stepDown, stepUp,
+      startY:ev.clientY - list.getBoundingClientRect().top, clientY:ev.clientY, startClientY:ev.clientY, raf:0};
+    try{ handle.setPointerCapture(ev.pointerId); }catch(e){ finish(true); return; }
+    row.classList.add('dragging');
+    current.forEach(item => { if(item !== row) item.classList.add('shifting'); });
+    frame();
+  });
+  list.addEventListener('pointermove', ev => {
+    if(ev.pointerId !== drag?.pointerId) return;
+    drag.clientY = ev.clientY;
+    update();
+  });
+  list.addEventListener('pointerup', ev => {
+    if(ev.pointerId !== drag?.pointerId) return;
+    finish(false);
+  });
+  for(const event of ['pointercancel','lostpointercapture']){
+    list.addEventListener(event, ev => {
+      if(ev.pointerId === drag?.pointerId) finish(true);
+    });
+  }
+  list.addEventListener('keydown', ev => {
+    const handle = ev.target.closest('.mgr-handle');
+    if(!handle || drag || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return;
+    const ordered = rows(), index = ordered.indexOf(handle.closest(rowSelector));
+    const target = index + (ev.key === 'ArrowUp' ? -1 : 1);
+    ev.preventDefault();
+    if(index < 0 || target < 0 || target >= ordered.length) return;
+    move(index, target);
+    rows()[target]?.querySelector('.mgr-handle')?.focus({preventScroll:true});
   });
 }
-function mgrDragLoop(){
-  const d = mgrDrag; if(!d) return;
-  const body = $('mgrModal').querySelector('.modal-body'), r = body.getBoundingClientRect();
-  const moved = d.clientY - d.startClientY;   // автопрокрутка только если тянем к этому краю (а не просто начали у края)
-  if(d.clientY < r.top + 48 && moved < -6) body.scrollTop -= 10; else if(d.clientY > r.bottom - 48 && moved > 6) body.scrollTop += 10;
-  mgrDragUpdate();
-  d.raf = requestAnimationFrame(mgrDragLoop);
-}
-function mgrDragEnd(cancel){
-  const d = mgrDrag; if(!d) return;
-  mgrDrag = null; cancelAnimationFrame(d.raf);
-  try{ d.h.releasePointerCapture(d.id); }catch(e){}
-  d.rows.forEach(r => { r.style.transform = ''; r.classList.remove('dragging', 'shifting'); });
-  if(!cancel && d.target !== d.i) mgrMove(d.i, d.target);
-}
-$('mgrList').addEventListener('pointerdown', ev=>{
-  const h = ev.target.closest('.mgr-handle'); if(!h || mgrDrag) return;
-  if(ev.pointerType === 'mouse' && ev.button !== 0) return;
-  const list = $('mgrList'), rows = Array.from(list.querySelectorAll('.mgr-row')), row = h.closest('.mgr-row'), i = rows.indexOf(row);
-  if(i < 0) return;
-  ev.preventDefault();
-  const step = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : row.offsetHeight;
-  mgrDrag = {i, rows, row, h, id: ev.pointerId, step, startY: ev.clientY - list.getBoundingClientRect().top, clientY: ev.clientY, startClientY: ev.clientY, target: i, raf: 0};
-  try{ h.setPointerCapture(ev.pointerId); }catch(e){}
-  row.classList.add('dragging');
-  rows.forEach(r => { if(r !== row) r.classList.add('shifting'); });
-  mgrDragLoop();
-});
-$('mgrList').addEventListener('pointermove', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id){ mgrDrag.clientY = ev.clientY; mgrDragUpdate(); } });
-$('mgrList').addEventListener('pointerup', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id) mgrDragEnd(false); });
-$('mgrList').addEventListener('pointercancel', ev=>{ if(mgrDrag && ev.pointerId === mgrDrag.id) mgrDragEnd(true); });
-// то же с клавиатуры: стрелки на ручке
-$('mgrList').addEventListener('keydown', ev=>{
-  const h = ev.target.closest('.mgr-handle'); if(!h || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return;
-  ev.preventDefault();
-  const rows = Array.from($('mgrList').querySelectorAll('.mgr-row')), i = rows.indexOf(h.closest('.mgr-row')), j = i + (ev.key === 'ArrowUp' ? -1 : 1);
-  if(j < 0 || j >= rows.length) return;
-  mgrMove(i, j);
-  const nh = $('mgrList').querySelectorAll('.mgr-handle')[j]; if(nh) nh.focus();
-});
+bindReordering($('mgrList'), '.mgr-row', mgrMove, $('mgrModal').querySelector('.modal-body'));
 $('addBankPlanBtn').addEventListener('click', ()=>{
   const plan = currentPlanList();
   plan.push({
@@ -5281,12 +5403,13 @@ function cushionEventAmount(event){
 }
 
 function cushionEventMeta(event, showImpact){
+  const impact = event.entryId ? event.impact + event.cents : event.impact;
   return [
     event.planned ? 'Запланировано' : '',
     event.corrected ? 'Уточнено вручную' : '',
     event.value !== undefined ? 'Остаток после переоценки ' + fmt(event.value / 100) : '',
     event.note ? escapeHtml(event.note) : '',
-    showImpact && !event.planned ? (event.impact ? 'Общий баланс ' + cushionSignedAmount(event.impact) : 'Общий баланс без изменений') : ''
+    showImpact && !event.planned ? (impact ? 'Общий баланс ' + cushionSignedAmount(impact) : 'Общий баланс без изменений') : ''
   ].filter(Boolean).join(' · ');
 }
 
@@ -5294,7 +5417,8 @@ function cushionEventButton(event, className = 'dyn-op-edit'){
   if(event.grouped) return '<span></span>';
   const interest = event.kind === 'interest';
   const action = interest ? 'Изменить начисление' : 'Изменить';
-  const target = interest ? `data-interest-date="${escapeAttr(event.date)}"`
+  const target = event.entryId ? `data-linked-entry="${escapeAttr(event.entryId)}"`
+    : interest ? `data-interest-date="${escapeAttr(event.date)}"`
     : `data-event-movement="${escapeAttr(event.moveId ?? '')}"`;
   return `<button type="button" class="${className}" data-event-account="${escapeAttr(event.accountId)}" ${target} aria-label="${action}" title="${action}">✎</button>`;
 }
@@ -5302,6 +5426,10 @@ function cushionEventButton(event, className = 'dyn-op-edit'){
 function openEventFromButton(ev){
   const button = ev.target.closest('button[data-event-account]');
   if(!button) return false;
+  if(button.dataset.linkedEntry){
+    openEdit(button.dataset.linkedEntry);
+    return true;
+  }
   const account = cushionAccounts.find(item => item.id === button.dataset.eventAccount);
   if(!account) return true;
   if(button.dataset.interestDate){
@@ -5491,6 +5619,7 @@ const accountChartModels = new WeakMap();
 function renderCushion(){
   $('cushionOverallBalance').textContent = fmt(homeMonthReport().balance);
   $('cushionOverallMonth').textContent = monthTitle(viewYear, viewMonth);
+  renderExpenseAccountSelect('f', currentType);
   const today = ymd(new Date());
   const cards = $('cushionCards');
   const sectionKey = (id, section) => JSON.stringify([id, section]);
@@ -5519,7 +5648,10 @@ function renderCushion(){
     }).join('');
     return `<article class="card cushion-account" data-account="${escapeAttr(account.id)}">
       <div class="cushion-account-head">
-        <div><h3>${escapeHtml(account.name)}</h3><span class="sub">${CUSHION_KINDS[account.kind]}</span></div>
+        <div class="cushion-account-name">
+          ${cushionAccounts.length > 1 ? '<button type="button" class="mgr-handle" aria-label="Перетащить, чтобы поменять порядок" title="Потяни, чтобы поменять порядок">≡</button>' : ''}
+          <div><h3>${escapeHtml(account.name)}</h3><span class="sub">${CUSHION_KINDS[account.kind]}</span></div>
+        </div>
         <div class="value">${fmt(state.balance / 100)}</div>
       </div>
       <p class="sub">${escapeHtml(terms)}</p>
@@ -5867,10 +5999,21 @@ $('cushionCards').addEventListener('click', ev => {
   const action = button.dataset.cushionAction;
   if(action === 'edit') openCushionAccount(account);
   if(action === 'movement') openCushionMovement(account);
+  if(action === 'delete' && entries.some(entry => entry.expenseAccountId === account.id)){
+    showToast('У этого счёта есть связанные расходы. Сначала выбери для них другой счёт в Истории.');
+    return;
+  }
   if(action === 'delete' && confirm('Удалить счёт «' + account.name + '» со всеми его операциями? Переводы по счёту перестанут учитываться в основном балансе.')){
     if(saveCushion(cushionAccounts.filter(item => item.id !== account.id))) closeCushionForms();
     else showToast('Не удалось удалить счёт');
   }
+});
+
+bindReordering($('cushionCards'), '.cushion-account', (from, to) => {
+  const reordered = [...cushionAccounts];
+  const [account] = reordered.splice(from, 1);
+  reordered.splice(to, 0, account);
+  if(!saveCushion(reordered)) showToast('Не удалось сохранить порядок счетов');
 });
 
 function refreshCushionDate(){
